@@ -1,0 +1,20 @@
+{
+  "name": "vard-format",
+  "version": "0.1.0",
+  "description": "The vard/1 format for backends: the standard, its JSON Schema, a validator and conformance tests.",
+  "license": "MIT",
+  "author": "David Toska",
+  "repository": { "type": "git", "url": "git+https://github.com/davidtoska/vard-format.git" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./schema": "./schema/vard-1.schema.json",
+    "./conformance/*": "./conformance/*"
+  },
+  "files": ["src", "schema", "spec", "conformance", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "lock": "node schema/lock.js"
+  }
+}

@@ -1,0 +1,1847 @@
+[
+  {
+    "name": "the base document",
+    "expect": null,
+    "patch": []
+  },
+  {
+    "name": "ungrouped operation names",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/listTasks",
+        "value": {
+          "from": "User",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "name"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "same name for a view and a command",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.create",
+        "value": {
+          "from": "User",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "name"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "I-Regexp with categories and classes",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/constraints/pattern",
+        "value": "\\p{Lu}[\\p{L}\\-_ ^]{0,40}(a|b)+\\."
+      }
+    ]
+  },
+  {
+    "name": "two hops in exists",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "parent.owner",
+          "alias": "boss",
+          "where": {
+            "op": "eq",
+            "left": {
+              "var": "boss.id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "any text in labels and descriptions",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/description",
+        "value": "Blåbær & søtt!\nTo linjer"
+      }
+    ]
+  },
+  {
+    "name": "files of every type, written out",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/scan/file/accept",
+        "value": [
+          "*/*"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an unknown format version",
+    "expect": {
+      "severity": "error",
+      "code": "UNSUPPORTED_FORMAT",
+      "path": "/format"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/format",
+        "value": "vard/2"
+      }
+    ]
+  },
+  {
+    "name": "a minor version in the format name",
+    "expect": {
+      "severity": "error",
+      "code": "UNSUPPORTED_FORMAT",
+      "path": "/format"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/format",
+        "value": "vard/1.1"
+      }
+    ]
+  },
+  {
+    "name": "a missing part",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": ""
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/entities"
+      }
+    ]
+  },
+  {
+    "name": "a wrong type",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.list/count"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/count",
+        "value": "yes"
+      }
+    ]
+  },
+  {
+    "name": "the same role twice",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/roles"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/roles/-",
+        "value": "admin"
+      }
+    ]
+  },
+  {
+    "name": "a comparison with null",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/entities/Task/visibility/row/permit/0/right/lit"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit/0/right",
+        "value": {
+          "lit": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "a variable as a condition",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/entities/Task/visibility/row/permit/0"
+    },
+    "more": true,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit/0",
+        "value": {
+          "var": "row.title"
+        }
+      }
+    ]
+  },
+  {
+    "name": "an object where a list belongs",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/entities/Task/visibility/row/permit"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit",
+        "value": {}
+      }
+    ]
+  },
+  {
+    "name": "an error status outside 400-499",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.create/errors/TooMany"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/errors/TooMany",
+        "value": 200
+      }
+    ]
+  },
+  {
+    "name": "an unknown key",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_KEY",
+      "path": "/views/task.list/acess"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/acess",
+        "value": {}
+      }
+    ]
+  },
+  {
+    "name": "access on a view",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_KEY",
+      "path": "/views/task.list/access"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/access",
+        "value": {
+          "permit": [],
+          "forbid": []
+        }
+      }
+    ]
+  },
+  {
+    "name": "a list on an entity",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_KEY",
+      "path": "/entities/Task/fields/title/array"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/array",
+        "value": true
+      }
+    ]
+  },
+  {
+    "name": "a space in a role",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/roles/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/roles/-",
+        "value": "super user"
+      }
+    ]
+  },
+  {
+    "name": "a Norwegian letter in an enum value",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/types/TaskStatus/values/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/types/TaskStatus/values/-",
+        "value": "på vent"
+      }
+    ]
+  },
+  {
+    "name": "a hyphen in a field",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/entities/Task/fields/my-field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/my-field",
+        "value": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "two dots in a command",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/commands/a.b.c"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/a.b.c",
+        "value": {
+          "access": {
+            "permit": [
+              {
+                "op": "not",
+                "arg": {
+                  "op": "is_null",
+                  "arg": {
+                    "var": "actor.id"
+                  }
+                }
+              }
+            ],
+            "forbid": []
+          },
+          "clients": [
+            "web"
+          ],
+          "idempotency": "optional",
+          "input": {
+            "title": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "task_id": {
+              "type": "uuid"
+            }
+          },
+          "errors": {
+            "TooMany": 409
+          },
+          "reads": [
+            "User"
+          ],
+          "writes": {
+            "Task": {
+              "create": [
+                "title",
+                "owner_id"
+              ]
+            }
+          },
+          "emits": [
+            "TaskCreated"
+          ],
+          "uses_ports": [
+            "Mailer"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "an error code with a space",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/commands/task.create/errors/Too many"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/Too many",
+        "value": 409
+      }
+    ]
+  },
+  {
+    "name": "a lower case entity",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/entities/task"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/task",
+        "value": {
+          "track_creator": false,
+          "fields": {
+            "email": {
+              "type": "email",
+              "unique": true
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "visibility": {
+            "row": {
+              "permit": [
+                {
+                  "op": "not",
+                  "arg": {
+                    "op": "is_null",
+                    "arg": {
+                      "var": "actor.id"
+                    }
+                  }
+                }
+              ],
+              "forbid": []
+            },
+            "open": [
+              "name"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a system field",
+    "expect": {
+      "severity": "error",
+      "code": "RESERVED_NAME",
+      "path": "/entities/Task/fields/created_at"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/created_at",
+        "value": {
+          "type": "timestamp"
+        }
+      }
+    ]
+  },
+  {
+    "name": "an error code of the standard",
+    "expect": {
+      "severity": "error",
+      "code": "RESERVED_NAME",
+      "path": "/commands/task.create/errors/NotFound"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/NotFound",
+        "value": 404
+      }
+    ]
+  },
+  {
+    "name": "expected_version in the input",
+    "expect": {
+      "severity": "error",
+      "code": "RESERVED_NAME",
+      "path": "/commands/task.finish/input/expected_version"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/input/expected_version",
+        "value": {
+          "type": "int"
+        }
+      }
+    ]
+  },
+  {
+    "name": "two commands with the same name in code",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/commands/taskCreate"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/taskCreate",
+        "value": {
+          "access": {
+            "permit": [
+              {
+                "op": "not",
+                "arg": {
+                  "op": "is_null",
+                  "arg": {
+                    "var": "actor.id"
+                  }
+                }
+              }
+            ],
+            "forbid": []
+          },
+          "clients": [
+            "web"
+          ],
+          "idempotency": "optional",
+          "input": {
+            "title": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "task_id": {
+              "type": "uuid"
+            }
+          },
+          "errors": {
+            "TooMany": 409
+          },
+          "reads": [
+            "User"
+          ],
+          "writes": {
+            "Task": {
+              "create": [
+                "title",
+                "owner_id"
+              ]
+            }
+          },
+          "emits": [
+            "TaskCreated"
+          ],
+          "uses_ports": [
+            "Mailer"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "an enum named as an entity",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/types/Task"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/types/Task",
+        "value": {
+          "values": [
+            "a"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a relation named as a field",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/entities/Task/relations/title"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/relations/title",
+        "value": {
+          "target": "Task",
+          "foreign_key": "parent_id"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a relation that a reference already gives",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/entities/Task/relations/parent"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/relations/parent",
+        "value": {
+          "target": "Task",
+          "foreign_key": "parent_id"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a field named as a relation it hides",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/entities/Task/fields/owner_id"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/owner",
+        "value": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a user without authentication",
+    "expect": {
+      "severity": "error",
+      "code": "CLIENT_AUTH_MISMATCH",
+      "path": "/clients/web"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/clients/web/auth",
+        "value": "none"
+      }
+    ]
+  },
+  {
+    "name": "an anonymous caller with a session",
+    "expect": {
+      "severity": "error",
+      "code": "CLIENT_AUTH_MISMATCH",
+      "path": "/clients/public"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/clients/public/auth",
+        "value": "session"
+      }
+    ]
+  },
+  {
+    "name": "no User entity",
+    "expect": {
+      "severity": "error",
+      "code": "MISSING_USER",
+      "path": "/entities"
+    },
+    "more": true,
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/entities/User"
+      }
+    ]
+  },
+  {
+    "name": "a role in a policy",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_ROLE",
+      "path": "/entities/Task/visibility/row/permit/1/right/lit"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit/1/right/lit",
+        "value": "amdin"
+      }
+    ]
+  },
+  {
+    "name": "a role that manages a choice set",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_ROLE",
+      "path": "/choice_sets/task_kind/managed_by_roles/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/choice_sets/task_kind/managed_by_roles/0",
+        "value": "boss"
+      }
+    ]
+  },
+  {
+    "name": "a client on a view",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_CLIENT",
+      "path": "/views/task.list/clients/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/clients/0",
+        "value": "mobile"
+      }
+    ]
+  },
+  {
+    "name": "a misspelt type",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_TYPE",
+      "path": "/entities/Task/fields/due_on/type"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/due_on/type",
+        "value": "Date"
+      }
+    ]
+  },
+  {
+    "name": "a view of nothing",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_ENTITY",
+      "path": "/views/task.list/from"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/from",
+        "value": "Taks"
+      }
+    ]
+  },
+  {
+    "name": "a write to nothing",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_ENTITY",
+      "path": "/commands/task.create/writes/Tasks"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/writes/Tasks",
+        "value": {
+          "delete": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a field in a view",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_FIELD",
+      "path": "/views/task.list/fields/1"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/fields/1",
+        "value": "titel"
+      }
+    ]
+  },
+  {
+    "name": "a field in writes",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_FIELD",
+      "path": "/commands/task.finish/writes/Task/update/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.finish/writes/Task/update/0",
+        "value": "state"
+      }
+    ]
+  },
+  {
+    "name": "a field on an option",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_FIELD",
+      "path": "/views/task.list/include/kind/fields/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/include/kind/fields/0",
+        "value": "title"
+      }
+    ]
+  },
+  {
+    "name": "an include that does not exist",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_RELATION",
+      "path": "/views/task.list/include/project"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/include/project",
+        "value": {
+          "fields": [
+            "id"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "exists into a choice set",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_RELATION",
+      "path": "/entities/Task/visibility/row/permit/2/relation"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "kind",
+          "alias": "k",
+          "where": {
+            "lit": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a choice set that does not exist",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_CHOICE_SET",
+      "path": "/entities/Task/fields/kind_id/choice_set"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/kind_id/choice_set",
+        "value": "kinds"
+      }
+    ]
+  },
+  {
+    "name": "an event that does not exist",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_EVENT",
+      "path": "/commands/task.create/emits/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/emits/0",
+        "value": "TaskMade"
+      }
+    ]
+  },
+  {
+    "name": "a port that does not exist",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_PORT",
+      "path": "/commands/task.create/uses_ports/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/uses_ports/0",
+        "value": "Mail"
+      }
+    ]
+  },
+  {
+    "name": "a field that does not exist",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/entities/Task/visibility/row/permit/0/left/var"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit/0/left/var",
+        "value": "row.owner"
+      }
+    ]
+  },
+  {
+    "name": "input in a row policy",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/entities/Task/visibility/row/permit/0/left/var"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit/0/left/var",
+        "value": "input.title"
+      }
+    ]
+  },
+  {
+    "name": "an actor in an invariant",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/entities/Task/invariants/has_title/left/var"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/invariants/has_title/left/var",
+        "value": "actor.id"
+      }
+    ]
+  },
+  {
+    "name": "a reference that is not a uuid",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_REFERENCE",
+      "path": "/entities/Task/fields/owner_id/type"
+    },
+    "more": true,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/owner_id/type",
+        "value": "string"
+      }
+    ]
+  },
+  {
+    "name": "a reference without _id",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_REFERENCE",
+      "path": "/entities/Task/fields/boss"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/boss",
+        "value": {
+          "type": "uuid",
+          "nullable": true,
+          "references": "User"
+        }
+      }
+    ]
+  },
+  {
+    "name": "set_null on a required field",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_ON_DELETE",
+      "path": "/entities/Task/fields/owner_id/on_delete"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/owner_id/on_delete",
+        "value": "set_null"
+      }
+    ]
+  },
+  {
+    "name": "on_delete without a reference",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_ON_DELETE",
+      "path": "/entities/Task/fields/title/on_delete"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/on_delete",
+        "value": "cascade"
+      }
+    ]
+  },
+  {
+    "name": "a row that needs itself",
+    "expect": {
+      "severity": "error",
+      "code": "REFERENCE_CYCLE",
+      "path": "/entities/Task/fields/parent_id"
+    },
+    "more": true,
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/entities/Task/fields/parent_id/nullable"
+      }
+    ]
+  },
+  {
+    "name": "a foreign key to another entity",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_RELATION",
+      "path": "/entities/Task/relations/subtasks/foreign_key"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/relations/subtasks/foreign_key",
+        "value": "owner_id"
+      }
+    ]
+  },
+  {
+    "name": "a decimal without scale",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/hours"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/entities/Task/fields/hours/scale"
+      }
+    ]
+  },
+  {
+    "name": "a file without limits",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/scan"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/entities/Task/fields/scan/file"
+      }
+    ]
+  },
+  {
+    "name": "scale on a string",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/title/scale"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/scale",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "name": "a length on a date",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_CONSTRAINT",
+      "path": "/entities/Task/fields/due_on/constraints/max_len"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/due_on/constraints",
+        "value": {
+          "max_len": 3
+        }
+      }
+    ]
+  },
+  {
+    "name": "min_len above max_len",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_CONSTRAINT",
+      "path": "/entities/Task/fields/title/constraints"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/title/constraints/min_len",
+        "value": 81
+      }
+    ]
+  },
+  {
+    "name": "a number as the limit of a decimal",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_CONSTRAINT",
+      "path": "/entities/Task/fields/hours/constraints/min"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/hours/constraints/min",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "name": "anchors",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_PATTERN",
+      "path": "/entities/Task/fields/title/constraints/pattern"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/constraints/pattern",
+        "value": "^a$"
+      }
+    ]
+  },
+  {
+    "name": "\\d",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_PATTERN",
+      "path": "/entities/Task/fields/title/constraints/pattern"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/constraints/pattern",
+        "value": "\\d+"
+      }
+    ]
+  },
+  {
+    "name": "lookahead",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_PATTERN",
+      "path": "/entities/Task/fields/title/constraints/pattern"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/constraints/pattern",
+        "value": "(?=a)a"
+      }
+    ]
+  },
+  {
+    "name": "a back reference",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_PATTERN",
+      "path": "/entities/Task/fields/title/constraints/pattern"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/constraints/pattern",
+        "value": "(a)\\1"
+      }
+    ]
+  },
+  {
+    "name": "an unclosed class",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_PATTERN",
+      "path": "/entities/Task/fields/title/constraints/pattern"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/constraints/pattern",
+        "value": "[a"
+      }
+    ]
+  },
+  {
+    "name": "a value outside the enum",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/entities/Task/fields/status/default"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/status/default",
+        "value": "doing"
+      }
+    ]
+  },
+  {
+    "name": "a decimal that is not in canonical form",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/entities/Task/fields/hours/default"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/fields/hours/default",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "name": "a default that breaks the limits",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/entities/Task/fields/title/default"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/default",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "a text compared with a date",
+    "expect": {
+      "severity": "error",
+      "code": "TYPE_MISMATCH",
+      "path": "/views/task.list/where"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "row.title"
+          },
+          "right": {
+            "var": "row.due_on"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an unknown enum value",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LITERAL",
+      "path": "/views/task.list/where/right/lit"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "row.status"
+          },
+          "right": {
+            "lit": "doing"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a time that is not UTC",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LITERAL",
+      "path": "/entities/Task/visibility/row/permit/2/right/lit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "request.now"
+          },
+          "right": {
+            "lit": "2026-05-01T10:00:00+02:00"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an order between enum values",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_OPERATOR",
+      "path": "/views/task.list/where"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.status"
+          },
+          "right": {
+            "lit": "done"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "in without a list",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_OPERATOR",
+      "path": "/views/task.list/where/right"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "in",
+          "left": {
+            "var": "row.title"
+          },
+          "right": {
+            "lit": "a"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a comparison with json",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_OPERATOR",
+      "path": "/views/task.list/where"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "row.extra"
+          },
+          "right": {
+            "lit": "a"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "two fixed values",
+    "expect": {
+      "severity": "error",
+      "code": "CONSTANT_COMPARISON",
+      "path": "/views/task.list/where"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "eq",
+          "left": {
+            "lit": 1
+          },
+          "right": {
+            "lit": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an alias that is already a root",
+    "expect": {
+      "severity": "error",
+      "code": "ALIAS_CONFLICT",
+      "path": "/entities/Task/visibility/row/permit/2/alias"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "owner",
+          "alias": "row",
+          "where": {
+            "lit": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "exists in an invariant",
+    "expect": {
+      "severity": "error",
+      "code": "INVARIANT_EXISTS",
+      "path": "/entities/Task/invariants/has_title"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/invariants/has_title",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "owner",
+          "alias": "o",
+          "where": {
+            "lit": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a view that returns a hidden field",
+    "expect": {
+      "severity": "error",
+      "code": "HIDDEN_FIELD",
+      "path": "/views/task.list/fields/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/fields/-",
+        "value": "secret"
+      }
+    ]
+  },
+  {
+    "name": "a filter on a hidden field",
+    "expect": {
+      "severity": "error",
+      "code": "HIDDEN_FIELD",
+      "path": "/views/task.list/where/left/var"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "row.secret"
+          },
+          "right": {
+            "lit": "a"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sort by a hidden field",
+    "expect": {
+      "severity": "error",
+      "code": "HIDDEN_FIELD",
+      "path": "/views/task.list/sort_by/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/sort_by/-",
+        "value": "secret"
+      }
+    ]
+  },
+  {
+    "name": "an include through a hidden reference",
+    "expect": {
+      "severity": "error",
+      "code": "HIDDEN_FIELD",
+      "path": "/views/task.list/include/owner"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/entities/Task/visibility/open/3"
+      }
+    ]
+  },
+  {
+    "name": "open and under a rule",
+    "expect": {
+      "severity": "error",
+      "code": "VISIBILITY_CONFLICT",
+      "path": "/entities/Task/visibility/open/7"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "hours"
+      }
+    ]
+  },
+  {
+    "name": "id in open",
+    "expect": {
+      "severity": "error",
+      "code": "VISIBILITY_CONFLICT",
+      "path": "/entities/Task/visibility/open/7"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "id"
+      }
+    ]
+  },
+  {
+    "name": "a sort by json",
+    "expect": {
+      "severity": "error",
+      "code": "UNSORTABLE_FIELD",
+      "path": "/views/task.list/sort_by/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/sort_by/-",
+        "value": "extra"
+      }
+    ]
+  },
+  {
+    "name": "an index on json",
+    "expect": {
+      "severity": "error",
+      "code": "UNSORTABLE_FIELD",
+      "path": "/entities/Task/indexes/0/fields/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/indexes/0/fields/-",
+        "value": "extra"
+      }
+    ]
+  },
+  {
+    "name": "default_limit above max_limit",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LIMIT",
+      "path": "/views/task.list"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/max_limit",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "a limit on a single row",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LIMIT",
+      "path": "/views/task.list/include/owner/limit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/include/owner/limit",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "name": "one code with two statuses",
+    "expect": {
+      "severity": "error",
+      "code": "ERROR_STATUS_CONFLICT",
+      "path": "/commands/task.finish/errors/TooMany"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/TooMany",
+        "value": 422
+      }
+    ]
+  },
+  {
+    "name": "an input that is not declared",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TARGET",
+      "path": "/commands/task.finish/target/by"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.finish/target/by",
+        "value": "id"
+      }
+    ]
+  },
+  {
+    "name": "an optional input",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TARGET",
+      "path": "/commands/task.finish/target/by"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/input/task_id/optional",
+        "value": true
+      }
+    ]
+  },
+  {
+    "name": "a field that is not unique",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TARGET",
+      "path": "/commands/task.finish/target/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/target/field",
+        "value": "owner_id"
+      }
+    ]
+  },
+  {
+    "name": "a version check without a write",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TARGET",
+      "path": "/commands/task.finish/target/check_version"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.finish/writes",
+        "value": {}
+      }
+    ]
+  },
+  {
+    "name": "a system field",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_WRITE",
+      "path": "/commands/task.finish/writes/Task/update/1"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/writes/Task/update/-",
+        "value": "version"
+      }
+    ]
+  },
+  {
+    "name": "a required field that is not listed",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_WRITE",
+      "path": "/commands/task.create/writes/Task/create"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/writes/Task/create",
+        "value": [
+          "title"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a file from an anonymous client",
+    "expect": {
+      "severity": "error",
+      "code": "ANONYMOUS_FILE",
+      "path": "/commands/task.create/input/scan"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/clients/-",
+        "value": "public"
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/scan",
+        "value": {
+          "type": "file",
+          "file": {
+            "accept": [
+              "image/png"
+            ],
+            "max_bytes": 10
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a policy that lets nobody through",
+    "expect": {
+      "severity": "warning",
+      "code": "EMPTY_PERMIT",
+      "path": "/entities/Task/visibility/fields/hours/permit"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/fields/hours",
+        "value": {
+          "permit": [],
+          "forbid": []
+        }
+      }
+    ]
+  },
+  {
+    "name": "a view nobody can use",
+    "expect": {
+      "severity": "warning",
+      "code": "EMPTY_CLIENTS",
+      "path": "/views/task.list/clients"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/clients",
+        "value": []
+      }
+    ]
+  },
+  {
+    "name": "a nullable field in forbid",
+    "expect": {
+      "severity": "warning",
+      "code": "NULLABLE_IN_FORBID",
+      "path": "/entities/Task/visibility/row/forbid/0/left"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/forbid/-",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "lit": "2020-01-01"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an optional param without is_null",
+    "expect": {
+      "severity": "warning",
+      "code": "OPTIONAL_PARAM_IN_FILTER",
+      "path": "/views/task.list/where/right"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "row.status"
+          },
+          "right": {
+            "var": "param.status"
+          }
+        }
+      }
+    ]
+  }
+]

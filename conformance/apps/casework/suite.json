@@ -1,0 +1,1535 @@
+{
+  "names": {
+    "kari": "00000000-0000-7000-8000-000000000001",
+    "ola": "00000000-0000-7000-8000-000000000002",
+    "cw": "00000000-0000-7000-8000-000000000003",
+    "missing": "00000000-0000-7000-8000-000000000999",
+    "road": "00000000-0000-7000-8000-000000000011",
+    "noise": "00000000-0000-7000-8000-000000000012",
+    "old": "00000000-0000-7000-8000-000000000013",
+    "other_set": "00000000-0000-7000-8000-000000000014",
+    "c_private": "00000000-0000-7000-8000-000000000021",
+    "c_public": "00000000-0000-7000-8000-000000000022",
+    "c_later": "00000000-0000-7000-8000-000000000023",
+    "c_note": "00000000-0000-7000-8000-000000000024",
+    "p_private": "00000000-0000-7000-8000-000000000031",
+    "p_public": "00000000-0000-7000-8000-000000000032",
+    "note": "00000000-0000-7000-8000-000000000041"
+  },
+  "actors": {
+    "kari": {
+      "id": "{{kari}}",
+      "role": "member",
+      "client": "web"
+    },
+    "ola": {
+      "id": "{{ola}}",
+      "role": "member",
+      "client": "web"
+    },
+    "cw": {
+      "id": "{{cw}}",
+      "role": "caseworker",
+      "client": "web"
+    },
+    "agent": {
+      "id": "{{cw}}",
+      "role": "caseworker",
+      "client": "assistant"
+    }
+  },
+  "seed": {
+    "now": "2026-06-15T10:00:00.000Z",
+    "rows": {
+      "User": [
+        {
+          "id": "{{kari}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "Kari"
+        },
+        {
+          "id": "{{ola}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "Ola"
+        },
+        {
+          "id": "{{cw}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "Cato"
+        }
+      ],
+      "Case": [
+        {
+          "id": "{{c_private}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "title": "broken light",
+          "status": "open",
+          "resolution": "private words",
+          "priority": 3,
+          "public": false,
+          "public_from": null,
+          "category_id": "{{old}}",
+          "owner_id": "{{kari}}"
+        },
+        {
+          "id": "{{c_public}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "title": "hole in road",
+          "status": "open",
+          "resolution": "for the owner",
+          "priority": 3,
+          "public": true,
+          "public_from": null,
+          "category_id": "{{road}}",
+          "owner_id": "{{ola}}"
+        },
+        {
+          "id": "{{c_later}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "title": "planned work",
+          "status": "open",
+          "resolution": null,
+          "priority": 3,
+          "public": true,
+          "public_from": "2026-07-01T00:00:00.000Z",
+          "category_id": null,
+          "owner_id": "{{ola}}"
+        },
+        {
+          "id": "{{c_note}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "title": "has a note",
+          "status": "open",
+          "resolution": null,
+          "priority": 5,
+          "public": false,
+          "public_from": null,
+          "category_id": null,
+          "owner_id": null
+        }
+      ],
+      "CasePhoto": [
+        {
+          "id": "{{p_private}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{kari}}",
+          "case_id": "{{c_private}}",
+          "caption": "lamp",
+          "image": {
+            "filename": "lamp.png",
+            "content_type": "image/png",
+            "content_base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U="
+          }
+        },
+        {
+          "id": "{{p_public}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{ola}}",
+          "case_id": "{{c_public}}",
+          "caption": "road",
+          "image": {
+            "filename": "vei ø.jpg",
+            "content_type": "image/jpeg",
+            "content_base64": "/9j/4HZhcmQ="
+          }
+        }
+      ],
+      "CaseNote": [
+        {
+          "id": "{{note}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{cw}}",
+          "case_id": "{{c_note}}",
+          "text": "keep"
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "{{road}}",
+        "set": "case_category",
+        "key": "road",
+        "label": "Road",
+        "color": "#aa0000",
+        "sort_order": 1,
+        "active": true
+      },
+      {
+        "id": "{{noise}}",
+        "set": "case_category",
+        "key": "noise",
+        "label": "Noise",
+        "color": null,
+        "sort_order": 0,
+        "active": true
+      },
+      {
+        "id": "{{old}}",
+        "set": "case_category",
+        "key": "light",
+        "label": "Light",
+        "color": null,
+        "sort_order": 2,
+        "active": false
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "anonymous.sees-only-public",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "post": "/views/case.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{c_public}}",
+                "title": "hole in road",
+                "status": "open",
+                "category": {
+                  "key": "road",
+                  "label": "Road",
+                  "active": true
+                },
+                "owner": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "anonymous.can-use-open-command",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "post": "/commands/case.report",
+          "json": {
+            "title": "New",
+            "category_id": "{{noise}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "case_id": {
+                  "$is": "uuid"
+                }
+              },
+              "invalidates": [
+                "case.list",
+                "photo.list"
+              ]
+            }
+          },
+          "save": {
+            "new": "data.case_id"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Case": 5
+        },
+        "rows": {
+          "Case": [
+            {
+              "id": "{{new}}",
+              "title": "New",
+              "status": "open",
+              "priority": 3,
+              "public": false,
+              "owner_id": null,
+              "created_by_id": null,
+              "category_id": "{{noise}}"
+            }
+          ]
+        },
+        "events": [
+          {
+            "name": "CaseReported",
+            "payload": {
+              "case_id": "{{new}}",
+              "title": "New"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous.must-sign-in-elsewhere",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "post": "/commands/case.flag",
+          "json": {
+            "case_id": "{{c_public}}"
+          },
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent.forbid-private",
+      "spec": "spec/2-expressions.md#policies",
+      "steps": [
+        {
+          "as": "agent",
+          "post": "/views/case.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{c_public}}",
+                "title": "hole in road",
+                "status": "open",
+                "category": {
+                  "key": "road",
+                  "label": "Road",
+                  "active": true
+                },
+                "resolution": "for the owner",
+                "owner": {
+                  "name": "Ola"
+                }
+              },
+              {
+                "id": "{{c_later}}",
+                "title": "planned work",
+                "status": "open",
+                "resolution": null,
+                "category": null,
+                "owner": {
+                  "name": "Ola"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.owner-and-public",
+      "spec": "spec/3-execution.md#reading-rows",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/case.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{c_private}}",
+                "title": "broken light",
+                "status": "open",
+                "resolution": "private words",
+                "category": {
+                  "key": "light",
+                  "label": "Light",
+                  "active": false
+                },
+                "owner": {
+                  "name": "Kari"
+                }
+              },
+              {
+                "id": "{{c_public}}",
+                "title": "hole in road",
+                "status": "open",
+                "category": {
+                  "key": "road",
+                  "label": "Road",
+                  "active": true
+                },
+                "owner": {
+                  "name": "Ola"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.archived-option-still-shows",
+      "spec": "spec/3-execution.md#choice-sets",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/case.list",
+          "json": {
+            "params": {
+              "status": "open"
+            },
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{c_private}}",
+                "title": "broken light",
+                "status": "open",
+                "resolution": "private words",
+                "category": {
+                  "key": "light",
+                  "label": "Light",
+                  "active": false
+                },
+                "owner": {
+                  "name": "Kari"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.unknown-enum-value",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/case.list",
+          "json": {
+            "params": {
+              "status": "OPEN"
+            }
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "params.status"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "time.request-now",
+      "spec": "spec/2-expressions.md#variables",
+      "now": "2026-07-01T00:00:00.000Z",
+      "steps": [
+        {
+          "post": "/views/case.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{c_public}}",
+                "title": "hole in road",
+                "status": "open",
+                "category": {
+                  "key": "road",
+                  "label": "Road",
+                  "active": true
+                },
+                "owner": null
+              },
+              {
+                "id": "{{c_later}}",
+                "title": "planned work",
+                "status": "open",
+                "category": null,
+                "owner": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "time.just-before",
+      "spec": "spec/2-expressions.md#variables",
+      "now": "2026-06-30T23:59:59.999Z",
+      "steps": [
+        {
+          "post": "/views/case.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{c_public}}",
+                "title": "hole in road",
+                "status": "open",
+                "category": {
+                  "key": "road",
+                  "label": "Road",
+                  "active": true
+                },
+                "owner": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.list",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/options/case_category",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{noise}}",
+                  "key": "noise",
+                  "label": "Noise",
+                  "color": null,
+                  "sort_order": 0,
+                  "active": true
+                },
+                {
+                  "id": "{{road}}",
+                  "key": "road",
+                  "label": "Road",
+                  "color": "#aa0000",
+                  "sort_order": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.archived-only-for-managers",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/options/case_category",
+          "json": {
+            "include_archived": true
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        },
+        {
+          "as": "cw",
+          "post": "/options/case_category",
+          "json": {
+            "include_archived": true
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{noise}}",
+                "key": "noise",
+                "label": "Noise",
+                "color": null,
+                "sort_order": 0,
+                "active": true
+              },
+              {
+                "id": "{{road}}",
+                "key": "road",
+                "label": "Road",
+                "color": "#aa0000",
+                "sort_order": 1,
+                "active": true
+              },
+              {
+                "id": "{{old}}",
+                "key": "light",
+                "label": "Light",
+                "color": null,
+                "sort_order": 2,
+                "active": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.not-signed-in",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "post": "/options/case_category",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.client-not-listed",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "agent",
+          "post": "/options/case_category",
+          "json": {},
+          "expect": {
+            "status": 403,
+            "code": "ClientNotAllowed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.unknown-set",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/options/nope",
+          "json": {},
+          "expect": {
+            "status": 404,
+            "code": "UnknownOperation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.create",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/options/case_category/create",
+          "json": {
+            "key": "water",
+            "label": "Water"
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        },
+        {
+          "as": "cw",
+          "post": "/options/case_category/create",
+          "json": {
+            "key": "water",
+            "label": "Water"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "id": {
+                "$is": "uuid"
+              },
+              "key": "water",
+              "label": "Water",
+              "color": null,
+              "sort_order": 0,
+              "active": true
+            }
+          },
+          "save": {
+            "w": "data.id"
+          }
+        },
+        {
+          "as": "cw",
+          "post": "/options/case_category/create",
+          "json": {
+            "key": "water",
+            "label": "Again"
+          },
+          "expect": {
+            "status": 409,
+            "code": "UniqueConflict"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/case.report",
+          "json": {
+            "title": "Leak",
+            "category_id": "{{w}}"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.archive",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/options/case_category/update",
+          "json": {
+            "id": "{{road}}",
+            "active": false
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "id": "{{road}}",
+              "key": "road",
+              "label": "Road",
+              "color": "#aa0000",
+              "sort_order": 1,
+              "active": false
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/options/case_category",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{noise}}",
+                "key": "noise",
+                "label": "Noise",
+                "color": null,
+                "sort_order": 0,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/case.report",
+          "json": {
+            "title": "Hole",
+            "category_id": "{{road}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "OptionArchived"
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.update-missing",
+      "spec": "spec/4-http.md#options",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/options/case_category/update",
+          "json": {
+            "id": "{{missing}}",
+            "label": "x"
+          },
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.unknown-choice",
+      "spec": "spec/3-execution.md#choice-sets",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/case.report",
+          "json": {
+            "title": "Hole",
+            "category_id": "{{missing}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidOption"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Case": 4
+        }
+      }
+    },
+    {
+      "id": "invariant.holds",
+      "spec": "spec/3-execution.md#limits-on-stored-data",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/commands/case.close",
+          "json": {
+            "case_id": "{{c_note}}",
+            "expected_version": 1,
+            "resolution": null
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvariantViolation"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Case": [
+            {
+              "id": "{{c_note}}",
+              "status": "open",
+              "version": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "invariant.ok",
+      "spec": "spec/3-execution.md#limits-on-stored-data",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/commands/case.close",
+          "json": {
+            "case_id": "{{c_note}}",
+            "expected_version": 1,
+            "resolution": "done"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Case": [
+            {
+              "id": "{{c_note}}",
+              "status": "closed",
+              "resolution": "done",
+              "version": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "delete.cascade",
+      "spec": "spec/3-execution.md#deleting",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/commands/case.delete",
+          "json": {
+            "case_id": "{{c_private}}"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Case": 3,
+          "CasePhoto": 1
+        }
+      }
+    },
+    {
+      "id": "delete.restrict",
+      "spec": "spec/3-execution.md#deleting",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/commands/case.delete",
+          "json": {
+            "case_id": "{{c_note}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ReferenceViolation"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Case": 4,
+          "CaseNote": 1
+        }
+      }
+    },
+    {
+      "id": "delete.not-allowed",
+      "spec": "spec/3-execution.md#commands",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/case.delete",
+          "json": {
+            "case_id": "{{c_private}}"
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Case": 4
+        }
+      }
+    },
+    {
+      "id": "target.allow-hidden",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/commands/case.flag",
+          "json": {
+            "case_id": "{{c_private}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Case": [
+            {
+              "id": "{{c_private}}",
+              "priority": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "target.hidden-from-other-member",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_private}}",
+            "caption": "x",
+            "image": "{{missing}}"
+          },
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.upload-attach-download",
+      "spec": "spec/4-http.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 201,
+            "json": {
+              "file": {
+                "$is": "uuid"
+              },
+              "filename": "på tur.png",
+              "content_type": "image/png",
+              "size": 23
+            }
+          },
+          "save": {
+            "file": "file"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_private}}",
+            "caption": "new",
+            "image": "{{file}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "photo_id": {
+                "$is": "uuid"
+              }
+            }
+          },
+          "save": {
+            "photo": "data.photo_id"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/photo.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "caption",
+                "dir": "desc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{p_public}}",
+                "caption": "road"
+              },
+              {
+                "id": "{{photo}}",
+                "caption": "new",
+                "image": {
+                  "filename": "på tur.png",
+                  "content_type": "image/png",
+                  "size": 23
+                }
+              },
+              {
+                "id": "{{p_private}}",
+                "caption": "lamp",
+                "image": {
+                  "filename": "lamp.png",
+                  "content_type": "image/png",
+                  "size": 23
+                }
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "get": "/files/CasePhoto/{{photo}}/image",
+          "expect": {
+            "status": 200,
+            "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+            "headers": {
+              "Content-Type": "image/png",
+              "X-Content-Type-Options": "nosniff"
+            }
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "CasePhoto": [
+            {
+              "id": "{{photo}}",
+              "image": {
+                "filename": "på tur.png",
+                "content_type": "image/png",
+                "size": 23
+              },
+              "created_by_id": "{{kari}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "file.hidden-field-cannot-be-downloaded",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "get": "/files/CasePhoto/{{p_public}}/image",
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.hidden-row-cannot-be-downloaded",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "ola",
+          "get": "/files/CasePhoto/{{p_private}}/image",
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.missing-row",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "cw",
+          "get": "/files/CasePhoto/{{missing}}/image",
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.download-not-signed-in",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "get": "/files/CasePhoto/{{p_public}}/image",
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.download-client-not-listed",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "agent",
+          "get": "/files/CasePhoto/{{p_public}}/image",
+          "expect": {
+            "status": 403,
+            "code": "ClientNotAllowed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.cannot-use-someone-elses-upload",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 201,
+            "json": {
+              "file": {
+                "$is": "uuid"
+              },
+              "filename": "på tur.png",
+              "content_type": "image/png",
+              "size": 23
+            }
+          },
+          "save": {
+            "file": "file"
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_public}}",
+            "caption": "new",
+            "image": "{{file}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_private}}",
+            "caption": "new",
+            "image": "{{file}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "photo_id": {
+                "$is": "uuid"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.can-only-be-used-once",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 201,
+            "json": {
+              "file": {
+                "$is": "uuid"
+              },
+              "filename": "på tur.png",
+              "content_type": "image/png",
+              "size": 23
+            }
+          },
+          "save": {
+            "file": "file"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_private}}",
+            "caption": "new",
+            "image": "{{file}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "photo_id": {
+                "$is": "uuid"
+              }
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_private}}",
+            "caption": "new",
+            "image": "{{file}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "CasePhoto": 3
+        }
+      }
+    },
+    {
+      "id": "file.unknown-id",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/case.addPhoto",
+          "json": {
+            "case_id": "{{c_private}}",
+            "caption": "x",
+            "image": "{{missing}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.content-must-match-type",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "JVBERi0xLjcgdmFyZA==",
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.declared-type-must-be-true",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "/9j/4HZhcmQ=",
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.type-not-accepted",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "application/pdf",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "JVBERi0xLjcgdmFyZA==",
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.empty",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "",
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.largest-allowed",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 201,
+            "json": {
+              "file": {
+                "$is": "uuid"
+              },
+              "filename": "på tur.png",
+              "content_type": "image/png",
+              "size": 1000
+            }
+          },
+          "pad_to": 1000
+        }
+      ]
+    },
+    {
+      "id": "file.too-large",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 413,
+            "code": "FileTooLarge"
+          },
+          "pad_to": 1001
+        }
+      ]
+    },
+    {
+      "id": "file.upload-not-signed-in",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.upload-client-not-listed",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "agent",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "p%C3%A5%20tur.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 403,
+            "code": "ClientNotAllowed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.name-with-path",
+      "spec": "spec/4-http.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/image",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "..%2Fx.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 422,
+            "code": "ValidationError"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.no-file-field-there",
+      "spec": "spec/4-http.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/case.addPhoto/caption",
+          "headers": {
+            "Content-Type": "image/png",
+            "Vard-Filename": "x.png"
+          },
+          "base64": "iVBORw0KGgp2YXJkLXRlc3QtaW1hZ2U=",
+          "expect": {
+            "status": 404,
+            "code": "UnknownOperation"
+          }
+        }
+      ]
+    }
+  ]
+}

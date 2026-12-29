@@ -1,0 +1,537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/davidtoska/vard-format/schema/vard-1.schema.json",
+  "title": "vard/1",
+  "description": "A backend contract without code: data, read access, write access and operations.",
+  "type": "object",
+  "required": ["format", "service", "clients", "roles", "entities", "views", "commands"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "vard/1" },
+    "service": { "$ref": "#/$defs/Service" },
+    "clients": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/SnakeName" },
+      "additionalProperties": { "$ref": "#/$defs/Client" }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/SnakeName" }
+    },
+    "types": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/PascalName" },
+      "additionalProperties": { "$ref": "#/$defs/EnumType" }
+    },
+    "choice_sets": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/SnakeName" },
+      "additionalProperties": { "$ref": "#/$defs/ChoiceSet" }
+    },
+    "entities": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/PascalName" },
+      "additionalProperties": { "$ref": "#/$defs/Entity" }
+    },
+    "views": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/OperationName" },
+      "additionalProperties": { "$ref": "#/$defs/View" }
+    },
+    "commands": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/OperationName" },
+      "additionalProperties": { "$ref": "#/$defs/Command" }
+    },
+    "events": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/PascalName" },
+      "additionalProperties": { "$ref": "#/$defs/Event" }
+    },
+    "ports": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/PascalName" },
+      "additionalProperties": { "$ref": "#/$defs/Port" }
+    },
+    "extensions": {
+      "description": "Data for tools, one key per tool. It never affects access or behaviour.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/SnakeName" }
+    }
+  },
+  "$defs": {
+    "SnakeName": { "type": "string", "maxLength": 60, "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+    "PascalName": { "type": "string", "maxLength": 60, "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "CamelName": { "type": "string", "maxLength": 60, "pattern": "^[a-z][A-Za-z0-9]*$" },
+    "OperationName": {
+      "type": "string",
+      "maxLength": 60,
+      "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)?$"
+    },
+    "EnumValue": { "type": "string", "maxLength": 60, "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+    "Text": { "type": "string", "minLength": 1 },
+    "FieldNames": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/SnakeName" }
+    },
+    "ClientNames": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/SnakeName" }
+    },
+    "Service": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "maxLength": 60, "pattern": "^[a-z][a-z0-9]*([-_][a-z0-9]+)*$" },
+        "name": { "$ref": "#/$defs/Text" },
+        "version": { "$ref": "#/$defs/Text" },
+        "description": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "Client": {
+      "type": "object",
+      "required": ["label", "auth", "actor_kind"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/Text" },
+        "auth": { "enum": ["session", "bearer", "api_key", "none"] },
+        "actor_kind": { "enum": ["user", "service", "agent", "anonymous"] }
+      }
+    },
+    "EnumType": {
+      "type": "object",
+      "required": ["values"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/EnumValue" }
+        }
+      }
+    },
+    "ChoiceSet": {
+      "type": "object",
+      "required": ["clients", "managed_by_roles"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "clients": { "$ref": "#/$defs/ClientNames" },
+        "managed_by_roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/SnakeName" }
+        }
+      }
+    },
+    "Literal": {
+      "type": "object",
+      "required": ["lit"],
+      "additionalProperties": false,
+      "properties": {
+        "lit": {
+          "oneOf": [
+            { "type": ["string", "number", "boolean"] },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": ["string", "number", "boolean"] }
+            }
+          ]
+        }
+      }
+    },
+    "Variable": {
+      "type": "object",
+      "required": ["var"],
+      "additionalProperties": false,
+      "properties": {
+        "var": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" }
+      }
+    },
+    "Operand": { "oneOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Variable" }] },
+    "Constant": {
+      "type": "object",
+      "required": ["lit"],
+      "additionalProperties": false,
+      "properties": { "lit": { "type": "boolean" } }
+    },
+    "Logic": {
+      "type": "object",
+      "required": ["op", "args"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "enum": ["and", "or"] },
+        "args": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Condition" } }
+      }
+    },
+    "Not": {
+      "type": "object",
+      "required": ["op", "arg"],
+      "additionalProperties": false,
+      "properties": { "op": { "const": "not" }, "arg": { "$ref": "#/$defs/Condition" } }
+    },
+    "IsNull": {
+      "type": "object",
+      "required": ["op", "arg"],
+      "additionalProperties": false,
+      "properties": { "op": { "const": "is_null" }, "arg": { "$ref": "#/$defs/Variable" } }
+    },
+    "Comparison": {
+      "type": "object",
+      "required": ["op", "left", "right"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "enum": ["eq", "neq", "lt", "lte", "gt", "gte", "in", "contains", "starts_with"] },
+        "left": { "$ref": "#/$defs/Operand" },
+        "right": { "$ref": "#/$defs/Operand" }
+      }
+    },
+    "Exists": {
+      "type": "object",
+      "required": ["op", "root", "relation", "alias", "where"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "exists" },
+        "root": { "$ref": "#/$defs/SnakeName" },
+        "relation": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+        },
+        "alias": { "$ref": "#/$defs/SnakeName" },
+        "where": { "$ref": "#/$defs/Condition" }
+      }
+    },
+    "Condition": {
+      "oneOf": [
+        { "$ref": "#/$defs/Constant" },
+        { "$ref": "#/$defs/Logic" },
+        { "$ref": "#/$defs/Not" },
+        { "$ref": "#/$defs/IsNull" },
+        { "$ref": "#/$defs/Comparison" },
+        { "$ref": "#/$defs/Exists" }
+      ]
+    },
+    "Policy": {
+      "type": "object",
+      "required": ["permit", "forbid"],
+      "additionalProperties": false,
+      "properties": {
+        "permit": { "type": "array", "items": { "$ref": "#/$defs/Condition" } },
+        "forbid": { "type": "array", "items": { "$ref": "#/$defs/Condition" } }
+      }
+    },
+    "Constraints": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "min_len": { "type": "integer", "minimum": 0 },
+        "max_len": { "type": "integer", "minimum": 0 },
+        "min": { "type": ["number", "string"] },
+        "max": { "type": ["number", "string"] },
+        "pattern": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "FileRule": {
+      "type": "object",
+      "required": ["accept", "max_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "accept": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*/\\*|[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*)$"
+          }
+        },
+        "max_bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "TypeName": {
+      "type": "string",
+      "pattern": "^(uuid|string|int|float|decimal|bool|date|timestamp|email|json|file|[A-Z][A-Za-z0-9]*)$"
+    },
+    "Default": { "type": ["string", "number", "boolean"] },
+    "EntityField": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "type": { "$ref": "#/$defs/TypeName" },
+        "nullable": { "type": "boolean" },
+        "unique": { "type": "boolean" },
+        "default": { "$ref": "#/$defs/Default" },
+        "constraints": { "$ref": "#/$defs/Constraints" },
+        "scale": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "file": { "$ref": "#/$defs/FileRule" },
+        "references": { "$ref": "#/$defs/PascalName" },
+        "on_delete": { "enum": ["restrict", "cascade", "set_null"] },
+        "choice_set": { "$ref": "#/$defs/SnakeName" }
+      }
+    },
+    "ValueField": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "type": { "$ref": "#/$defs/TypeName" },
+        "nullable": { "type": "boolean" },
+        "optional": { "type": "boolean" },
+        "array": { "type": "boolean" },
+        "default": { "$ref": "#/$defs/Default" },
+        "constraints": { "$ref": "#/$defs/Constraints" },
+        "scale": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "file": { "$ref": "#/$defs/FileRule" },
+        "choice_set": { "$ref": "#/$defs/SnakeName" }
+      }
+    },
+    "ValueFields": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/SnakeName" },
+      "additionalProperties": { "$ref": "#/$defs/ValueField" }
+    },
+    "Relation": {
+      "type": "object",
+      "required": ["target", "foreign_key"],
+      "additionalProperties": false,
+      "properties": {
+        "target": { "$ref": "#/$defs/PascalName" },
+        "foreign_key": { "$ref": "#/$defs/SnakeName" }
+      }
+    },
+    "Index": {
+      "type": "object",
+      "required": ["fields"],
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/SnakeName" }
+        },
+        "unique": { "type": "boolean" }
+      }
+    },
+    "Visibility": {
+      "type": "object",
+      "required": ["row", "open"],
+      "additionalProperties": false,
+      "properties": {
+        "row": { "$ref": "#/$defs/Policy" },
+        "open": { "$ref": "#/$defs/FieldNames" },
+        "fields": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/SnakeName" },
+          "additionalProperties": { "$ref": "#/$defs/Policy" }
+        }
+      }
+    },
+    "Entity": {
+      "type": "object",
+      "required": ["fields", "visibility"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "track_creator": { "type": "boolean" },
+        "fields": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/SnakeName" },
+          "additionalProperties": { "$ref": "#/$defs/EntityField" }
+        },
+        "relations": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/SnakeName" },
+          "additionalProperties": { "$ref": "#/$defs/Relation" }
+        },
+        "indexes": { "type": "array", "items": { "$ref": "#/$defs/Index" } },
+        "invariants": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/SnakeName" },
+          "additionalProperties": { "$ref": "#/$defs/Condition" }
+        },
+        "visibility": { "$ref": "#/$defs/Visibility" }
+      }
+    },
+    "Include": {
+      "type": "object",
+      "required": ["fields"],
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/SnakeName" }
+        },
+        "where": { "$ref": "#/$defs/Condition" },
+        "sort_by": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["field", "dir"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "$ref": "#/$defs/SnakeName" },
+              "dir": { "enum": ["asc", "desc"] }
+            }
+          }
+        },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "include": { "$ref": "#/$defs/Includes" }
+      }
+    },
+    "Includes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/SnakeName" },
+      "additionalProperties": { "$ref": "#/$defs/Include" }
+    },
+    "View": {
+      "type": "object",
+      "required": ["from", "clients", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "from": { "$ref": "#/$defs/PascalName" },
+        "clients": { "$ref": "#/$defs/ClientNames" },
+        "params": { "$ref": "#/$defs/ValueFields" },
+        "where": { "$ref": "#/$defs/Condition" },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/SnakeName" }
+        },
+        "include": { "$ref": "#/$defs/Includes" },
+        "sort_by": { "$ref": "#/$defs/FieldNames" },
+        "count": { "type": "boolean" },
+        "default_limit": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "max_limit": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      }
+    },
+    "Target": {
+      "type": "object",
+      "required": ["entity", "by"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "$ref": "#/$defs/PascalName" },
+        "by": { "$ref": "#/$defs/SnakeName" },
+        "field": { "$ref": "#/$defs/SnakeName" },
+        "check_version": { "type": "boolean" },
+        "allow_hidden": { "type": "boolean" }
+      }
+    },
+    "Write": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "create": { "$ref": "#/$defs/FieldNames" },
+        "update": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/SnakeName" }
+        },
+        "delete": { "const": true }
+      }
+    },
+    "Command": {
+      "type": "object",
+      "required": [
+        "access",
+        "clients",
+        "idempotency",
+        "input",
+        "output",
+        "errors",
+        "reads",
+        "writes",
+        "emits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "access": { "$ref": "#/$defs/Policy" },
+        "clients": { "$ref": "#/$defs/ClientNames" },
+        "idempotency": { "enum": ["none", "optional", "required"] },
+        "input": { "$ref": "#/$defs/ValueFields" },
+        "output": { "$ref": "#/$defs/ValueFields" },
+        "errors": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/PascalName" },
+          "additionalProperties": { "type": "integer", "minimum": 400, "maximum": 499 }
+        },
+        "target": { "$ref": "#/$defs/Target" },
+        "reads": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/PascalName" }
+        },
+        "writes": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/PascalName" },
+          "additionalProperties": { "$ref": "#/$defs/Write" }
+        },
+        "emits": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/PascalName" }
+        },
+        "uses_ports": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/PascalName" }
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "required": ["payload"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "payload": { "$ref": "#/$defs/ValueFields" }
+      }
+    },
+    "Port": {
+      "type": "object",
+      "required": ["methods"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "$ref": "#/$defs/Text" },
+        "methods": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/CamelName" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["input", "output"],
+            "additionalProperties": false,
+            "properties": {
+              "description": { "$ref": "#/$defs/Text" },
+              "input": { "$ref": "#/$defs/ValueFields" },
+              "output": { "$ref": "#/$defs/ValueFields" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

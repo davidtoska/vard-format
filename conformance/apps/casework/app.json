@@ -1,0 +1,784 @@
+{
+  "format": "vard/1",
+  "service": {
+    "id": "casework",
+    "name": "Casework",
+    "version": "1.0.0",
+    "description": "Anyone can report a case. Photos are only for those who work on it."
+  },
+  "clients": {
+    "web": {
+      "label": "Web",
+      "auth": "session",
+      "actor_kind": "user"
+    },
+    "public": {
+      "label": "Public site",
+      "auth": "none",
+      "actor_kind": "anonymous"
+    },
+    "assistant": {
+      "label": "AI assistant",
+      "auth": "api_key",
+      "actor_kind": "agent"
+    }
+  },
+  "roles": [
+    "member",
+    "caseworker"
+  ],
+  "types": {
+    "CaseStatus": {
+      "values": [
+        "open",
+        "closed"
+      ]
+    }
+  },
+  "choice_sets": {
+    "case_category": {
+      "clients": [
+        "web"
+      ],
+      "managed_by_roles": [
+        "caseworker"
+      ]
+    }
+  },
+  "entities": {
+    "User": {
+      "track_creator": false,
+      "fields": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "not",
+              "arg": {
+                "op": "is_null",
+                "arg": {
+                  "var": "actor.id"
+                }
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "name"
+        ]
+      }
+    },
+    "Case": {
+      "fields": {
+        "title": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 80
+          }
+        },
+        "status": {
+          "type": "CaseStatus",
+          "default": "open"
+        },
+        "resolution": {
+          "type": "string",
+          "nullable": true
+        },
+        "priority": {
+          "type": "int",
+          "default": 3,
+          "constraints": {
+            "min": 1,
+            "max": 5
+          }
+        },
+        "public": {
+          "type": "bool",
+          "default": false
+        },
+        "public_from": {
+          "type": "timestamp",
+          "nullable": true
+        },
+        "category_id": {
+          "type": "uuid",
+          "nullable": true,
+          "choice_set": "case_category"
+        },
+        "owner_id": {
+          "type": "uuid",
+          "nullable": true,
+          "references": "User",
+          "on_delete": "set_null"
+        }
+      },
+      "relations": {
+        "photos": {
+          "target": "CasePhoto",
+          "foreign_key": "case_id"
+        }
+      },
+      "invariants": {
+        "closed_has_resolution": {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.status"
+              },
+              "right": {
+                "lit": "open"
+              }
+            },
+            {
+              "op": "not",
+              "arg": {
+                "op": "is_null",
+                "arg": {
+                  "var": "row.resolution"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "caseworker"
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.owner_id"
+              },
+              "right": {
+                "var": "actor.id"
+              }
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "row.public"
+                  },
+                  "right": {
+                    "lit": true
+                  }
+                },
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "is_null",
+                      "arg": {
+                        "var": "row.public_from"
+                      }
+                    },
+                    {
+                      "op": "lte",
+                      "left": {
+                        "var": "row.public_from"
+                      },
+                      "right": {
+                        "var": "request.now"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "forbid": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "actor.kind"
+                  },
+                  "right": {
+                    "lit": "agent"
+                  }
+                },
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "row.public"
+                  },
+                  "right": {
+                    "lit": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "open": [
+          "version",
+          "title",
+          "status",
+          "priority",
+          "category_id",
+          "owner_id"
+        ],
+        "fields": {
+          "resolution": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "caseworker"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.owner_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              }
+            ],
+            "forbid": []
+          }
+        }
+      }
+    },
+    "CasePhoto": {
+      "fields": {
+        "case_id": {
+          "type": "uuid",
+          "references": "Case",
+          "on_delete": "cascade"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "image": {
+          "type": "file",
+          "file": {
+            "accept": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "max_bytes": 1000
+          }
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "exists",
+              "root": "row",
+              "relation": "case",
+              "alias": "c",
+              "where": {
+                "op": "or",
+                "args": [
+                  {
+                    "op": "eq",
+                    "left": {
+                      "var": "c.owner_id"
+                    },
+                    "right": {
+                      "var": "actor.id"
+                    }
+                  },
+                  {
+                    "op": "eq",
+                    "left": {
+                      "var": "c.public"
+                    },
+                    "right": {
+                      "lit": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "caseworker"
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "case_id",
+          "caption"
+        ],
+        "fields": {
+          "image": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "caseworker"
+                }
+              },
+              {
+                "op": "exists",
+                "root": "row",
+                "relation": "case",
+                "alias": "c",
+                "where": {
+                  "op": "eq",
+                  "left": {
+                    "var": "c.owner_id"
+                  },
+                  "right": {
+                    "var": "actor.id"
+                  }
+                }
+              }
+            ],
+            "forbid": []
+          }
+        }
+      }
+    },
+    "CaseNote": {
+      "fields": {
+        "case_id": {
+          "type": "uuid",
+          "references": "Case",
+          "on_delete": "restrict"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "caseworker"
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "text"
+        ]
+      }
+    }
+  },
+  "views": {
+    "case.list": {
+      "from": "Case",
+      "clients": [
+        "web",
+        "public",
+        "assistant"
+      ],
+      "params": {
+        "status": {
+          "type": "CaseStatus",
+          "optional": true
+        }
+      },
+      "where": {
+        "op": "or",
+        "args": [
+          {
+            "op": "is_null",
+            "arg": {
+              "var": "param.status"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "row.status"
+            },
+            "right": {
+              "var": "param.status"
+            }
+          }
+        ]
+      },
+      "fields": [
+        "id",
+        "title",
+        "status",
+        "resolution"
+      ],
+      "sort_by": [
+        "priority",
+        "title"
+      ],
+      "include": {
+        "category": {
+          "fields": [
+            "key",
+            "label",
+            "active"
+          ]
+        },
+        "owner": {
+          "fields": [
+            "name"
+          ]
+        }
+      }
+    },
+    "photo.list": {
+      "from": "CasePhoto",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "id",
+        "caption",
+        "image"
+      ],
+      "sort_by": [
+        "caption"
+      ]
+    }
+  },
+  "commands": {
+    "case.report": {
+      "access": {
+        "permit": [
+          {
+            "lit": true
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "public"
+      ],
+      "idempotency": "none",
+      "input": {
+        "title": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 80
+          }
+        },
+        "category_id": {
+          "type": "uuid",
+          "nullable": true,
+          "optional": true,
+          "choice_set": "case_category"
+        }
+      },
+      "output": {
+        "case_id": {
+          "type": "uuid"
+        }
+      },
+      "errors": {},
+      "reads": [],
+      "writes": {
+        "Case": {
+          "create": [
+            "title",
+            "category_id",
+            "owner_id"
+          ]
+        }
+      },
+      "emits": [
+        "CaseReported"
+      ]
+    },
+    "case.addPhoto": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "caseworker"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "case_id": {
+          "type": "uuid"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "image": {
+          "type": "file",
+          "file": {
+            "accept": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "max_bytes": 1000
+          }
+        }
+      },
+      "output": {
+        "photo_id": {
+          "type": "uuid"
+        }
+      },
+      "errors": {},
+      "target": {
+        "entity": "Case",
+        "by": "case_id"
+      },
+      "reads": [],
+      "writes": {
+        "CasePhoto": {
+          "create": [
+            "case_id",
+            "caption",
+            "image"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "case.close": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "caseworker"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "case_id": {
+          "type": "uuid"
+        },
+        "resolution": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Case",
+        "by": "case_id",
+        "check_version": true
+      },
+      "reads": [],
+      "writes": {
+        "Case": {
+          "update": [
+            "status",
+            "resolution"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "case.addNote": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "caseworker"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "case_id": {
+          "type": "uuid"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Case",
+        "by": "case_id"
+      },
+      "reads": [],
+      "writes": {
+        "CaseNote": {
+          "create": [
+            "case_id",
+            "text"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "case.delete": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "caseworker"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "case_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Case",
+        "by": "case_id"
+      },
+      "reads": [],
+      "writes": {
+        "Case": {
+          "delete": true
+        }
+      },
+      "emits": []
+    },
+    "case.flag": {
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "idempotency": "none",
+      "input": {
+        "case_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Case",
+        "by": "case_id",
+        "allow_hidden": true
+      },
+      "reads": [],
+      "writes": {
+        "Case": {
+          "update": [
+            "priority"
+          ]
+        }
+      },
+      "emits": [],
+      "description": "Anyone signed in can raise the priority of a case, even one they cannot read."
+    }
+  },
+  "events": {
+    "CaseReported": {
+      "payload": {
+        "case_id": {
+          "type": "uuid"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "studio": {
+      "note": "Tools can keep their own data here."
+    }
+  }
+}

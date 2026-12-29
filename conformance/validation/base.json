@@ -1,0 +1,405 @@
+{
+  "format": "vard/1",
+  "service": {
+    "id": "base",
+    "name": "Base",
+    "version": "1.0.0"
+  },
+  "clients": {
+    "web": {
+      "label": "Web",
+      "auth": "session",
+      "actor_kind": "user"
+    },
+    "public": {
+      "label": "Public",
+      "auth": "none",
+      "actor_kind": "anonymous"
+    }
+  },
+  "roles": [
+    "member",
+    "admin"
+  ],
+  "types": {
+    "TaskStatus": {
+      "values": [
+        "todo",
+        "done"
+      ]
+    }
+  },
+  "choice_sets": {
+    "task_kind": {
+      "clients": [
+        "web"
+      ],
+      "managed_by_roles": [
+        "admin"
+      ]
+    }
+  },
+  "entities": {
+    "User": {
+      "track_creator": false,
+      "fields": {
+        "email": {
+          "type": "email",
+          "unique": true
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "not",
+              "arg": {
+                "op": "is_null",
+                "arg": {
+                  "var": "actor.id"
+                }
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "name"
+        ]
+      }
+    },
+    "Task": {
+      "fields": {
+        "title": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 80
+          }
+        },
+        "status": {
+          "type": "TaskStatus",
+          "default": "todo"
+        },
+        "kind_id": {
+          "type": "uuid",
+          "nullable": true,
+          "choice_set": "task_kind"
+        },
+        "owner_id": {
+          "type": "uuid",
+          "references": "User",
+          "on_delete": "restrict"
+        },
+        "parent_id": {
+          "type": "uuid",
+          "nullable": true,
+          "references": "Task",
+          "on_delete": "cascade"
+        },
+        "hours": {
+          "type": "decimal",
+          "scale": 2,
+          "default": "0.00",
+          "constraints": {
+            "min": "0"
+          }
+        },
+        "due_on": {
+          "type": "date",
+          "nullable": true
+        },
+        "extra": {
+          "type": "json",
+          "nullable": true
+        },
+        "scan": {
+          "type": "file",
+          "nullable": true,
+          "file": {
+            "accept": [
+              "application/pdf"
+            ],
+            "max_bytes": 1000000
+          }
+        },
+        "secret": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "relations": {
+        "subtasks": {
+          "target": "Task",
+          "foreign_key": "parent_id"
+        }
+      },
+      "indexes": [
+        {
+          "fields": [
+            "owner_id",
+            "due_on"
+          ]
+        }
+      ],
+      "invariants": {
+        "has_title": {
+          "op": "neq",
+          "left": {
+            "var": "row.title"
+          },
+          "right": {
+            "lit": "-"
+          }
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.owner_id"
+              },
+              "right": {
+                "var": "actor.id"
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "admin"
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "title",
+          "status",
+          "kind_id",
+          "owner_id",
+          "parent_id",
+          "due_on",
+          "extra"
+        ],
+        "fields": {
+          "hours": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "admin"
+                }
+              }
+            ],
+            "forbid": []
+          }
+        }
+      }
+    }
+  },
+  "views": {
+    "task.list": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "params": {
+        "status": {
+          "type": "TaskStatus",
+          "optional": true
+        }
+      },
+      "where": {
+        "op": "or",
+        "args": [
+          {
+            "op": "is_null",
+            "arg": {
+              "var": "param.status"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "row.status"
+            },
+            "right": {
+              "var": "param.status"
+            }
+          }
+        ]
+      },
+      "fields": [
+        "id",
+        "title"
+      ],
+      "include": {
+        "owner": {
+          "fields": [
+            "name"
+          ]
+        },
+        "kind": {
+          "fields": [
+            "label"
+          ]
+        },
+        "subtasks": {
+          "fields": [
+            "title"
+          ],
+          "sort_by": [
+            {
+              "field": "title",
+              "dir": "asc"
+            }
+          ],
+          "limit": 10
+        }
+      },
+      "sort_by": [
+        "title",
+        "due_on"
+      ]
+    }
+  },
+  "commands": {
+    "task.create": {
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "output": {
+        "task_id": {
+          "type": "uuid"
+        }
+      },
+      "errors": {
+        "TooMany": 409
+      },
+      "reads": [
+        "User"
+      ],
+      "writes": {
+        "Task": {
+          "create": [
+            "title",
+            "owner_id"
+          ]
+        }
+      },
+      "emits": [
+        "TaskCreated"
+      ],
+      "uses_ports": [
+        "Mailer"
+      ]
+    },
+    "task.finish": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid"
+        },
+        "note": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id",
+        "check_version": true
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "status"
+          ]
+        }
+      },
+      "emits": []
+    }
+  },
+  "events": {
+    "TaskCreated": {
+      "payload": {
+        "task_id": {
+          "type": "uuid"
+        }
+      }
+    }
+  },
+  "ports": {
+    "Mailer": {
+      "methods": {
+        "send": {
+          "input": {
+            "to": {
+              "type": "email"
+            }
+          },
+          "output": {}
+        }
+      }
+    }
+  },
+  "extensions": {
+    "studio": {
+      "anything": [
+        1,
+        2
+      ]
+    }
+  }
+}

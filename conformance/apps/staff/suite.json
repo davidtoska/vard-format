@@ -1,0 +1,2957 @@
+{
+  "names": {
+    "anna": "00000000-0000-7000-8000-000000000001",
+    "bo": "00000000-0000-7000-8000-000000000002",
+    "hanne": "00000000-0000-7000-8000-000000000003",
+    "carl": "00000000-0000-7000-8000-000000000004",
+    "missing": "00000000-0000-7000-8000-000000000999",
+    "sales": "00000000-0000-7000-8000-000000000011",
+    "tech": "00000000-0000-7000-8000-000000000012",
+    "e_anna": "00000000-0000-7000-8000-000000000021",
+    "e_bo": "00000000-0000-7000-8000-000000000022",
+    "e_hanne": "00000000-0000-7000-8000-000000000023",
+    "e_carl": "00000000-0000-7000-8000-000000000024",
+    "e_dina": "00000000-0000-7000-8000-000000000025",
+    "dina": "00000000-0000-7000-8000-000000000005",
+    "erik": "00000000-0000-7000-8000-000000000006",
+    "pay1": "00000000-0000-7000-8000-000000000031",
+    "pay2": "00000000-0000-7000-8000-000000000032"
+  },
+  "actors": {
+    "anna": {
+      "id": "{{anna}}",
+      "role": "employee",
+      "client": "web"
+    },
+    "bo": {
+      "id": "{{bo}}",
+      "role": "employee",
+      "client": "web"
+    },
+    "carl": {
+      "id": "{{carl}}",
+      "role": "employee",
+      "client": "web"
+    },
+    "erik": {
+      "id": "{{erik}}",
+      "role": "employee",
+      "client": "web"
+    },
+    "hr": {
+      "id": "{{hanne}}",
+      "role": "hr",
+      "client": "web"
+    },
+    "hr_agent": {
+      "id": "{{hanne}}",
+      "role": "hr",
+      "client": "assistant"
+    },
+    "strange_role": {
+      "id": "{{anna}}",
+      "role": "owner",
+      "client": "web"
+    }
+  },
+  "seed": {
+    "now": "2026-06-15T10:00:00.000Z",
+    "rows": {
+      "User": [
+        {
+          "id": "{{anna}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "email": "anna@example.com",
+          "name": "Anna"
+        },
+        {
+          "id": "{{bo}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "email": "bo@example.com",
+          "name": "Bo"
+        },
+        {
+          "id": "{{hanne}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "email": "hanne@example.com",
+          "name": "Hanne"
+        },
+        {
+          "id": "{{carl}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "email": "carl@example.com",
+          "name": "Carl"
+        },
+        {
+          "id": "{{dina}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "email": "dina@example.com",
+          "name": "Dina"
+        },
+        {
+          "id": "{{erik}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "email": "erik@example.com",
+          "name": "Erik"
+        }
+      ],
+      "Department": [
+        {
+          "id": "{{sales}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "sales",
+          "code": "SAL",
+          "manager_id": "{{bo}}"
+        },
+        {
+          "id": "{{tech}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "tech",
+          "code": "TEC",
+          "manager_id": null
+        }
+      ],
+      "Employee": [
+        {
+          "id": "{{e_anna}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{hanne}}",
+          "user_id": "{{anna}}",
+          "department_id": "{{sales}}",
+          "name": "anna",
+          "title": "seller",
+          "phone": "+47 111",
+          "salary": "50000.50",
+          "hired_on": "2020-01-15",
+          "active": true,
+          "confidential": false,
+          "national_id": "SECRET-ID"
+        },
+        {
+          "id": "{{e_bo}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{hanne}}",
+          "user_id": "{{bo}}",
+          "department_id": "{{sales}}",
+          "name": "bo",
+          "title": "manager",
+          "phone": null,
+          "salary": "70000.00",
+          "hired_on": "2018-05-01",
+          "active": true,
+          "confidential": false,
+          "national_id": "SECRET-ID"
+        },
+        {
+          "id": "{{e_hanne}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{hanne}}",
+          "user_id": "{{hanne}}",
+          "department_id": "{{tech}}",
+          "name": "hanne",
+          "title": "hr",
+          "phone": "+47 333",
+          "salary": "100000.00",
+          "hired_on": "2015-03-01",
+          "active": true,
+          "confidential": false,
+          "national_id": "SECRET-ID"
+        },
+        {
+          "id": "{{e_carl}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{hanne}}",
+          "user_id": "{{carl}}",
+          "department_id": "{{tech}}",
+          "name": "carl",
+          "title": null,
+          "phone": "+47 444",
+          "salary": "9000.00",
+          "hired_on": "2024-02-29",
+          "active": true,
+          "confidential": false,
+          "national_id": "SECRET-ID"
+        },
+        {
+          "id": "{{e_dina}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": "{{hanne}}",
+          "user_id": "{{dina}}",
+          "department_id": "{{sales}}",
+          "name": "dina",
+          "title": "seller",
+          "phone": "+47 555",
+          "salary": "60000.00",
+          "hired_on": "2021-08-01",
+          "active": false,
+          "confidential": true,
+          "national_id": "SECRET-ID"
+        }
+      ],
+      "Payslip": [
+        {
+          "id": "{{pay1}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "employee_id": "{{e_anna}}",
+          "period": "2026-05-01",
+          "amount": "4166.71"
+        },
+        {
+          "id": "{{pay2}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "employee_id": "{{e_anna}}",
+          "period": "2026-04-01",
+          "amount": "4166.70"
+        }
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "read.own-salary-only",
+      "spec": "spec/3-execution.md#reading-fields",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "salary": "50000.50",
+                "hired_on": "2020-01-15"
+              },
+              {
+                "id": "{{e_bo}}",
+                "version": 1,
+                "name": "bo",
+                "title": "manager",
+                "hired_on": "2018-05-01"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.hr-sees-everything",
+      "spec": "spec/3-execution.md#reading-rows",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "salary": "50000.50",
+                "hired_on": "2020-01-15"
+              },
+              {
+                "id": "{{e_bo}}",
+                "version": 1,
+                "name": "bo",
+                "title": "manager",
+                "hired_on": "2018-05-01",
+                "phone": null,
+                "salary": "70000.00"
+              },
+              {
+                "id": "{{e_carl}}",
+                "version": 1,
+                "name": "carl",
+                "title": null,
+                "phone": "+47 444",
+                "salary": "9000.00",
+                "hired_on": "2024-02-29"
+              },
+              {
+                "id": "{{e_dina}}",
+                "version": 1,
+                "name": "dina",
+                "title": "seller",
+                "phone": "+47 555",
+                "salary": "60000.00",
+                "hired_on": "2021-08-01"
+              },
+              {
+                "id": "{{e_hanne}}",
+                "version": 1,
+                "name": "hanne",
+                "title": "hr",
+                "phone": "+47 333",
+                "salary": "100000.00",
+                "hired_on": "2015-03-01"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.field-policy-through-relation",
+      "spec": "spec/3-execution.md#reading-fields",
+      "steps": [
+        {
+          "as": "bo",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "hired_on": "2020-01-15"
+              },
+              {
+                "id": "{{e_bo}}",
+                "version": 1,
+                "name": "bo",
+                "title": "manager",
+                "hired_on": "2018-05-01",
+                "phone": null,
+                "salary": "70000.00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.field-forbid-for-agents",
+      "spec": "spec/2-expressions.md#policies",
+      "steps": [
+        {
+          "as": "hr_agent",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "search": "ANN"
+            },
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "hired_on": "2020-01-15"
+              },
+              {
+                "id": "{{e_hanne}}",
+                "version": 1,
+                "name": "hanne",
+                "title": "hr",
+                "phone": "+47 333",
+                "hired_on": "2015-03-01"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.no-rows-is-an-empty-list",
+      "spec": "spec/3-execution.md#reading-rows",
+      "steps": [
+        {
+          "as": "erik",
+          "post": "/views/employee.list",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.never-allowed-is-forbidden",
+      "spec": "spec/3-execution.md#reading-rows",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/payslip.list",
+          "json": {},
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.include-follows-target-policies",
+      "spec": "spec/3-execution.md#includes",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.me",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "anna",
+                "salary": "50000.50",
+                "phone": "+47 111",
+                "department": {
+                  "name": "sales",
+                  "manager": {
+                    "name": "Bo"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.include-null-relation",
+      "spec": "spec/3-execution.md#includes",
+      "steps": [
+        {
+          "as": "carl",
+          "post": "/views/employee.me",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "carl",
+                "salary": "9000.00",
+                "phone": "+47 444",
+                "department": {
+                  "name": "tech",
+                  "manager": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "read.include-many",
+      "spec": "spec/3-execution.md#includes",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/department.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "sales",
+                "code": "SAL",
+                "employees": [
+                  {
+                    "name": "bo"
+                  },
+                  {
+                    "name": "anna",
+                    "salary": "50000.50"
+                  }
+                ]
+              },
+              {
+                "name": "tech",
+                "code": "TEC",
+                "employees": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.unset-params-are-skipped",
+      "spec": "spec/3-execution.md#filters",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "only_active": true
+            },
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "$is": "any"
+                },
+                {
+                  "$is": "any"
+                },
+                {
+                  "$is": "any"
+                },
+                {
+                  "$is": "any"
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.contains-ignores-case",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.notTitled",
+          "json": {
+            "params": {
+              "title": "none"
+            },
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "anna"
+              },
+              {
+                "name": "bo"
+              },
+              {
+                "name": "dina"
+              },
+              {
+                "name": "hanne"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.null-is-unknown",
+      "spec": "spec/2-expressions.md#null",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.notTitled",
+          "json": {
+            "params": {
+              "title": "seller"
+            },
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "bo"
+              },
+              {
+                "name": "hanne"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.wildcards-are-plain-text",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "search": "%"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.in-list",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "titles": [
+                "manager",
+                "hr"
+              ]
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_bo}}",
+                "version": 1,
+                "name": "bo",
+                "title": "manager",
+                "hired_on": "2018-05-01"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.empty-list-matches-nothing",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "titles": []
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.decimals-compare-as-numbers",
+      "spec": "spec/1-format.md#decimal",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "min_salary": "60000"
+            },
+            "sort_by": [
+              {
+                "field": "salary",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{e_dina}}",
+                  "version": 1,
+                  "name": "dina",
+                  "title": "seller",
+                  "phone": "+47 555",
+                  "salary": "60000.00",
+                  "hired_on": "2021-08-01"
+                },
+                {
+                  "id": "{{e_bo}}",
+                  "version": 1,
+                  "name": "bo",
+                  "title": "manager",
+                  "hired_on": "2018-05-01",
+                  "phone": null,
+                  "salary": "70000.00"
+                },
+                {
+                  "id": "{{e_hanne}}",
+                  "version": 1,
+                  "name": "hanne",
+                  "title": "hr",
+                  "phone": "+47 333",
+                  "salary": "100000.00",
+                  "hired_on": "2015-03-01"
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.cannot-probe-hidden-field",
+      "spec": "spec/3-execution.md#filters",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "min_salary": "1"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "salary": "50000.50",
+                "hired_on": "2020-01-15"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.cannot-probe-through-exists",
+      "spec": "spec/3-execution.md#filters",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.wellPaidPeers",
+          "json": {
+            "params": {
+              "min_salary": "60000"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        },
+        {
+          "as": "anna",
+          "post": "/views/employee.wellPaidPeers",
+          "json": {
+            "params": {
+              "min_salary": "50000"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "sales"
+              }
+            ]
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.wellPaidPeers",
+          "json": {
+            "params": {
+              "min_salary": "90000"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "tech"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.dates",
+      "spec": "spec/1-format.md#date",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "hired_after": "2021-08-01"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_carl}}",
+                "version": 1,
+                "name": "carl",
+                "title": null,
+                "phone": "+47 444",
+                "salary": "9000.00",
+                "hired_on": "2024-02-29"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort.null-last-both-ways",
+      "spec": "spec/3-execution.md#sorting",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 5
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": {
+            "l1": "items.4.name"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "desc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": {
+            "l2": "items.4.name"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "search": "{{l1}}"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_carl}}",
+                "version": 1,
+                "name": "carl",
+                "title": null,
+                "phone": "+47 444",
+                "salary": "9000.00",
+                "hired_on": "2024-02-29"
+              }
+            ]
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "search": "{{l2}}"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_carl}}",
+                "version": 1,
+                "name": "carl",
+                "title": null,
+                "phone": "+47 444",
+                "salary": "9000.00",
+                "hired_on": "2024-02-29"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort.hidden-values-sort-as-null",
+      "spec": "spec/3-execution.md#sorting",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "salary",
+                "dir": "desc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "salary": "50000.50",
+                "hired_on": "2020-01-15"
+              },
+              {
+                "id": "{{e_bo}}",
+                "version": 1,
+                "name": "bo",
+                "title": "manager",
+                "hired_on": "2018-05-01"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort.unknown-field",
+      "spec": "spec/3-execution.md#sorting",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "phone",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "sort_by"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.through-all-rows",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 2,
+            "count": true
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "$is": "any"
+                },
+                {
+                  "$is": "any"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                },
+                "total": 5
+              }
+            }
+          },
+          "save": {
+            "a": "items.0.name",
+            "b": "items.1.name",
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 2,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "$is": "any"
+              },
+              {
+                "$is": "any"
+              }
+            ]
+          },
+          "save": {
+            "c": "items.0.name",
+            "d": "items.1.name",
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 2,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{e_carl}}",
+                  "version": 1,
+                  "name": "carl",
+                  "title": null,
+                  "phone": "+47 444",
+                  "salary": "9000.00",
+                  "hired_on": "2024-02-29"
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "search": "{{a}}"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "$is": "any"
+              }
+            ]
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.notTitled",
+          "json": {
+            "params": {
+              "title": "{{a}}{{b}}{{c}}{{d}}"
+            },
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "anna"
+              },
+              {
+                "name": "bo"
+              },
+              {
+                "name": "dina"
+              },
+              {
+                "name": "hanne"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.equal-sort-values-use-id",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "titles": [
+                "seller"
+              ]
+            },
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_anna}}",
+                "version": 1,
+                "name": "anna",
+                "title": "seller",
+                "phone": "+47 111",
+                "salary": "50000.50",
+                "hired_on": "2020-01-15"
+              }
+            ]
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "titles": [
+                "seller"
+              ]
+            },
+            "sort_by": [
+              {
+                "field": "title",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{e_dina}}",
+                "version": 1,
+                "name": "dina",
+                "title": "seller",
+                "phone": "+47 555",
+                "salary": "60000.00",
+                "hired_on": "2021-08-01"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.cursor-belongs-to-its-sort",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "salary",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidCursor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.broken-cursor",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "cursor": "nonsense"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidCursor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.limit-too-high",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/employee.list",
+          "json": {
+            "limit": 21
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "limit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.count-only-where-offered",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/views/department.list",
+          "json": {
+            "count": true
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "count"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.count-only-visible-rows",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "count": true,
+            "limit": 1,
+            "sort_by": [
+              {
+                "field": "name",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{e_anna}}",
+                  "version": 1,
+                  "name": "anna",
+                  "title": "seller",
+                  "phone": "+47 111",
+                  "salary": "50000.50",
+                  "hired_on": "2020-01-15"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                },
+                "total": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "write.employee-cannot-change-own-salary",
+      "spec": "spec/3-execution.md#commands",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "salary": "99999"
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        },
+        "events": []
+      }
+    },
+    {
+      "id": "write.hr-changes-salary",
+      "spec": "spec/3-execution.md#commands",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "salary": "55000.5"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "version": 2,
+                "salary": "55000.50"
+              },
+              "invalidates": [
+                "department.list",
+                "employee.list",
+                "employee.me",
+                "employee.notTitled",
+                "employee.wellPaidPeers"
+              ]
+            }
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 2,
+              "salary": "55000.50",
+              "phone": "+47 111",
+              "updated_at": "2026-06-15T10:00:00.000Z",
+              "created_at": "2026-01-01T00:00:00.000Z",
+              "created_by_id": "{{hanne}}"
+            }
+          ]
+        },
+        "events": [
+          {
+            "name": "SalaryChanged",
+            "payload": {
+              "employee_id": "{{e_anna}}",
+              "salary": "55000.50"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write.forbid-wins-over-permit",
+      "spec": "spec/2-expressions.md#policies",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_hanne}}",
+            "salary": "1"
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "write.salary-in-other-command-is-rejected",
+      "spec": "spec/3-execution.md#commands",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.updateProfile",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "expected_version": 1,
+            "phone": "999",
+            "salary": "99999"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "salary"
+            ]
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "write.handler-cannot-write-unlisted-field",
+      "spec": "spec/3-execution.md#writes",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.overreach",
+          "json": {
+            "employee_id": "{{e_anna}}"
+          },
+          "expect": {
+            "status": 500,
+            "code": "InternalError"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "write.handler-cannot-create-when-not-listed",
+      "spec": "spec/3-execution.md#writes",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.createOutsideWrites",
+          "json": {
+            "employee_id": "{{e_anna}}"
+          },
+          "expect": {
+            "status": 500,
+            "code": "InternalError"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Employee": 5
+        }
+      }
+    },
+    {
+      "id": "write.set-null",
+      "spec": "spec/3-execution.md#commands",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.updateProfile",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "expected_version": 1,
+            "phone": null
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "version": 2
+            }
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 2,
+              "phone": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "write.create-sets-system-fields",
+      "spec": "spec/3-execution.md#system-fields",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{erik}}",
+            "department_id": "{{tech}}",
+            "name": "Erik",
+            "salary": "1.5",
+            "hired_on": "2026-06-01"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "employee_id": {
+                "$is": "uuid"
+              }
+            }
+          },
+          "save": {
+            "new": "data.employee_id"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Employee": 6
+        },
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{new}}",
+              "version": 1,
+              "created_at": "2026-06-15T10:00:00.000Z",
+              "updated_at": "2026-06-15T10:00:00.000Z",
+              "created_by_id": "{{hanne}}",
+              "title": null,
+              "active": true,
+              "confidential": false,
+              "salary": "1.50",
+              "national_id": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "write.unique",
+      "spec": "spec/3-execution.md#limits-on-stored-data",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{anna}}",
+            "department_id": "{{tech}}",
+            "name": "Again",
+            "salary": "1",
+            "hired_on": "2026-06-01"
+          },
+          "expect": {
+            "status": 409,
+            "code": "UniqueConflict"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Employee": 5
+        }
+      }
+    },
+    {
+      "id": "write.reference-must-exist",
+      "spec": "spec/3-execution.md#limits-on-stored-data",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{erik}}",
+            "department_id": "{{missing}}",
+            "name": "Erik",
+            "salary": "1",
+            "hired_on": "2026-06-01"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ReferenceViolation"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Employee": 5
+        }
+      }
+    },
+    {
+      "id": "write.field-limits-hold-for-handlers",
+      "spec": "spec/3-execution.md#limits-on-stored-data",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.setTitle",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "title": "xxxxxxxxxxxxxxxxxxxxx"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ConstraintViolation"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "write.empty-text-breaks-min-len",
+      "spec": "spec/3-execution.md#limits-on-stored-data",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.setTitle",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "title": ""
+          },
+          "expect": {
+            "status": 422,
+            "code": "ConstraintViolation"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "write.length-counts-code-points",
+      "spec": "spec/1-format.md#text-length",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.setTitle",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "target.missing",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.setTitle",
+          "json": {
+            "employee_id": "{{missing}}",
+            "title": "x"
+          },
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "target.hidden-looks-missing",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.updateProfile",
+          "json": {
+            "employee_id": "{{e_carl}}",
+            "expected_version": 1,
+            "phone": null
+          },
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "target.by-unique-field",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/department.rename",
+          "json": {
+            "code": "SAL",
+            "name": "Sales"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Department": [
+            {
+              "id": "{{sales}}",
+              "name": "Sales",
+              "version": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "version.conflict",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.updateProfile",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "expected_version": 7,
+            "phone": null
+          },
+          "expect": {
+            "status": 409,
+            "code": "VersionConflict"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "version.access-comes-first",
+      "spec": "spec/3-execution.md#order-of-checks",
+      "steps": [
+        {
+          "as": "bo",
+          "post": "/commands/employee.updateProfile",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "expected_version": 7,
+            "phone": null
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        }
+      ]
+    },
+    {
+      "id": "version.is-required",
+      "spec": "spec/3-execution.md#target",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.updateProfile",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "phone": null
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "expected_version"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error.declared-rolls-back",
+      "spec": "spec/3-execution.md#errors-from-handlers",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.failAfterWrite",
+          "json": {
+            "employee_id": "{{e_anna}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "Stopped"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        },
+        "events": []
+      }
+    },
+    {
+      "id": "error.undeclared-is-internal",
+      "spec": "spec/3-execution.md#errors-from-handlers",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.undeclaredError",
+          "json": {
+            "employee_id": "{{e_anna}}"
+          },
+          "expect": {
+            "status": 500,
+            "code": "InternalError",
+            "not_in_body": "SecretReason"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "idempotency.required",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "salary": "1"
+          },
+          "expect": {
+            "status": 400,
+            "code": "MissingIdempotencyKey"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "idempotency.bad-key",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "salary": "1"
+          },
+          "expect": {
+            "status": 400,
+            "code": "InvalidIdempotencyKey"
+          },
+          "headers": {
+            "Idempotency-Key": "has space"
+          }
+        }
+      ]
+    },
+    {
+      "id": "idempotency.replay",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "salary": "60000"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "version": 2,
+              "salary": "60000.00"
+            }
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "salary": "60000.0",
+            "employee_id": "{{e_anna}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "version": 2,
+              "salary": "60000.00"
+            },
+            "headers": {
+              "Idempotent-Replayed": "true"
+            }
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 2
+            }
+          ]
+        },
+        "events": [
+          {
+            "name": "SalaryChanged",
+            "payload": {
+              "employee_id": "{{e_anna}}",
+              "salary": "60000.00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "idempotency.key-with-other-input",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{erik}}",
+            "department_id": "{{tech}}",
+            "name": "Erik",
+            "salary": "1",
+            "hired_on": "2026-06-01"
+          },
+          "expect": {
+            "status": 200
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{erik}}",
+            "department_id": "{{tech}}",
+            "name": "Other",
+            "salary": "1",
+            "hired_on": "2026-06-01"
+          },
+          "expect": {
+            "status": 422,
+            "code": "IdempotencyKeyReused"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Employee": 6
+        }
+      }
+    },
+    {
+      "id": "idempotency.failure-frees-the-key",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{erik}}",
+            "department_id": "{{tech}}",
+            "name": "Erik",
+            "salary": "1",
+            "hired_on": "1999-12-31"
+          },
+          "expect": {
+            "status": 422,
+            "code": "HiredTooEarly"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/commands/employee.hire",
+          "json": {
+            "user_id": "{{erik}}",
+            "department_id": "{{tech}}",
+            "name": "Erik",
+            "salary": "1",
+            "hired_on": "2026-06-01"
+          },
+          "expect": {
+            "status": 200
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Employee": 6
+        }
+      }
+    },
+    {
+      "id": "value.defaults-and-omitted",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "data": {
+              "a_default": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.canonical-forms",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_uuid": "ABCDEF00-0000-7000-8000-000000000001",
+            "a_decimal": "-0.50",
+            "a_timestamp": "2026-05-01T10:00:00.1239+02:00",
+            "a_date": "2024-02-29",
+            "a_json": {
+              "b": [
+                1,
+                null,
+                "x"
+              ]
+            },
+            "a_list": [
+              3,
+              1,
+              1
+            ],
+            "a_float": 0.1,
+            "a_bool": false,
+            "an_int": 9007199254740991,
+            "an_email": "Kari@Example.com"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "a_default": 7,
+              "a_uuid": "abcdef00-0000-7000-8000-000000000001",
+              "a_decimal": "-0.500",
+              "a_timestamp": "2026-05-01T08:00:00.123Z",
+              "a_date": "2024-02-29",
+              "a_json": {
+                "b": [
+                  1,
+                  null,
+                  "x"
+                ]
+              },
+              "a_list": [
+                3,
+                1,
+                1
+              ],
+              "a_float": 0.1,
+              "a_bool": false,
+              "an_int": 9007199254740991,
+              "an_email": "Kari@Example.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.negative-zero-decimal",
+      "spec": "spec/1-format.md#decimal",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_decimal": "-0.000"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "a_default": 7,
+              "a_decimal": "0.000"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.text-is-not-trimmed",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_string": " æ "
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "a_default": 7,
+              "a_string": " æ "
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.short-uuid",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_uuid": "p1"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_uuid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.int-with-fraction",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "an_int": 1.5
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "an_int"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.int-too-large",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "an_int": 9007199254740992
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "an_int"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.int-as-text",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "an_int": "1"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "an_int"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.decimal-as-number",
+      "spec": "spec/1-format.md#decimal",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_decimal": 1.5
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_decimal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.decimal-too-many-decimals",
+      "spec": "spec/1-format.md#decimal",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_decimal": "1.0001"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_decimal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.decimal-leading-zero",
+      "spec": "spec/1-format.md#decimal",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_decimal": "01.5"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_decimal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.date-that-does-not-exist",
+      "spec": "spec/1-format.md#date",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_date": "2026-02-30"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.date-with-time",
+      "spec": "spec/1-format.md#date",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_date": "2026-02-01T00:00:00Z"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.timestamp-without-zone",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_timestamp": "2026-05-01T10:00:00"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_timestamp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.email-without-at",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "an_email": "kari.example.com"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "an_email"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.bool-as-number",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_bool": 1
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_bool"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.null-where-not-allowed",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_string": null
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_string"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.text-too-long",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_string": "abcd"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_string"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.list-with-wrong-item",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_list": [
+              1,
+              "2"
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_list"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.nul-character",
+      "spec": "spec/1-format.md#types",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "a_string": "a\u0000"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "a_string"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.all-errors-at-once",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/probe.values",
+          "json": {
+            "an_int": "x",
+            "a_bool": "x",
+            "extra": 1
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "an_int",
+              "a_bool",
+              "extra"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.not-signed-in",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "post": "/views/employee.list",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.not-signed-in-command",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "post": "/commands/employee.updateProfile",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.unknown-role",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "as": "strange_role",
+          "post": "/views/employee.list",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.client-not-listed",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "as": "hr_agent",
+          "post": "/views/department.list",
+          "json": {},
+          "expect": {
+            "status": 403,
+            "code": "ClientNotAllowed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.client-not-listed-command",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "as": "hr_agent",
+          "post": "/commands/employee.changeSalary",
+          "json": {
+            "employee_id": "{{e_anna}}",
+            "salary": "1"
+          },
+          "expect": {
+            "status": 403,
+            "code": "ClientNotAllowed"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http.unknown-view",
+      "spec": "spec/4-http.md#addresses",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.nope",
+          "json": {},
+          "expect": {
+            "status": 404,
+            "code": "UnknownOperation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.unknown-command",
+      "spec": "spec/4-http.md#addresses",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/commands/employee.list",
+          "json": {},
+          "expect": {
+            "status": 404,
+            "code": "UnknownOperation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.wrong-method",
+      "spec": "spec/4-http.md#addresses",
+      "steps": [
+        {
+          "as": "anna",
+          "get": "/views/employee.list",
+          "expect": {
+            "status": 405,
+            "code": "MethodNotAllowed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.wrong-content-type",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "text": "{}",
+          "headers": {
+            "Content-Type": "text/plain"
+          },
+          "expect": {
+            "status": 415,
+            "code": "UnsupportedMediaType"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.broken-json",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "text": "{",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BadRequest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.body-must-be-an-object",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "text": "[]",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BadRequest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.unknown-request-key",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "where": "1=1"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "where"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "http.unknown-param",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "as": "anna",
+          "post": "/views/employee.list",
+          "json": {
+            "params": {
+              "salary": "1"
+            }
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "params.salary"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

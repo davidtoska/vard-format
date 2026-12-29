@@ -1,0 +1,91 @@
+# 5. Rules for a valid document
+
+A document is valid when it has no errors. Warnings point at something that is probably a mistake. Every finding has a `code` from this chapter and a `path`, a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) to the place in the document. Messages are not part of the standard.
+
+Each rule has at least one test in [`conformance/validation/cases.json`](../conformance/validation/cases.json).
+
+## Structure
+
+These follow from the JSON Schema. The other rules are only checked when there are none of these errors.
+
+| Code | Error |
+|---|---|
+| `UNSUPPORTED_FORMAT` | `format` is not `vard/1` |
+| `SCHEMA` | A key is missing, or a value has the wrong type or form |
+| `UNKNOWN_KEY` | A key that is not part of the format |
+| `INVALID_NAME` | A name does not follow the [naming rules](1-format.md#names) |
+
+## Names
+
+| Code | Error |
+|---|---|
+| `RESERVED_NAME` | A system field, the input `expected_version` or an [error code of the standard](4-http.md#errors) is declared |
+| `NAME_COLLISION` | Two operations of the same kind would have the same name in code, an enum has the name of an entity, or a relation has the name of a field or another relation |
+
+## Unknown names
+
+| Code | Error: there is no such |
+|---|---|
+| `UNKNOWN_CHOICE_SET` | choice set |
+| `UNKNOWN_CLIENT` | client |
+| `UNKNOWN_ENTITY` | entity |
+| `UNKNOWN_EVENT` | event |
+| `UNKNOWN_FIELD` | field on the entity or the option |
+| `UNKNOWN_PORT` | port |
+| `UNKNOWN_RELATION` | relation, or it leads to an option where rows are needed |
+| `UNKNOWN_ROLE` | role |
+| `UNKNOWN_TYPE` | type |
+| `UNKNOWN_VARIABLE` | variable, or it is not available here |
+
+## Clients and users
+
+| Code | Error |
+|---|---|
+| `CLIENT_AUTH_MISMATCH` | Only one of `auth: "none"` and `actor_kind: "anonymous"` is used |
+| `MISSING_USER` | There is no entity `User` |
+
+## Fields and entities
+
+| Code | Error |
+|---|---|
+| `INVALID_CONSTRAINT` | A constraint does not fit the type, or a lower limit is above the upper one |
+| `INVALID_DEFAULT` | A default is not a valid value in canonical form, or the field cannot have one. Lists, `json`, `file`, references and options cannot |
+| `INVALID_ON_DELETE` | `on_delete` without `references`, or `set_null` on a field that is not nullable |
+| `INVALID_PATTERN` | `pattern` is not an I-Regexp |
+| `INVALID_REFERENCE` | `references` or `choice_set` on a field that is not a `uuid`, on an entity field whose name does not end in `_id`, or both on one field |
+| `INVALID_RELATION` | The `foreign_key` does not refer to this entity |
+| `INVALID_TYPE_OPTIONS` | `scale` or `file` is missing or on the wrong type, a list of `json` or `file`, or a `file` as a view param |
+| `REFERENCE_CYCLE` | Rows need each other before any of them can be created |
+| `UNSORTABLE_FIELD` | A `json` or `file` field is unique, in an index or used for sorting |
+| `VISIBILITY_CONFLICT` | A field is both in `open` and `fields`, or `id` is in one of them |
+
+## Conditions
+
+| Code | Error |
+|---|---|
+| `ALIAS_CONFLICT` | An alias is a variable root, or already in use |
+| `CONSTANT_COMPARISON` | Both sides are fixed values |
+| `INVALID_LITERAL` | A value does not fit the type it is compared with, or is not in canonical form |
+| `INVALID_OPERATOR` | The operator does not work on the type, or a list is on the wrong side |
+| `INVARIANT_EXISTS` | An invariant uses `exists` |
+| `TYPE_MISMATCH` | Different types are compared, or a target's input has another type than its field |
+
+## Views and commands
+
+| Code | Error |
+|---|---|
+| `ANONYMOUS_FILE` | A command with a `file` input lists an anonymous client |
+| `ERROR_STATUS_CONFLICT` | An error code has different statuses in different commands |
+| `HIDDEN_FIELD` | A view returns, filters, sorts or follows a field that no one may read |
+| `INVALID_LIMIT` | `default_limit` is above `max_limit`, or an include of at most one row has `limit` or `sort_by` |
+| `INVALID_TARGET` | `by` is not a single, required input, `field` is not unique, or `check_version` is used without writing to the entity |
+| `INVALID_WRITE` | `writes` has a system field, or `create` lacks a field that a new row needs |
+
+## Warnings
+
+| Code | Warning |
+|---|---|
+| `EMPTY_CLIENTS` | No client can use this |
+| `EMPTY_PERMIT` | The policy lets nobody through |
+| `NULLABLE_IN_FORBID` | A `forbid` compares a value that can be `null`, without an `is_null` check. Everyone is then denied |
+| `OPTIONAL_PARAM_IN_FILTER` | A filter compares a param that can be missing, without an `is_null` check. No rows then match |

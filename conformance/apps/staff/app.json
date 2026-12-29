@@ -1,0 +1,1328 @@
+{
+  "format": "vard/1",
+  "service": {
+    "id": "staff",
+    "name": "Staff",
+    "version": "1.0.0",
+    "description": "Employees can see their own salary, but only HR can change it."
+  },
+  "clients": {
+    "web": {
+      "label": "Web",
+      "auth": "session",
+      "actor_kind": "user"
+    },
+    "assistant": {
+      "label": "AI assistant",
+      "auth": "api_key",
+      "actor_kind": "agent"
+    }
+  },
+  "roles": [
+    "employee",
+    "hr"
+  ],
+  "entities": {
+    "User": {
+      "track_creator": false,
+      "fields": {
+        "email": {
+          "type": "email",
+          "unique": true
+        },
+        "name": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 60
+          }
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "not",
+              "arg": {
+                "op": "is_null",
+                "arg": {
+                  "var": "actor.id"
+                }
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "name"
+        ],
+        "fields": {
+          "email": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "hr"
+                }
+              }
+            ],
+            "forbid": []
+          }
+        }
+      }
+    },
+    "Department": {
+      "track_creator": false,
+      "fields": {
+        "name": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 60
+          }
+        },
+        "code": {
+          "type": "string",
+          "unique": true,
+          "constraints": {
+            "pattern": "[A-Z]{2,5}"
+          }
+        },
+        "manager_id": {
+          "type": "uuid",
+          "nullable": true,
+          "references": "User",
+          "on_delete": "set_null"
+        }
+      },
+      "relations": {
+        "employees": {
+          "target": "Employee",
+          "foreign_key": "department_id"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "not",
+              "arg": {
+                "op": "is_null",
+                "arg": {
+                  "var": "actor.id"
+                }
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "name",
+          "code",
+          "manager_id"
+        ]
+      }
+    },
+    "Employee": {
+      "description": "One person's job. The User is the login.",
+      "fields": {
+        "user_id": {
+          "type": "uuid",
+          "unique": true,
+          "references": "User",
+          "on_delete": "restrict"
+        },
+        "department_id": {
+          "type": "uuid",
+          "references": "Department",
+          "on_delete": "restrict"
+        },
+        "name": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 60
+          }
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "constraints": {
+            "min_len": 1,
+            "max_len": 20
+          }
+        },
+        "phone": {
+          "type": "string",
+          "nullable": true,
+          "constraints": {
+            "pattern": "\\+?[0-9 ]{3,20}"
+          }
+        },
+        "salary": {
+          "type": "decimal",
+          "scale": 2,
+          "constraints": {
+            "min": "0"
+          }
+        },
+        "hired_on": {
+          "type": "date"
+        },
+        "active": {
+          "type": "bool",
+          "default": true
+        },
+        "confidential": {
+          "type": "bool",
+          "default": false
+        },
+        "national_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "Never readable: it is not listed under visibility."
+        }
+      },
+      "indexes": [
+        {
+          "fields": [
+            "department_id",
+            "name"
+          ]
+        }
+      ],
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "hr"
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.user_id"
+              },
+              "right": {
+                "var": "actor.id"
+              }
+            },
+            {
+              "op": "exists",
+              "root": "row",
+              "relation": "department.employees",
+              "alias": "peer",
+              "where": {
+                "op": "eq",
+                "left": {
+                  "var": "peer.user_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              }
+            }
+          ],
+          "forbid": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "row.confidential"
+                  },
+                  "right": {
+                    "lit": true
+                  }
+                },
+                {
+                  "op": "neq",
+                  "left": {
+                    "var": "actor.role"
+                  },
+                  "right": {
+                    "lit": "hr"
+                  }
+                },
+                {
+                  "op": "neq",
+                  "left": {
+                    "var": "row.user_id"
+                  },
+                  "right": {
+                    "var": "actor.id"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "open": [
+          "version",
+          "user_id",
+          "department_id",
+          "name",
+          "title",
+          "hired_on",
+          "active"
+        ],
+        "fields": {
+          "salary": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "hr"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.user_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              }
+            ],
+            "forbid": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.kind"
+                },
+                "right": {
+                  "lit": "agent"
+                }
+              }
+            ]
+          },
+          "phone": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "hr"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.user_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              },
+              {
+                "op": "exists",
+                "root": "row",
+                "relation": "department",
+                "alias": "dept",
+                "where": {
+                  "op": "eq",
+                  "left": {
+                    "var": "dept.manager_id"
+                  },
+                  "right": {
+                    "var": "actor.id"
+                  }
+                }
+              }
+            ],
+            "forbid": []
+          }
+        }
+      }
+    },
+    "Payslip": {
+      "track_creator": false,
+      "fields": {
+        "employee_id": {
+          "type": "uuid",
+          "references": "Employee",
+          "on_delete": "cascade"
+        },
+        "period": {
+          "type": "date"
+        },
+        "amount": {
+          "type": "decimal",
+          "scale": 2
+        }
+      },
+      "indexes": [
+        {
+          "fields": [
+            "employee_id",
+            "period"
+          ],
+          "unique": true
+        }
+      ],
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "hr"
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "employee_id",
+          "period",
+          "amount"
+        ]
+      }
+    }
+  },
+  "views": {
+    "employee.list": {
+      "from": "Employee",
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "params": {
+        "department_id": {
+          "type": "uuid",
+          "optional": true
+        },
+        "search": {
+          "type": "string",
+          "optional": true
+        },
+        "titles": {
+          "type": "string",
+          "array": true,
+          "optional": true
+        },
+        "min_salary": {
+          "type": "decimal",
+          "scale": 2,
+          "optional": true
+        },
+        "hired_after": {
+          "type": "date",
+          "optional": true
+        },
+        "only_active": {
+          "type": "bool",
+          "default": false
+        }
+      },
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.department_id"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.department_id"
+                },
+                "right": {
+                  "var": "param.department_id"
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.search"
+                }
+              },
+              {
+                "op": "contains",
+                "left": {
+                  "var": "row.name"
+                },
+                "right": {
+                  "var": "param.search"
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.titles"
+                }
+              },
+              {
+                "op": "in",
+                "left": {
+                  "var": "row.title"
+                },
+                "right": {
+                  "var": "param.titles"
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.min_salary"
+                }
+              },
+              {
+                "op": "gte",
+                "left": {
+                  "var": "row.salary"
+                },
+                "right": {
+                  "var": "param.min_salary"
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.hired_after"
+                }
+              },
+              {
+                "op": "gt",
+                "left": {
+                  "var": "row.hired_on"
+                },
+                "right": {
+                  "var": "param.hired_after"
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "param.only_active"
+                },
+                "right": {
+                  "lit": false
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.active"
+                },
+                "right": {
+                  "lit": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "fields": [
+        "id",
+        "version",
+        "name",
+        "title",
+        "phone",
+        "salary",
+        "hired_on"
+      ],
+      "sort_by": [
+        "name",
+        "title",
+        "salary",
+        "hired_on"
+      ],
+      "count": true,
+      "default_limit": 10,
+      "max_limit": 20
+    },
+    "employee.me": {
+      "from": "Employee",
+      "clients": [
+        "web"
+      ],
+      "where": {
+        "op": "eq",
+        "left": {
+          "var": "row.user_id"
+        },
+        "right": {
+          "var": "actor.id"
+        }
+      },
+      "fields": [
+        "name",
+        "salary",
+        "phone"
+      ],
+      "include": {
+        "department": {
+          "fields": [
+            "name"
+          ],
+          "include": {
+            "manager": {
+              "fields": [
+                "name",
+                "email"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "employee.notTitled": {
+      "description": "A null title is unknown, so it is neither equal nor different.",
+      "from": "Employee",
+      "clients": [
+        "web"
+      ],
+      "params": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "where": {
+        "op": "neq",
+        "left": {
+          "var": "row.title"
+        },
+        "right": {
+          "var": "param.title"
+        }
+      },
+      "fields": [
+        "name"
+      ],
+      "sort_by": [
+        "name"
+      ]
+    },
+    "employee.wellPaidPeers": {
+      "description": "The exists filter only sees what the caller may read.",
+      "from": "Department",
+      "clients": [
+        "web"
+      ],
+      "params": {
+        "min_salary": {
+          "type": "decimal",
+          "scale": 2
+        }
+      },
+      "where": {
+        "op": "exists",
+        "root": "row",
+        "relation": "employees",
+        "alias": "e",
+        "where": {
+          "op": "gte",
+          "left": {
+            "var": "e.salary"
+          },
+          "right": {
+            "var": "param.min_salary"
+          }
+        }
+      },
+      "fields": [
+        "name"
+      ],
+      "sort_by": [
+        "name"
+      ]
+    },
+    "department.list": {
+      "from": "Department",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "name",
+        "code"
+      ],
+      "sort_by": [
+        "name"
+      ],
+      "include": {
+        "employees": {
+          "fields": [
+            "name",
+            "salary"
+          ],
+          "where": {
+            "op": "eq",
+            "left": {
+              "var": "row.active"
+            },
+            "right": {
+              "lit": true
+            }
+          },
+          "sort_by": [
+            {
+              "field": "name",
+              "dir": "desc"
+            }
+          ],
+          "limit": 2
+        }
+      }
+    },
+    "payslip.list": {
+      "from": "Payslip",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "period",
+        "amount"
+      ],
+      "sort_by": [
+        "period"
+      ]
+    }
+  },
+  "commands": {
+    "employee.updateProfile": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.user_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        },
+        "phone": {
+          "type": "string",
+          "nullable": true,
+          "constraints": {
+            "pattern": "\\+?[0-9 ]{3,20}"
+          }
+        }
+      },
+      "output": {
+        "version": {
+          "type": "int"
+        }
+      },
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id",
+        "check_version": true
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "phone"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "employee.changeSalary": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.user_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ]
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "required",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        },
+        "salary": {
+          "type": "decimal",
+          "scale": 2,
+          "constraints": {
+            "min": "0",
+            "max": "1000000"
+          }
+        }
+      },
+      "output": {
+        "version": {
+          "type": "int"
+        },
+        "salary": {
+          "type": "decimal",
+          "scale": 2
+        }
+      },
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "salary"
+          ]
+        }
+      },
+      "emits": [
+        "SalaryChanged"
+      ]
+    },
+    "employee.hire": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "user_id": {
+          "type": "uuid"
+        },
+        "department_id": {
+          "type": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 60
+          }
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "optional": true,
+          "constraints": {
+            "min_len": 1,
+            "max_len": 20
+          }
+        },
+        "salary": {
+          "type": "decimal",
+          "scale": 2
+        },
+        "hired_on": {
+          "type": "date"
+        }
+      },
+      "output": {
+        "employee_id": {
+          "type": "uuid"
+        }
+      },
+      "errors": {
+        "HiredTooEarly": 422
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "create": [
+            "user_id",
+            "department_id",
+            "name",
+            "title",
+            "salary",
+            "hired_on"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "department.rename": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Department",
+        "by": "code",
+        "field": "code"
+      },
+      "reads": [],
+      "writes": {
+        "Department": {
+          "update": [
+            "name"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "probe.overreach": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": [],
+      "description": "The handler writes a field that is not listed in writes."
+    },
+    "probe.createOutsideWrites": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": [],
+      "description": "The handler creates a row, but writes only allows updates."
+    },
+    "probe.setTitle": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": [],
+      "description": "The input has no limits, so only the entity's own limits protect the row."
+    },
+    "probe.failAfterWrite": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {
+        "Stopped": 409
+      },
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": [
+        "SalaryChanged"
+      ]
+    },
+    "probe.undeclaredError": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "probe.values": {
+      "access": {
+        "permit": [
+          {
+            "lit": true
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "idempotency": "none",
+      "input": {
+        "a_uuid": {
+          "type": "uuid",
+          "optional": true
+        },
+        "a_string": {
+          "type": "string",
+          "optional": true,
+          "constraints": {
+            "max_len": 3
+          }
+        },
+        "an_int": {
+          "type": "int",
+          "optional": true
+        },
+        "a_float": {
+          "type": "float",
+          "optional": true
+        },
+        "a_decimal": {
+          "type": "decimal",
+          "scale": 3,
+          "optional": true
+        },
+        "a_bool": {
+          "type": "bool",
+          "optional": true
+        },
+        "a_date": {
+          "type": "date",
+          "optional": true
+        },
+        "a_timestamp": {
+          "type": "timestamp",
+          "optional": true
+        },
+        "an_email": {
+          "type": "email",
+          "optional": true
+        },
+        "a_json": {
+          "type": "json",
+          "optional": true
+        },
+        "a_default": {
+          "type": "int",
+          "default": 7
+        },
+        "a_list": {
+          "type": "int",
+          "array": true,
+          "optional": true
+        }
+      },
+      "output": {
+        "a_uuid": {
+          "type": "uuid",
+          "optional": true
+        },
+        "a_string": {
+          "type": "string",
+          "optional": true
+        },
+        "an_int": {
+          "type": "int",
+          "optional": true
+        },
+        "a_float": {
+          "type": "float",
+          "optional": true
+        },
+        "a_decimal": {
+          "type": "decimal",
+          "scale": 3,
+          "optional": true
+        },
+        "a_bool": {
+          "type": "bool",
+          "optional": true
+        },
+        "a_date": {
+          "type": "date",
+          "optional": true
+        },
+        "a_timestamp": {
+          "type": "timestamp",
+          "optional": true
+        },
+        "an_email": {
+          "type": "email",
+          "optional": true
+        },
+        "a_json": {
+          "type": "json",
+          "optional": true
+        },
+        "a_default": {
+          "type": "int"
+        },
+        "a_list": {
+          "type": "int",
+          "array": true,
+          "optional": true
+        }
+      },
+      "errors": {},
+      "reads": [],
+      "writes": {},
+      "emits": [],
+      "description": "Gives the values back in canonical form."
+    }
+  },
+  "events": {
+    "SalaryChanged": {
+      "payload": {
+        "employee_id": {
+          "type": "uuid"
+        },
+        "salary": {
+          "type": "decimal",
+          "scale": 2
+        }
+      }
+    }
+  }
+}

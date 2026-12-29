@@ -1,0 +1,142 @@
+// Checks a document against the JSON Schema. Supports exactly the keywords the schema uses,
+// so the validator needs no dependencies and gives better messages than a general one.
+import schema from "../schema/vard-1.schema.json" with { type: "json" };
+import { describeStyle, didYouMean, isNameRule, suggestName } from "./names.js";
+
+const DEFS = schema.$defs;
+const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v);
+export const pointer = (path, key) =>
+  `${path}/${String(key).replaceAll("~", "~0").replaceAll("/", "~1")}`;
+
+function hasType(value, type) {
+  if (type === "integer") return Number.isInteger(value);
+  return typeOf(value) === type;
+}
+
+function check(node, value, path, out) {
+  if (node.$ref) {
+    const name = node.$ref.slice("#/$defs/".length);
+    if (isNameRule(name)) return checkName(name, value, path, out);
+    return check(DEFS[name], value, path, out);
+  }
+  const report = (message, code = "SCHEMA") => out.push({ code, path, message });
+
+  if (node.oneOf) {
+    // Report the closest alternative: the one that agrees on the most keys, then has the fewest errors.
+    const results = node.oneOf.map((option) => {
+      const errors = [];
+      check(option, value, path, errors);
+      return { errors, score: affinity(option, value) };
+    });
+    if (results.some((r) => r.errors.length === 0)) return;
+    results.sort((a, b) => b.score - a.score || a.errors.length - b.errors.length);
+    out.push(...results[0].errors);
+    return;
+  }
+  if (node.const !== undefined && value !== node.const) {
+    return report(`Must be ${JSON.stringify(node.const)}.`);
+  }
+  if (node.enum && !node.enum.includes(value)) {
+    return report(
+      `Must be one of: ${node.enum.join(", ")}.${typeof value === "string" ? didYouMean(value, node.enum) : ""}`,
+    );
+  }
+  if (node.type) {
+    const types = [node.type].flat();
+    if (!types.some((t) => hasType(value, t))) {
+      return report(`Must be ${types.join(" or ")}, not ${typeOf(value)}.`);
+    }
+  }
+  if (typeof value === "string") {
+    if (node.minLength !== undefined && value.length < node.minLength) report("Must not be empty.");
+    if (node.maxLength !== undefined && [...value].length > node.maxLength) {
+      report(`Must have at most ${node.maxLength} characters.`);
+    }
+    if (node.pattern && !new RegExp(node.pattern, "u").test(value)) {
+      report(`"${value}" does not have the right form (${node.pattern}).`);
+    }
+  } else if (typeof value === "number") {
+    if (node.minimum !== undefined && value < node.minimum) report(`Must be at least ${node.minimum}.`);
+    if (node.maximum !== undefined && value > node.maximum) report(`Must be at most ${node.maximum}.`);
+  } else if (Array.isArray(value)) {
+    if (node.minItems && value.length < node.minItems) report("Must not be empty.");
+    if (node.uniqueItems && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) {
+      report("Must not contain the same value twice.");
+    }
+    if (node.items) for (const [i, v] of value.entries()) check(node.items, v, pointer(path, i), out);
+  } else if (typeOf(value) === "object") {
+    checkObject(node, value, path, out, report);
+  }
+}
+
+function checkObject(node, value, path, out, report) {
+  const props = node.properties ?? {};
+  const keys = Object.keys(value);
+  if (node.minProperties && keys.length < node.minProperties) report("Must not be empty.");
+  for (const key of node.required ?? []) {
+    if (!Object.hasOwn(value, key)) report(`"${key}" is missing.`);
+  }
+  for (const key of keys) {
+    const at = pointer(path, key);
+    if (Object.hasOwn(props, key)) check(props[key], value[key], at, out);
+    else if (node.additionalProperties === false) {
+      out.push({
+        code: "UNKNOWN_KEY",
+        path: at,
+        message: `"${key}" is not part of the format here.${didYouMean(key, Object.keys(props))}`,
+      });
+    } else {
+      if (node.propertyNames) check(node.propertyNames, key, at, out);
+      if (node.additionalProperties) check(node.additionalProperties, value[key], at, out);
+    }
+  }
+}
+
+function checkName(rule, value, path, out) {
+  if (typeof value !== "string") {
+    out.push({ code: "SCHEMA", path, message: `Must be string, not ${typeOf(value)}.` });
+    return;
+  }
+  const node = DEFS[rule];
+  if (new RegExp(node.pattern, "u").test(value) && value.length <= node.maxLength) return;
+  const reason =
+    value.length > node.maxLength
+      ? `is longer than ${node.maxLength} characters`
+      : /\s/u.test(value)
+        ? "has a space in it"
+        : "is not a valid name here";
+  const suggestion = suggestName(rule, value);
+  out.push({
+    code: "INVALID_NAME",
+    path,
+    message: `"${value}" ${reason}. Use ${describeStyle(rule)}.${suggestion ? ` Did you mean "${suggestion}"?` : ""}`,
+  });
+}
+
+function affinity(option, value) {
+  const node = option.$ref ? DEFS[option.$ref.slice("#/$defs/".length)] : option;
+  if (typeOf(value) !== "object") return node.type && [node.type].flat().some((t) => hasType(value, t)) ? 1 : 0;
+  const op = node.properties?.op;
+  if (op && value.op !== undefined) {
+    if (op.const === value.op || op.enum?.includes(value.op)) return 100;
+  }
+  return Object.keys(value).filter((k) => k !== "op" && Object.hasOwn(node.properties ?? {}, k)).length;
+}
+
+export function checkStructure(doc) {
+  if (typeOf(doc) !== "object") {
+    return [{ code: "SCHEMA", path: "", message: "The document must be a JSON object." }];
+  }
+  if (doc.format !== undefined && doc.format !== "vard/1") {
+    return [
+      {
+        code: "UNSUPPORTED_FORMAT",
+        path: "/format",
+        message: `Expected "vard/1", got ${JSON.stringify(doc.format)}.`,
+      },
+    ];
+  }
+  const out = [];
+  check(schema, doc, "", out);
+  return out;
+}

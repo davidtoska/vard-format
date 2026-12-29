@@ -1,0 +1,737 @@
+// The rules a JSON Schema cannot express. Every code is described in spec/5-rules.md.
+import {
+  CHOICE_FIELDS,
+  commandInput,
+  entityFields,
+  entityRelations,
+  SYSTEM_FIELD_NAMES,
+} from "./derive.js";
+import { didYouMean } from "./names.js";
+import { patternProblem } from "./pattern.js";
+import { pointer } from "./structure.js";
+import { canonicalDecimal, compareDecimals, parseValue, SCALAR_TYPES } from "./values.js";
+
+/** Codes the standard itself answers with. A command cannot declare them as its own. */
+export const RESERVED_ERROR_CODES = [
+  "BadRequest",
+  "ClientNotAllowed",
+  "ConstraintViolation",
+  "FileTooLarge",
+  "Forbidden",
+  "IdempotencyConflict",
+  "IdempotencyKeyReused",
+  "InternalError",
+  "InvalidCursor",
+  "InvalidFile",
+  "InvalidIdempotencyKey",
+  "InvalidOption",
+  "InvariantViolation",
+  "MethodNotAllowed",
+  "MissingIdempotencyKey",
+  "NotFound",
+  "OptionArchived",
+  "ReferenceViolation",
+  "Unauthorized",
+  "UniqueConflict",
+  "UnknownOperation",
+  "UnsupportedMediaType",
+  "ValidationError",
+  "VersionConflict",
+];
+
+export const VARIABLE_ROOTS = ["actor", "request", "row", "param", "input", "target"];
+
+const ACTOR = {
+  id: { type: "uuid", nullable: true },
+  role: { type: "role", nullable: true },
+  kind: { type: "actor_kind" },
+};
+const REQUEST = { now: { type: "timestamp" } };
+const ACTOR_KINDS = ["user", "service", "agent", "anonymous"];
+
+const TEXT = new Set(["string", "email"]);
+const ORDERED = new Set(["int", "float", "decimal", "date", "timestamp", "string", "email"]);
+const NOT_SORTABLE = new Set(["json", "file"]);
+
+const has = (o, k) => o !== undefined && Object.hasOwn(o, k);
+
+export function checkRules(doc) {
+  const out = [];
+  const report = (severity) => (code, path, message) => out.push({ severity, code, path, message });
+  const err = report("error");
+  const warn = report("warning");
+
+  const entities = Object.keys(doc.entities);
+  const types = doc.types ?? {};
+  const choiceSets = doc.choice_sets ?? {};
+  const fieldsOf = Object.fromEntries(entities.map((e) => [e, entityFields(doc, e)]));
+  const relationsOf = Object.fromEntries(entities.map((e) => [e, entityRelations(doc, e)]));
+
+  const known = (code, what, name, options, path) => {
+    if (options.includes(name)) return true;
+    err(code, path, `There is no ${what} named "${name}".${didYouMean(name, options)}`);
+    return false;
+  };
+  const knownEntity = (name, path) => known("UNKNOWN_ENTITY", "entity", name, entities, path);
+  const knownField = (entity, name, path) =>
+    known("UNKNOWN_FIELD", `field on ${entity}`, name, Object.keys(fieldsOf[entity]), path);
+  const knownClients = (names, path) => {
+    for (const [i, c] of names.entries()) {
+      known("UNKNOWN_CLIENT", "client", c, Object.keys(doc.clients), pointer(path, i));
+    }
+    if (names.length === 0) warn("EMPTY_CLIENTS", path, "No client is listed, so nobody can use this.");
+  };
+
+  /** A field nobody has been given access to cannot be used in a view. */
+  const visible = (entity, field, path, use) => {
+    const v = doc.entities[entity].visibility;
+    if (field === "id" || v.open.includes(field) || has(v.fields, field)) return true;
+    err(
+      "HIDDEN_FIELD",
+      path,
+      `${use} "${field}", which is hidden on ${entity}. Add it to visibility.open, or give it a rule in visibility.fields.`,
+    );
+    return false;
+  };
+
+  // --- Fields -----------------------------------------------------------------------------------
+
+  function checkField(name, field, path) {
+    const at = (k) => pointer(path, k);
+    const isEnum = has(types, field.type);
+    if (!isEnum && !SCALAR_TYPES.includes(field.type)) {
+      err(
+        "UNKNOWN_TYPE",
+        at("type"),
+        `There is no type named "${field.type}".${didYouMean(field.type, [...SCALAR_TYPES, ...Object.keys(types)])}`,
+      );
+      return;
+    }
+    let ok = true;
+    const fail = (code, path, message) => {
+      ok = false;
+      err(code, path, message);
+    };
+    for (const [key, type] of [
+      ["scale", "decimal"],
+      ["file", "file"],
+    ]) {
+      if (field.type === type && field[key] === undefined) {
+        fail("INVALID_TYPE_OPTIONS", path, `A ${type} field must have "${key}".`);
+      }
+      if (field.type !== type && field[key] !== undefined) {
+        fail("INVALID_TYPE_OPTIONS", at(key), `Only a ${type} field can have "${key}".`);
+      }
+    }
+    if (field.array && NOT_SORTABLE.has(field.type)) {
+      fail("INVALID_TYPE_OPTIONS", at("array"), `A list of ${field.type} values is not supported.`);
+    }
+    if (field.choice_set !== undefined) {
+      known("UNKNOWN_CHOICE_SET", "choice set", field.choice_set, Object.keys(choiceSets), at("choice_set"));
+    }
+    if (field.choice_set !== undefined || field.references !== undefined) {
+      const key = field.references !== undefined ? "references" : "choice_set";
+      if (field.type !== "uuid") {
+        fail("INVALID_REFERENCE", at("type"), `A field with "${key}" must have type "uuid".`);
+      }
+      if (field.choice_set !== undefined && field.references !== undefined) {
+        fail("INVALID_REFERENCE", path, 'A field cannot have both "references" and "choice_set".');
+      }
+    }
+    if (field.constraints) ok = checkConstraints(field, at("constraints")) && ok;
+    if (ok && field.default !== undefined) {
+      if (field.array || NOT_SORTABLE.has(field.type) || field.references || field.choice_set) {
+        err("INVALID_DEFAULT", at("default"), "This kind of field cannot have a default.");
+      } else {
+        const r = parseValue(field, field.default, types);
+        if (!r.ok) err("INVALID_DEFAULT", at("default"), r.message);
+        else if (r.value !== field.default) {
+          err("INVALID_DEFAULT", at("default"), `Write it as ${JSON.stringify(r.value)}.`);
+        }
+      }
+    }
+  }
+
+  function checkConstraints(field, path) {
+    const c = field.constraints;
+    let ok = true;
+    const fail = (code, key, message) => {
+      ok = false;
+      err(code, key ? pointer(path, key) : path, message);
+    };
+    for (const key of ["min_len", "max_len", "pattern"]) {
+      if (c[key] !== undefined && !TEXT.has(field.type)) {
+        fail("INVALID_CONSTRAINT", key, `"${key}" only works on string and email fields.`);
+      }
+    }
+    if (c.pattern !== undefined) {
+      const problem = patternProblem(c.pattern);
+      if (problem) fail("INVALID_PATTERN", "pattern", `Not a valid I-Regexp: ${problem}.`);
+    }
+    if (c.min_len > c.max_len) fail("INVALID_CONSTRAINT", null, '"min_len" is larger than "max_len".');
+    for (const key of ["min", "max"]) {
+      const v = c[key];
+      if (v === undefined) continue;
+      if (field.type === "decimal") {
+        if (typeof v !== "string" || canonicalDecimal(v, field.scale ?? 12) === null) {
+          fail("INVALID_CONSTRAINT", key, `"${key}" on a decimal field must be a decimal in a text.`);
+        }
+      } else if (field.type !== "int" && field.type !== "float") {
+        fail("INVALID_CONSTRAINT", key, `"${key}" only works on int, float and decimal fields.`);
+      } else if (typeof v !== "number" || (field.type === "int" && !Number.isSafeInteger(v))) {
+        fail("INVALID_CONSTRAINT", key, `"${key}" must have the same type as the field.`);
+      }
+    }
+    if (ok && c.min !== undefined && c.max !== undefined) {
+      const order = field.type === "decimal" ? compareDecimals(c.min, c.max) : c.min - c.max;
+      if (order > 0) fail("INVALID_CONSTRAINT", null, '"min" is larger than "max".');
+    }
+    return ok;
+  }
+
+  const checkValueFields = (fields, path) => {
+    for (const [name, f] of Object.entries(fields ?? {})) checkField(name, f, pointer(path, name));
+  };
+
+  // --- Conditions -------------------------------------------------------------------------------
+
+  /**
+   * scope: { fields: { root: fields }, entities: { root: entity }, exists: boolean, filter: boolean }
+   * filter is true in views, where a condition only sees what the caller may read.
+   */
+  function variable(node, scope, path) {
+    const [root, name] = node.var.split(".");
+    const at = pointer(path, "var");
+    if (!has(scope.fields, root)) {
+      const why = VARIABLE_ROOTS.includes(root) ? `"${root}" cannot be used here` : `Unknown "${root}"`;
+      err("UNKNOWN_VARIABLE", at, `${why}. Use one of: ${Object.keys(scope.fields).join(", ")}.`);
+      return null;
+    }
+    const field = scope.fields[root][name];
+    if (!field || !has(scope.fields[root], name)) {
+      err(
+        "UNKNOWN_VARIABLE",
+        at,
+        `"${root}" has no field "${name}".${didYouMean(name, Object.keys(scope.fields[root]))}`,
+      );
+      return null;
+    }
+    if (scope.filter && scope.entities[root] && !visible(scope.entities[root], name, at, "The filter reads")) {
+      return null;
+    }
+    return field;
+  }
+
+  function literal(value, field, path) {
+    if (field.type === "role") {
+      if (typeof value === "string" && doc.roles.includes(value)) return;
+      err("UNKNOWN_ROLE", path, `There is no role named "${value}".${didYouMean(String(value), doc.roles)}`);
+      return;
+    }
+    let problem = null;
+    if (field.type === "actor_kind") {
+      if (!ACTOR_KINDS.includes(value)) problem = `Must be one of: ${ACTOR_KINDS.join(", ")}.`;
+    } else {
+      const plain = { type: field.type, scale: field.scale };
+      if (TEXT.has(field.type)) plain.type = "string";
+      const r = parseValue(plain, value, types);
+      if (!r.ok) problem = r.message;
+      else if (r.value !== value) problem = `Write it as ${JSON.stringify(r.value)}.`;
+    }
+    if (problem) err("INVALID_LITERAL", path, `${JSON.stringify(value)} is compared with ${field.type}. ${problem}`);
+  }
+
+  const kind = (f) => (TEXT.has(f.type) || f.type === "role" ? "text" : f.type);
+
+  function comparison(node, scope, path) {
+    const left = pointer(path, "left");
+    const right = pointer(path, "right");
+    if (has(node.left, "lit") && has(node.right, "lit")) {
+      err("CONSTANT_COMPARISON", path, 'Both sides are fixed values. Use { "lit": true } or { "lit": false }.');
+      return;
+    }
+    const lv = node.left.var ? variable(node.left, scope, left) : undefined;
+    const rv = node.right.var ? variable(node.right, scope, right) : undefined;
+    if (lv === null || rv === null) return;
+    const { op } = node;
+    const list = (side, v) => (v ? v.array === true : Array.isArray(side.lit));
+    if (list(node.left, lv)) {
+      err("INVALID_OPERATOR", left, "The left side cannot be a list.");
+      return;
+    }
+    if (list(node.right, rv) !== (op === "in")) {
+      err(
+        "INVALID_OPERATOR",
+        right,
+        op === "in" ? '"in" needs a list on the right side.' : `"${op}" cannot compare with a list. Use "in".`,
+      );
+      return;
+    }
+    const field = lv ?? rv;
+    const allowed =
+      op === "contains" || op === "starts_with"
+        ? TEXT
+        : op === "eq" || op === "neq" || op === "in"
+          ? null
+          : ORDERED;
+    if (NOT_SORTABLE.has(field.type) || (allowed && !allowed.has(field.type))) {
+      err("INVALID_OPERATOR", path, `"${op}" cannot be used on ${field.type}.`);
+      return;
+    }
+    if (lv && rv) {
+      if (kind(lv) !== kind(rv)) {
+        err("TYPE_MISMATCH", path, `Compares ${lv.type} with ${rv.type}. Both sides must have the same type.`);
+      }
+      return;
+    }
+    const lit = lv ? node.right.lit : node.left.lit;
+    const at = pointer(lv ? right : left, "lit");
+    if (Array.isArray(lit)) for (const [i, v] of lit.entries()) literal(v, field, pointer(at, i));
+    else literal(lit, field, at);
+  }
+
+  function condition(node, scope, path) {
+    if (has(node, "lit")) return;
+    if (node.args) {
+      for (const [i, a] of node.args.entries()) condition(a, scope, pointer(pointer(path, "args"), i));
+    } else if (node.op === "not") condition(node.arg, scope, pointer(path, "arg"));
+    else if (node.op === "is_null") variable(node.arg, scope, pointer(path, "arg"));
+    else if (node.op === "exists") exists(node, scope, path);
+    else comparison(node, scope, path);
+  }
+
+  function exists(node, scope, path) {
+    if (!scope.exists) {
+      err("INVARIANT_EXISTS", path, "An invariant only sees its own row, so it cannot use exists.");
+      return;
+    }
+    let entity = scope.entities[node.root];
+    if (!entity) {
+      err(
+        "UNKNOWN_VARIABLE",
+        pointer(path, "root"),
+        `"${node.root}" is not a row. Use one of: ${Object.keys(scope.entities).join(", ") || "none here"}.`,
+      );
+      return;
+    }
+    for (const hop of node.relation.split(".")) {
+      const at = pointer(path, "relation");
+      const relation = has(relationsOf[entity], hop) ? relationsOf[entity][hop] : null;
+      if (!relation || relation.kind === "choice" || !entities.includes(relation.target)) {
+        const options = Object.keys(relationsOf[entity]).filter((r) => relationsOf[entity][r].kind !== "choice");
+        err("UNKNOWN_RELATION", at, `${entity} has no relation "${hop}" to other rows.${didYouMean(hop, options)}`);
+        return;
+      }
+      if (scope.filter) {
+        const owner = relation.kind === "many" ? relation.target : entity;
+        if (!has(fieldsOf[owner], relation.foreign_key)) return;
+        if (!visible(owner, relation.foreign_key, at, "The filter follows")) return;
+      }
+      entity = relation.target;
+    }
+    if (has(scope.fields, node.alias) || VARIABLE_ROOTS.includes(node.alias)) {
+      err("ALIAS_CONFLICT", pointer(path, "alias"), `"${node.alias}" is already in use here.`);
+      return;
+    }
+    condition(
+      node.where,
+      {
+        ...scope,
+        fields: { ...scope.fields, [node.alias]: fieldsOf[entity] },
+        entities: { ...scope.entities, [node.alias]: entity },
+      },
+      pointer(path, "where"),
+    );
+  }
+
+  /** Variables read by comparisons, and those covered by an is_null check, in one condition. */
+  function readVariables(node, read = new Map(), guarded = new Set(), path = "") {
+    if (node.args) {
+      for (const [i, a] of node.args.entries()) readVariables(a, read, guarded, `${path}/args/${i}`);
+    } else if (node.op === "not") readVariables(node.arg, read, guarded, `${path}/arg`);
+    else if (node.op === "is_null") guarded.add(node.arg.var);
+    else if (node.op === "exists") readVariables(node.where, read, guarded, `${path}/where`);
+    else if (node.op) {
+      for (const side of ["left", "right"]) {
+        if (node[side].var && !read.has(node[side].var)) read.set(node[side].var, `${path}/${side}`);
+      }
+    }
+    return [...read].filter(([v]) => !guarded.has(v));
+  }
+
+  function policy(node, scope, path) {
+    if (node.permit.length === 0) {
+      warn("EMPTY_PERMIT", pointer(path, "permit"), "Nothing is permitted, so nobody is ever let through.");
+    }
+    for (const part of ["permit", "forbid"]) {
+      for (const [i, c] of node[part].entries()) {
+        const at = pointer(pointer(path, part), i);
+        condition(c, scope, at);
+        if (part === "permit") continue;
+        for (const [v, sub] of readVariables(c)) {
+          const [root, name] = v.split(".");
+          const field = scope.fields[root]?.[name];
+          if (root !== "actor" && (field?.nullable || field?.optional)) {
+            warn(
+              "NULLABLE_IN_FORBID",
+              at + sub,
+              `"${v}" can be null. Then the comparison is unknown, and everyone is denied. Combine it with is_null.`,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  const base = { actor: ACTOR, request: REQUEST };
+  const rowScope = (entity) => ({
+    fields: { ...base, row: fieldsOf[entity] },
+    entities: { row: entity },
+    exists: true,
+  });
+  const filterScope = (entity, params = {}) => ({
+    fields: { ...base, row: fieldsOf[entity], param: params },
+    entities: { row: entity },
+    exists: true,
+    filter: true,
+  });
+  function filter(node, entity, params, path) {
+    condition(node, filterScope(entity, params), path);
+    for (const [v, sub] of readVariables(node)) {
+      const [root, name] = v.split(".");
+      const p = root === "param" && has(params, name) ? params[name] : null;
+      if (p && ((p.optional && p.default === undefined) || p.nullable)) {
+        warn(
+          "OPTIONAL_PARAM_IN_FILTER",
+          path + sub,
+          `"${v}" can be missing, and then no rows match. To skip the filter instead, combine it with is_null.`,
+        );
+      }
+    }
+  }
+
+  // --- Clients, types and choice sets -----------------------------------------------------------
+
+  for (const [name, c] of Object.entries(doc.clients)) {
+    if ((c.auth === "none") !== (c.actor_kind === "anonymous")) {
+      err(
+        "CLIENT_AUTH_MISMATCH",
+        pointer("/clients", name),
+        'auth "none" and actor_kind "anonymous" belong together: use both or neither.',
+      );
+    }
+  }
+  for (const name of Object.keys(types)) {
+    if (entities.includes(name)) {
+      err("NAME_COLLISION", pointer("/types", name), `"${name}" is also the name of an entity.`);
+    }
+  }
+  for (const [name, set] of Object.entries(choiceSets)) {
+    const path = pointer("/choice_sets", name);
+    knownClients(set.clients, pointer(path, "clients"));
+    for (const [i, r] of set.managed_by_roles.entries()) {
+      known("UNKNOWN_ROLE", "role", r, doc.roles, pointer(pointer(path, "managed_by_roles"), i));
+    }
+  }
+
+  // --- Entities ---------------------------------------------------------------------------------
+
+  if (!entities.includes("User")) {
+    err("MISSING_USER", "/entities", 'There must be an entity named "User". actor.id is the id of a User row.');
+  }
+
+  for (const [name, entity] of Object.entries(doc.entities)) {
+    const path = pointer("/entities", name);
+    const fieldPath = pointer(path, "fields");
+    for (const [f, def] of Object.entries(entity.fields)) {
+      const at = pointer(fieldPath, f);
+      if (SYSTEM_FIELD_NAMES.includes(f)) {
+        err("RESERVED_NAME", at, `Every entity has "${f}" already. Remove it here.`);
+        continue;
+      }
+      checkField(f, def, at);
+      if ((def.references || def.choice_set) && !/._id$/.test(f)) {
+        err("INVALID_REFERENCE", at, `The name must end with "_id". The part before it names the relation.`);
+      }
+      if (def.references) knownEntity(def.references, pointer(at, "references"));
+      if (def.on_delete && !def.references) {
+        err("INVALID_ON_DELETE", pointer(at, "on_delete"), 'Only a field with "references" can have "on_delete".');
+      }
+      if (def.on_delete === "set_null" && !def.nullable) {
+        err("INVALID_ON_DELETE", pointer(at, "on_delete"), '"set_null" needs a nullable field.');
+      }
+      if (def.unique && NOT_SORTABLE.has(def.type)) {
+        err("UNSORTABLE_FIELD", pointer(at, "unique"), `A ${def.type} field cannot be unique.`);
+      }
+    }
+    const implied = Object.keys(relationsOf[name]).filter((r) => !has(entity.relations, r));
+    for (const r of [...Object.keys(entity.relations ?? {}), ...implied]) {
+      const at = has(entity.relations, r) ? pointer(pointer(path, "relations"), r) : pointer(fieldPath, `${r}_id`);
+      const twice = has(entity.relations, r) && has(fieldsOf[name], `${r}_id`) && fieldsOf[name][`${r}_id`];
+      if (has(fieldsOf[name], r) || twice?.references || twice?.choice_set) {
+        err("NAME_COLLISION", at, `The relation "${r}" has the same name as something else on ${name}.`);
+      }
+    }
+    for (const [r, def] of Object.entries(entity.relations ?? {})) {
+      const at = pointer(pointer(path, "relations"), r);
+      if (!knownEntity(def.target, pointer(at, "target"))) continue;
+      if (!knownField(def.target, def.foreign_key, pointer(at, "foreign_key"))) continue;
+      if (fieldsOf[def.target][def.foreign_key].references !== name) {
+        err("INVALID_RELATION", pointer(at, "foreign_key"), `${def.target}.${def.foreign_key} does not refer to ${name}.`);
+      }
+    }
+    for (const [i, index] of (entity.indexes ?? []).entries()) {
+      for (const [j, f] of index.fields.entries()) {
+        const at = pointer(pointer(pointer(pointer(path, "indexes"), i), "fields"), j);
+        if (knownField(name, f, at) && NOT_SORTABLE.has(fieldsOf[name][f].type)) {
+          err("UNSORTABLE_FIELD", at, `A ${fieldsOf[name][f].type} field cannot be part of an index.`);
+        }
+      }
+    }
+    for (const [i, inv] of Object.entries(entity.invariants ?? {})) {
+      condition(
+        inv,
+        { fields: { row: fieldsOf[name] }, entities: { row: name }, exists: false },
+        pointer(pointer(path, "invariants"), i),
+      );
+    }
+    const vis = pointer(path, "visibility");
+    policy(entity.visibility.row, rowScope(name), pointer(vis, "row"));
+    for (const [i, f] of entity.visibility.open.entries()) {
+      const at = pointer(pointer(vis, "open"), i);
+      if (!knownField(name, f, at)) continue;
+      if (f === "id") err("VISIBILITY_CONFLICT", at, '"id" is always readable. Remove it here.');
+      if (has(entity.visibility.fields, f)) {
+        err("VISIBILITY_CONFLICT", at, `"${f}" is both open and under a rule in visibility.fields. Keep one.`);
+      }
+    }
+    for (const [f, p] of Object.entries(entity.visibility.fields ?? {})) {
+      const at = pointer(pointer(vis, "fields"), f);
+      if (!knownField(name, f, at)) continue;
+      if (f === "id") err("VISIBILITY_CONFLICT", at, '"id" is always readable. Remove it here.');
+      policy(p, rowScope(name), at);
+    }
+  }
+
+  // Rows in a circle of required references can never be created.
+  const finished = new Set();
+  const walk = (name, trail) => {
+    if (finished.has(name)) return;
+    for (const [f, def] of Object.entries(doc.entities[name].fields)) {
+      if (!def.references || def.nullable || !entities.includes(def.references)) continue;
+      const start = trail.indexOf(def.references);
+      const next = [...trail, def.references];
+      if (start !== -1) {
+        err(
+          "REFERENCE_CYCLE",
+          pointer(pointer(pointer("/entities", name), "fields"), f),
+          `These rows all need each other first: ${next.slice(start).join(" -> ")}. Make one of the fields nullable.`,
+        );
+      } else walk(def.references, next);
+    }
+    finished.add(name);
+  };
+  for (const name of entities) walk(name, [name]);
+
+  // --- Views ------------------------------------------------------------------------------------
+
+  function sortable(entity, field, path) {
+    if (!knownField(entity, field, path) || !visible(entity, field, path, "The view sorts by")) return;
+    const { type } = fieldsOf[entity][field];
+    if (NOT_SORTABLE.has(type)) err("UNSORTABLE_FIELD", path, `A ${type} field cannot be sorted by.`);
+  }
+
+  function includes(node, entity, params, path) {
+    for (const [name, inc] of Object.entries(node ?? {})) {
+      const at = pointer(path, name);
+      const relation = has(relationsOf[entity], name) ? relationsOf[entity][name] : null;
+      if (!relation) {
+        err(
+          "UNKNOWN_RELATION",
+          at,
+          `${entity} has no relation "${name}".${didYouMean(name, Object.keys(relationsOf[entity]))}`,
+        );
+        continue;
+      }
+      if (relation.kind !== "many") visible(entity, relation.foreign_key, at, "The view follows");
+      const single = relation.kind !== "many";
+      for (const key of ["limit", "sort_by"]) {
+        if (single && inc[key] !== undefined) {
+          err("INVALID_LIMIT", pointer(at, key), `"${name}" gives at most one row, so "${key}" has no meaning.`);
+        }
+      }
+      if (relation.kind === "choice") {
+        for (const [i, f] of inc.fields.entries()) {
+          known("UNKNOWN_FIELD", "field on an option", f, Object.keys(CHOICE_FIELDS), pointer(pointer(at, "fields"), i));
+        }
+        for (const key of ["where", "include"]) {
+          if (inc[key]) err("UNKNOWN_RELATION", pointer(at, key), `An option cannot have "${key}".`);
+        }
+        continue;
+      }
+      const target = relation.target;
+      if (!entities.includes(target)) continue;
+      if (!single && has(fieldsOf[target], relation.foreign_key)) {
+        visible(target, relation.foreign_key, at, "The view follows");
+      }
+      selected(inc.fields, target, pointer(at, "fields"));
+      if (inc.where) filter(inc.where, target, params, pointer(at, "where"));
+      for (const [i, s] of (single ? [] : (inc.sort_by ?? [])).entries()) {
+        sortable(target, s.field, pointer(pointer(pointer(at, "sort_by"), i), "field"));
+      }
+      includes(inc.include, target, params, pointer(at, "include"));
+    }
+  }
+
+  function selected(fields, entity, path) {
+    for (const [i, f] of fields.entries()) {
+      const at = pointer(path, i);
+      if (knownField(entity, f, at)) visible(entity, f, at, "The view returns");
+    }
+  }
+
+  for (const [name, view] of Object.entries(doc.views)) {
+    const path = pointer("/views", name);
+    knownClients(view.clients, pointer(path, "clients"));
+    for (const [p, def] of Object.entries(view.params ?? {})) {
+      const at = pointer(pointer(path, "params"), p);
+      checkField(p, def, at);
+      if (def.type === "file") err("INVALID_TYPE_OPTIONS", at, "A view cannot take a file.");
+    }
+    if ((view.default_limit ?? 25) > (view.max_limit ?? 100)) {
+      err(
+        "INVALID_LIMIT",
+        path,
+        `default_limit (${view.default_limit ?? 25}) is larger than max_limit (${view.max_limit ?? 100}).`,
+      );
+    }
+    if (!knownEntity(view.from, pointer(path, "from"))) continue;
+    selected(view.fields, view.from, pointer(path, "fields"));
+    for (const [i, f] of (view.sort_by ?? []).entries()) {
+      sortable(view.from, f, pointer(pointer(path, "sort_by"), i));
+    }
+    if (view.where) filter(view.where, view.from, view.params ?? {}, pointer(path, "where"));
+    includes(view.include, view.from, view.params ?? {}, pointer(path, "include"));
+  }
+
+  // --- Commands, events and ports ---------------------------------------------------------------
+
+  const statuses = new Map();
+  for (const [name, command] of Object.entries(doc.commands)) {
+    const path = pointer("/commands", name);
+    knownClients(command.clients, pointer(path, "clients"));
+    checkValueFields(command.input, pointer(path, "input"));
+    checkValueFields(command.output, pointer(path, "output"));
+    if (has(command.input, "expected_version")) {
+      err(
+        "RESERVED_NAME",
+        pointer(pointer(path, "input"), "expected_version"),
+        'Set target.check_version instead. It adds "expected_version" to the input.',
+      );
+    }
+    for (const [f, def] of Object.entries(command.input)) {
+      const anonymous = command.clients.some((c) => doc.clients[c]?.auth === "none");
+      if (def.type === "file" && anonymous) {
+        err(
+          "ANONYMOUS_FILE",
+          pointer(pointer(path, "input"), f),
+          "An uploaded file belongs to the caller who uploaded it, so an anonymous client cannot send files.",
+        );
+      }
+    }
+    for (const [code, status] of Object.entries(command.errors)) {
+      const at = pointer(pointer(path, "errors"), code);
+      if (RESERVED_ERROR_CODES.includes(code)) {
+        err("RESERVED_NAME", at, `"${code}" is part of the standard and is always available. Remove it here.`);
+      }
+      const first = statuses.get(code);
+      if (first && first.status !== status) {
+        err("ERROR_STATUS_CONFLICT", at, `"${code}" is ${status} here, but ${first.status} in "${first.name}".`);
+      }
+      if (!first) statuses.set(code, { status, name });
+    }
+
+    const scope = { fields: { ...base, input: commandInput(doc, name) }, entities: {}, exists: true };
+    if (command.target) {
+      const { entity, by, field = "id", check_version } = command.target;
+      const at = pointer(path, "target");
+      if (knownEntity(entity, pointer(at, "entity"))) {
+        scope.fields.target = fieldsOf[entity];
+        scope.entities.target = entity;
+        const input = has(command.input, by) ? command.input[by] : null;
+        if (!input) {
+          err(
+            "INVALID_TARGET",
+            pointer(at, "by"),
+            `The input has no field "${by}".${didYouMean(by, Object.keys(command.input))}`,
+          );
+        } else if (input.array || input.optional || input.nullable) {
+          err("INVALID_TARGET", pointer(at, "by"), `"${by}" must be a single, required value.`);
+        }
+        if (knownField(entity, field, pointer(at, "field"))) {
+          const def = fieldsOf[entity][field];
+          const unique =
+            def.unique ||
+            (doc.entities[entity].indexes ?? []).some((x) => x.unique && x.fields.join() === field);
+          if (!unique) err("INVALID_TARGET", pointer(at, "field"), `${entity}.${field} is not unique.`);
+          else if (input && kind(input) !== kind(def)) {
+            err("TYPE_MISMATCH", pointer(at, "by"), `"${by}" is ${input.type}, but ${entity}.${field} is ${def.type}.`);
+          }
+        }
+        if (check_version && !command.writes[entity]) {
+          err("INVALID_TARGET", pointer(at, "check_version"), `The command does not write to ${entity}.`);
+        }
+      }
+    }
+    policy(command.access, scope, pointer(path, "access"));
+
+    for (const [i, e] of command.reads.entries()) knownEntity(e, pointer(pointer(path, "reads"), i));
+    for (const [e, write] of Object.entries(command.writes)) {
+      const at = pointer(pointer(path, "writes"), e);
+      if (!knownEntity(e, at)) continue;
+      for (const part of ["create", "update"]) {
+        for (const [i, f] of (write[part] ?? []).entries()) {
+          const here = pointer(pointer(at, part), i);
+          if (SYSTEM_FIELD_NAMES.includes(f)) {
+            err("INVALID_WRITE", here, `"${f}" is set by the server and cannot be written.`);
+          } else knownField(e, f, here);
+        }
+      }
+      if (!write.create) continue;
+      for (const [f, def] of Object.entries(doc.entities[e].fields)) {
+        if (SYSTEM_FIELD_NAMES.includes(f)) continue;
+        if (!def.nullable && def.default === undefined && !write.create.includes(f)) {
+          err("INVALID_WRITE", pointer(at, "create"), `A new ${e} needs "${f}", so it must be in the list.`);
+        }
+      }
+    }
+    for (const [i, e] of command.emits.entries()) {
+      known("UNKNOWN_EVENT", "event", e, Object.keys(doc.events ?? {}), pointer(pointer(path, "emits"), i));
+    }
+    for (const [i, p] of (command.uses_ports ?? []).entries()) {
+      known("UNKNOWN_PORT", "port", p, Object.keys(doc.ports ?? {}), pointer(pointer(path, "uses_ports"), i));
+    }
+  }
+  for (const [name, e] of Object.entries(doc.events ?? {})) {
+    checkValueFields(e.payload, pointer(pointer("/events", name), "payload"));
+  }
+  for (const [name, port] of Object.entries(doc.ports ?? {})) {
+    for (const [m, def] of Object.entries(port.methods)) {
+      const at = pointer(pointer(pointer("/ports", name), "methods"), m);
+      checkValueFields(def.input, pointer(at, "input"));
+      checkValueFields(def.output, pointer(at, "output"));
+    }
+  }
+
+  // "task.create" and "taskCreate" would become the same name in generated code.
+  for (const part of ["views", "commands"]) {
+    const seen = new Map();
+    for (const name of Object.keys(doc[part])) {
+      const key = name.replace(".", "").toLowerCase();
+      if (seen.has(key)) {
+        err("NAME_COLLISION", pointer(`/${part}`, name), `Too close to "${seen.get(key)}": they give the same name in code.`);
+      } else seen.set(key, name);
+    }
+  }
+  return out;
+}
