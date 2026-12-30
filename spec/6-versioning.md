@@ -6,7 +6,7 @@ Versions 0.x are drafts. Anything can change, also the structure of the document
 
 ## From 1.0.0
 
-`"format": "vard/1"` stays the same for all of 1.x. The version of this repository says which edition of the standard it is.
+`"format": "vard/1"` stays the same for all of 1.x. The version of this repository says which edition of the standard it is. [vard-spec](https://github.com/davidtoska/vard-spec) always has the same version, so a new number may come without changes here. The changelog then says so.
 
 | Change | Example | Version |
 |---|---|---|

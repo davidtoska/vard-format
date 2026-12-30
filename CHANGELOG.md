@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Documentation: an introduction, and guides for implementing, for the JavaScript package and for releasing.
+- vard-format and vard-spec have the same version from now on, and are released together.
 - The goal of freezing everything public is written down, and the lock also covers the types of the JavaScript package.
 
 ## 0.1.0 (2026-12-30)
