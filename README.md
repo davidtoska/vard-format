@@ -51,6 +51,12 @@ This repository does not contain a language for writing vard files by hand, a ge
 
 ## Validating a file
 
+```sh
+npm install --save-exact vard-format
+```
+
+Before 1.0.0 any version can change the format, so keep to an exact one.
+
 ```js
 import { validate } from "vard-format";
 
@@ -66,7 +72,7 @@ It works in Node.js 22 and later, and in browsers that can import JSON modules. 
 node conformance/run.js --url http://localhost:3000/{app}
 ```
 
-See [`conformance/README.md`](conformance/README.md). To see it work, start the in-memory server that tests the tests with `node test/reference/start.js 3000`.
+With the package from npm, the file is `node_modules/vard-format/conformance/run.js`. See [`conformance/README.md`](conformance/README.md). To see it work, start the in-memory server that tests the tests with `node test/reference/start.js 3000`. It is only in the repository.
 
 ## Working on the standard
 

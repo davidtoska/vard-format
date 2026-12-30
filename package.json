@@ -5,6 +5,9 @@
   "license": "MIT",
   "author": "David Toska",
   "repository": { "type": "git", "url": "git+https://github.com/davidtoska/vard-format.git" },
+  "homepage": "https://github.com/davidtoska/vard-format#readme",
+  "bugs": "https://github.com/davidtoska/vard-format/issues",
+  "keywords": ["backend", "specification", "json-schema", "access-control", "validator", "conformance"],
   "type": "module",
   "engines": { "node": ">=22" },
   "exports": {
@@ -15,6 +18,7 @@
   "files": ["src", "schema", "spec", "conformance", "CHANGELOG.md"],
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
+    "prepublishOnly": "npm test",
     "lock": "node schema/lock.js"
   }
 }
