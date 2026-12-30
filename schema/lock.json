@@ -2,6 +2,7 @@
   "version": "0.1.0",
   "files": {
     "schema/vard-1.schema.json": "14a371415a28704ec8c9ab5c86dfdae10f745b9e27b2ac5db6e9488097d7703d",
+    "src/index.d.ts": "1703eb0f0d12f64f65a0728bef7def07b2293a5c082a3b3b9f421b2626b4bd68",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
     "conformance/validation/cases.json": "ad2a3813fb84c19c3cb2c666c5631bfe41510ee921775185723f9f9af95b29b1",
     "conformance/apps/staff/app.json": "b57b579dfc79f857289fdf5f71444158425876f0dad4db4e8a28ecf7764f66cc",

@@ -2,7 +2,9 @@
 
 vard/1 is a format for describing a backend: its data, who can read what, and who can change what. A description is one JSON file without code. A generator turns it into a running service, in any language and on any database.
 
-> **Status: draft (0.1.0).** The format can still change. It is frozen at 1.0.0. See [what remains](spec/6-versioning.md#before-the-freeze).
+> **The goal is to freeze this repository.** At 1.0.0 the format, the HTTP protocol and the JavaScript package are locked. After that there are only corrections, and additions that break nothing. A document written then will be valid, and mean the same, for all of 1.x.
+>
+> **Status: 0.1.0, a draft.** Things can still change. See [what remains before the freeze](spec/6-versioning.md#before-the-freeze).
 
 ```json
 "Employee": {
@@ -29,6 +31,16 @@ vard/1 is a format for describing a backend: its data, who can read what, and wh
 
 Everyone who is signed in sees the name. Only the employee and HR see the salary. `user_id` is not listed, so nobody can read it. To change a salary, a command must have it in its `writes`, and seeing it is not enough.
 
+## Where to start
+
+| You want to | Read |
+|---|---|
+| understand the format | [Introduction](docs/introduction.md) |
+| look up a rule | [The standard](spec/1-format.md) |
+| make a generator or a server | [Implementing](docs/implementing.md) |
+| check documents from JavaScript | [The JavaScript package](docs/validator.md) |
+| write documents in TypeScript | [vard-spec](https://github.com/davidtoska/vard-spec) |
+
 ## Contents
 
 | Folder | Content |
@@ -52,7 +64,7 @@ This repository does not contain a language for writing vard files by hand, a ge
 ## Validating a file
 
 ```sh
-npm install --save-exact vard-format
+npm install --save-exact github:davidtoska/vard-format#v0.1.0
 ```
 
 Before 1.0.0 any version can change the format, so keep to an exact one.
@@ -72,11 +84,11 @@ It works in Node.js 22 and later, and in browsers that can import JSON modules. 
 node conformance/run.js --url http://localhost:3000/{app}
 ```
 
-With the package from npm, the file is `node_modules/vard-format/conformance/run.js`. See [`conformance/README.md`](conformance/README.md). To see it work, start the in-memory server that tests the tests with `node test/reference/start.js 3000`. It is only in the repository.
+In an installed package, the file is `node_modules/vard-format/conformance/run.js`. See [`conformance/README.md`](conformance/README.md). To see it work, start the in-memory server that tests the tests with `node test/reference/start.js 3000`. It is only in the repository.
 
 ## Working on the standard
 
-`npm test` needs no installation. A change to the standard changes the text, the schema or the validator, and the tests, all in the same commit. The tests check that every rule in the validator is described and has a test.
+`npm test` needs no installation. A change to the standard changes the text, the schema or the validator, and the tests, all in the same commit. The tests check that every rule in the validator is described and has a test. New versions are made as described in [releasing](docs/releasing.md).
 
 Report security problems privately, through **Security → Report a vulnerability** on GitHub.
 

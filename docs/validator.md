@@ -1,0 +1,68 @@
+# The JavaScript package
+
+`vard-format` has a validator and the calculations that a generator needs. It has no dependencies, and works in Node.js 22 and later and in browsers that can import JSON modules.
+
+```sh
+npm install --save-exact github:davidtoska/vard-format#v0.1.0
+```
+
+## Validating
+
+```js
+import { readFileSync } from "node:fs";
+import { validate } from "vard-format";
+
+const document = JSON.parse(readFileSync("vard.json", "utf8"));
+const { valid, errors, warnings } = validate(document);
+for (const { code, path, message } of [...errors, ...warnings]) {
+  console.log(code, path, message);
+}
+```
+
+`validate` accepts anything and never throws. `code` is from [chapter 5](../spec/5-rules.md) and can be relied on. The message is for people and may change.
+
+Mistakes in the structure are reported first. The other rules are only checked when there are none.
+
+## Working out the rest
+
+A document leaves out what follows from the rest of it. These functions give it back. They expect a document that `validate` has accepted.
+
+| Function | Gives |
+|---|---|
+| `entityFields(doc, entity)` | All fields, with the system fields |
+| `entityRelations(doc, entity)` | All relations. `kind` is `one`, `many` or `choice` |
+| `commandInput(doc, command)` | The input, with `expected_version` when it is needed |
+| `viewDependencies(doc, view)` | The entities that can change what a view returns |
+| `commandChanges(doc, command)` | The entities a command can change, also through deletion |
+| `invalidatedViews(doc, command)` | The views in `invalidates` |
+
+```js
+import { entityFields, invalidatedViews } from "vard-format";
+import app from "vard-format/conformance/apps/staff/app.json" with { type: "json" };
+
+Object.keys(entityFields(app, "Department")); // id, created_at, updated_at, version, name, code, manager_id
+invalidatedViews(app, "department.rename"); // the views to fetch again
+```
+
+## Values
+
+| Function | Does |
+|---|---|
+| `parseValue(field, value, types)` | Checks one value against its field, and gives the canonical form |
+| `compareDecimals(a, b)` | −1, 0 or 1, without floats |
+| `compilePattern(pattern)` | A `RegExp` that matches the whole value, from an I-Regexp |
+| `patternProblem(pattern)` | What is wrong with a pattern, or `null` |
+| `suggestName(rule, name)` | A valid name close to an invalid one, or `null` |
+
+```js
+import { parseValue } from "vard-format";
+
+parseValue({ type: "decimal", scale: 2 }, "12.5"); // { ok: true, value: "12.50" }
+parseValue({ type: "int" }, "12"); // { ok: false, message: "..." }
+```
+
+`FORMAT`, `SYSTEM_FIELD_NAMES`, `CHOICE_FIELDS`, `RESERVED_ERROR_CODES` and `SCALAR_TYPES` are the fixed lists of the standard.
+
+## Files
+
+`vard-format/schema` is the JSON Schema, and `vard-format/conformance/...` the test files.

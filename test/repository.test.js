@@ -4,7 +4,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { APPS, loadApp } from "../conformance/runner.js";
 import { currentLock } from "../schema/lock.js";
-import { RESERVED_ERROR_CODES, SCALAR_TYPES } from "../src/index.js";
+import * as library from "../src/index.js";
+
+const { RESERVED_ERROR_CODES, SCALAR_TYPES, validate } = library;
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -56,7 +58,12 @@ test("links and references to the standard lead somewhere", () => {
     if (!path.endsWith("/")) readFileSync(target);
     if (anchor) assert.ok(anchors(target).includes(anchor), `${from}: ${link}`);
   };
-  const docs = ["README.md", "CHANGELOG.md", "conformance/README.md", ...readdirSync(new URL("spec/", root)).map((f) => `spec/${f}`)];
+  const docs = [
+    "README.md",
+    "CHANGELOG.md",
+    "conformance/README.md",
+    ...["spec", "docs"].flatMap((dir) => readdirSync(new URL(`${dir}/`, root)).map((f) => `${dir}/${f}`)),
+  ];
   for (const doc of docs) {
     for (const [, link] of read(doc).matchAll(/\]\(((?!https?:)[^)]+)\)/g)) check(doc, link);
   }
@@ -70,6 +77,35 @@ test("the JSON examples in the text are JSON", () => {
       JSON.parse(text.startsWith("{") ? text : `{${text}}`);
     }
   }
+});
+
+test("the introduction builds the document it ends with", () => {
+  const blocks = [...read("docs/introduction.md").matchAll(/```json\n([\s\S]*?)```/g)].map((m) =>
+    JSON.parse(m[1].startsWith("{") ? m[1] : `{${m[1]}}`),
+  );
+  const [who, entity, view, command, whole] = blocks;
+  assert.deepEqual(validate(whole), { valid: true, errors: [], warnings: [] });
+  assert.deepEqual({ clients: whole.clients, roles: whole.roles }, who);
+  assert.deepEqual(whole.views, view);
+  assert.deepEqual(whole.commands, command);
+  // Step 3 says what happens before "version" is opened.
+  const before = structuredClone(whole);
+  before.entities.Note = entity.Note;
+  assert.deepEqual(validate(before).errors.map((e) => e.code), ["HIDDEN_FIELD"]);
+});
+
+test("the guide to the package covers all of it, and its examples are right", () => {
+  const guide = read("docs/validator.md");
+  for (const name of Object.keys(library)) assert.ok(guide.includes(`\`${name}`), name);
+  assert.deepEqual(library.parseValue({ type: "decimal", scale: 2 }, "12.5"), { ok: true, value: "12.50" });
+  assert.equal(library.parseValue({ type: "int" }, "12").ok, false);
+  const fields = Object.keys(library.entityFields(loadApp("staff", "app"), "Department"));
+  assert.ok(guide.includes(`// ${fields.join(", ")}\n`));
+});
+
+test("the package exports exactly what its types declare", () => {
+  const declared = firstColumn(read("src/index.d.ts"), /^export (?:declare )?(?:const|function) (\w+)/gm);
+  assert.deepEqual(sorted(Object.keys(library)), declared);
 });
 
 test("the lock is up to date: run npm run lock after a deliberate change", () => {

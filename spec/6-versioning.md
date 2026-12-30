@@ -21,9 +21,11 @@ This gives two promises:
 
 If the text, the schema, the validator and the tests disagree, the text is right and the others have a bug. The exception is a mistake in the text that nobody could have followed. A fix that closes a security hole may break promise 1, and is then listed in the changelog under its own heading.
 
+The same promises hold for the rest of what others build on: the [HTTP protocol](4-http.md), the form of the test files and the test hooks, and the functions and types that the JavaScript package exports. The wording of messages is not part of it, and neither are files that the package does not export.
+
 ## Lock
 
-[`schema/lock.json`](../schema/lock.json) holds checksums of the schema and of the tests that implementations are measured against. `npm test` fails when one of them changes without the lock, so no change is made by accident. `npm run lock` updates it.
+[`schema/lock.json`](../schema/lock.json) holds checksums of the schema, of the types of the JavaScript package, and of the tests that implementations are measured against. `npm test` fails when one of them changes without the lock, so no change is made by accident. `npm run lock` updates it.
 
 From 1.0.0, a change to the lock needs a new minor version, except for new tests of existing rules.
 

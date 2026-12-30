@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 const root = new URL("../", import.meta.url);
 const FILES = [
   "schema/vard-1.schema.json",
+  "src/index.d.ts",
   "conformance/validation/base.json",
   "conformance/validation/cases.json",
   ...["staff", "casework"].flatMap((a) => ["app.json", "handlers.md", "suite.json"].map((f) => `conformance/apps/${a}/${f}`)),
