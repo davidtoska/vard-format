@@ -14,7 +14,7 @@ For those who make a generator or a server, in any language. The [standard](../s
 In JavaScript, install the package. In other languages, fetch the files from a version tag, so that they never change under you:
 
 ```text
-https://raw.githubusercontent.com/davidtoska/vard-format/v0.1.0/schema/vard-1.schema.json
+https://raw.githubusercontent.com/davidtoska/vard-format/v0.1.1/schema/vard-1.schema.json
 ```
 
 The HTTP tests need Node.js where they run, but not where your server runs. The [test files](../conformance/README.md#the-test-files) are JSON, so you can also write a runner in your own language.

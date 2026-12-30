@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-30)
+
+The format, the schema and the tests are the same as in 0.1.0.
 
 - Documentation: an introduction, and guides for implementing, for the JavaScript package and for releasing.
 - vard-format and vard-spec have the same version from now on, and are released together.
