@@ -389,7 +389,14 @@ export function createReference({ doc, handlers, faults = [] }) {
       now: state.now,
       emit(event, payload) {
         if (!command.emits.includes(event)) throw new Error(`${name} cannot emit ${event}.`);
-        state.events.push({ name: event, payload: parseFields(doc.events[event].payload, payload) });
+        let checked;
+        try {
+          checked = parseFields(doc.events[event].payload, payload);
+        } catch {
+          // The handler wrote the payload, so a wrong one is a mistake in the service: 500, not 422.
+          throw new Error(`${name} emits ${event} with a wrong payload.`);
+        }
+        state.events.push({ name: event, payload: checked });
       },
       fail(code) {
         const status = command.errors[code];
@@ -443,12 +450,19 @@ export function createReference({ doc, handlers, faults = [] }) {
   function remove(entity, id) {
     store.rows(entity).delete(id);
     for (const other of Object.keys(doc.entities)) {
-      for (const [f, d] of Object.entries(entityFields(doc, other))) {
-        if (d.references !== entity) continue;
-        for (const r of [...store.rows(other).values()].filter((x) => x[f] === id)) {
-          if (d.on_delete === "cascade") remove(other, r.id);
-          else if (d.on_delete === "set_null") save(other, { ...r, [f]: null });
-          else throw new Problem(422, "ReferenceViolation", `${other} still refers to this.`);
+      const references = Object.entries(entityFields(doc, other)).filter(([, d]) => d.references === entity);
+      for (const { id: otherId } of [...store.rows(other).values()]) {
+        // An earlier cascade may have deleted or changed the row, so it is read again.
+        const r = store.rows(other).get(otherId);
+        const hits = r ? references.filter(([f]) => r[f] === id) : [];
+        if (hits.length === 0) continue;
+        const rule = (name) => hits.some(([, d]) => (d.on_delete ?? "restrict") === name);
+        if (rule("restrict")) throw new Problem(422, "ReferenceViolation", `${other} still refers to this.`);
+        if (rule("cascade")) remove(other, r.id);
+        else {
+          // set_null is one change of the row, so it gets a new version and updated_at.
+          const cleared = Object.fromEntries(hits.map(([f]) => [f, null]));
+          save(other, { ...r, ...cleared, updated_at: state.now, version: r.version + 1 });
         }
       }
     }

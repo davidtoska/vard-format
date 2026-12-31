@@ -3,7 +3,7 @@
 `vard-format` has a validator and the calculations that a generator needs. It has no dependencies, and works in Node.js 22 and later and in browsers that can import JSON modules.
 
 ```sh
-npm install --save-exact github:davidtoska/vard-format#v0.1.1
+npm install --save-exact github:davidtoska/vard-format#v0.2.0
 ```
 
 ## Validating
@@ -21,7 +21,7 @@ for (const { code, path, message } of [...errors, ...warnings]) {
 
 `validate` accepts anything and never throws. `code` is from [chapter 5](../spec/5-rules.md) and can be relied on. The message is for people and may change.
 
-Mistakes in the structure are reported first. The other rules are only checked when there are none.
+Mistakes in the structure are reported first. The other rules are only checked when there are none. A warning never makes a document invalid: `valid` is `true` when `errors` is empty.
 
 ## Working out the rest
 
@@ -30,7 +30,7 @@ A document leaves out what follows from the rest of it. These functions give it 
 | Function | Gives |
 |---|---|
 | `entityFields(doc, entity)` | All fields, with the system fields |
-| `entityRelations(doc, entity)` | All relations. `kind` is `one`, `many` or `choice` |
+| `entityRelations(doc, entity)` | All relations. `kind` is `one`, `many` or `choice`. A `choice` has a `choice_set` and no `target` |
 | `commandInput(doc, command)` | The input, with `expected_version` when it is needed |
 | `viewDependencies(doc, view)` | The entities that can change what a view returns |
 | `commandChanges(doc, command)` | The entities a command can change, also through deletion |
@@ -52,7 +52,7 @@ invalidatedViews(app, "department.rename"); // the views to fetch again
 | `compareDecimals(a, b)` | −1, 0 or 1, without floats |
 | `compilePattern(pattern)` | A `RegExp` that matches the whole value, from an I-Regexp |
 | `patternProblem(pattern)` | What is wrong with a pattern, or `null` |
-| `suggestName(rule, name)` | A valid name close to an invalid one, or `null` |
+| `suggestName(rule, name)` | A valid name close to an invalid one, or `null`. `rule` is `SnakeName`, `PascalName`, `CamelName`, `OperationName` or `EnumValue` |
 
 ```js
 import { parseValue } from "vard-format";
@@ -60,6 +60,8 @@ import { parseValue } from "vard-format";
 parseValue({ type: "decimal", scale: 2 }, "12.5"); // { ok: true, value: "12.50" }
 parseValue({ type: "int" }, "12"); // { ok: false, message: "..." }
 ```
+
+`parseValue` does not use `default` or `optional`. A missing value (`undefined`) is always an error, so the caller fills in the default or skips the field first. For a `file` field it accepts a UUID, the id from the upload, and does not look at `accept` or `max_bytes`.
 
 `FORMAT`, `SYSTEM_FIELD_NAMES`, `CHOICE_FIELDS`, `RESERVED_ERROR_CODES` and `SCALAR_TYPES` are the fixed lists of the standard.
 

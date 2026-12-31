@@ -1,6 +1,6 @@
 {
   "name": "vard-format",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The vard/1 format for backends: the standard, its JSON Schema, a validator and conformance tests.",
   "license": "MIT",
   "author": "David Toska",
@@ -15,7 +15,7 @@
     "./schema": "./schema/vard-1.schema.json",
     "./conformance/*": "./conformance/*"
   },
-  "files": ["src", "schema", "spec", "conformance", "CHANGELOG.md"],
+  "files": ["src", "schema", "spec", "conformance", "docs", "CHANGELOG.md"],
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "prepublishOnly": "npm test",

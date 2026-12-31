@@ -103,6 +103,84 @@
     ]
   },
   {
+    "name": "an input with a default in forbid",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/urgent",
+        "value": {
+          "type": "bool",
+          "optional": true,
+          "default": false
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/access/forbid/-",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "input.urgent"
+          },
+          "right": {
+            "lit": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "exists that asks for a field that can be null",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "subtasks",
+          "alias": "sub",
+          "where": {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "sub.due_on"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "exists without a condition in a filter",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "owner",
+          "alias": "owner",
+          "where": {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "owner.id"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "an unknown format version",
     "expect": {
       "severity": "error",
@@ -1799,6 +1877,91 @@
     ]
   },
   {
+    "name": "exists in a policy that only asks for the id",
+    "expect": {
+      "severity": "warning",
+      "code": "EXISTS_ALWAYS_TRUE",
+      "path": "/entities/Task/visibility/row/permit/2/where"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "owner",
+          "alias": "owner",
+          "where": {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "owner.id"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "exists that asks whether a task has a subtask",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "row",
+          "relation": "subtasks",
+          "alias": "sub",
+          "where": {
+            "lit": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "exists in access with a condition that is always true",
+    "expect": {
+      "severity": "warning",
+      "code": "EXISTS_ALWAYS_TRUE",
+      "path": "/commands/task.finish/access/permit/1/where"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/access/permit/-",
+        "value": {
+          "op": "exists",
+          "root": "target",
+          "relation": "owner",
+          "alias": "o",
+          "where": {
+            "op": "and",
+            "args": [
+              {
+                "lit": true
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "is_null",
+                  "arg": {
+                    "var": "o.id"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "a nullable field in forbid",
     "expect": {
       "severity": "warning",
@@ -1816,6 +1979,61 @@
           },
           "right": {
             "lit": "2020-01-01"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an optional input without a default in forbid",
+    "expect": {
+      "severity": "warning",
+      "code": "NULLABLE_IN_FORBID",
+      "path": "/commands/task.finish/access/forbid/0/left"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/access/forbid/-",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "input.note"
+          },
+          "right": {
+            "lit": "skip"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a nullable input with a default in forbid",
+    "expect": {
+      "severity": "warning",
+      "code": "NULLABLE_IN_FORBID",
+      "path": "/commands/task.create/access/forbid/0/left"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/urgent",
+        "value": {
+          "type": "bool",
+          "nullable": true,
+          "default": false
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/access/forbid/-",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "input.urgent"
+          },
+          "right": {
+            "lit": true
           }
         }
       }

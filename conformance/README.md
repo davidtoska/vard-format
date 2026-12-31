@@ -80,4 +80,4 @@ Each case in `validation/cases.json` changes `validation/base.json` with a JSON 
 
 ## Not covered
 
-The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. The standard still applies to these.
+The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover the new `version` of a row after `set_null`, or an event with a wrong payload. The standard still applies to these.

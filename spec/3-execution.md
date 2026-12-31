@@ -113,7 +113,7 @@ When a row is deleted, each field that refers to it does what its `on_delete` sa
 
 - `restrict`: the deletion fails with `422 ReferenceViolation`.
 - `cascade`: the row with the field is deleted too, by the same rules.
-- `set_null`: the field becomes `null`, which counts as a change of that row.
+- `set_null`: the field becomes `null`, which counts as a change of that row. Its `version` goes up by one and its `updated_at` is set to `request.now`, once for each row, also when several of its fields become `null`.
 
 This happens even if `writes` does not name the other entities. It is a consequence of the deletion.
 
@@ -121,7 +121,7 @@ This happens even if `writes` does not name the other entities. It is a conseque
 
 A handler can stop with one of the codes in `errors`. The answer has that code and its status. Any other error is `500 InternalError`, and the answer **must not** reveal what happened.
 
-Only the fields in `output` are returned. An output that is missing or has the wrong type is `500 InternalError`.
+Only the fields in `output` are returned. An output that is missing or has the wrong type is `500 InternalError`. So is an event with a payload that does not fit what the event declares: the handler wrote it, not the caller.
 
 ### Idempotency
 

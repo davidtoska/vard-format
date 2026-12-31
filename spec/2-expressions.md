@@ -27,7 +27,7 @@ The sides of a comparison are a variable, `{ "var": "row.status" }`, or a value,
 
 `actor.id` and `actor.role` are `null` for an anonymous caller. `actor.kind` is the `actor_kind` of the client.
 
-`request.now` is a `timestamp`. An implementation **must** use one value for the whole request. A param or input that was left out is `null`.
+`request.now` is a `timestamp`. An implementation **must** use one value for the whole request. A param or input that was left out is `null`, unless it has a `default`. The default is filled in before any condition reads it.
 
 ## Null
 
@@ -69,6 +69,8 @@ Both sides **must** have the same type. `string`, `email` and roles count as the
 ```
 
 In a policy, `exists` sees all rows and fields as they are stored. A policy must see what it decides on. In a view's `where` it only sees what the caller may read, see [filters](3-execution.md#filters).
+
+So an `exists` in a policy never means "the caller may read the related row". The policies of the related entity are not applied. To follow them, repeat their conditions in the `where`. The validator warns about an `exists` in a policy that goes to one row, such as a parent, with a `where` that is true for every row, such as one that only checks that `id` is not `null`.
 
 ## Policies
 

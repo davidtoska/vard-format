@@ -14,7 +14,7 @@ For those who make a generator or a server, in any language. The [standard](../s
 In JavaScript, install the package. In other languages, fetch the files from a version tag, so that they never change under you:
 
 ```text
-https://raw.githubusercontent.com/davidtoska/vard-format/v0.1.1/schema/vard-1.schema.json
+https://raw.githubusercontent.com/davidtoska/vard-format/v0.2.0/schema/vard-1.schema.json
 ```
 
 The HTTP tests need Node.js where they run, but not where your server runs. The [test files](../conformance/README.md#the-test-files) are JSON, so you can also write a runner in your own language.
@@ -47,6 +47,9 @@ Each step can be tested alone with `--only` and the start of a test id.
 - **Comparing text.** `lt` and `gt` use code points, but many databases sort by language. `contains` must treat `%` and `_` as ordinary characters.
 - **Dates.** A `date` that passes through a time zone can end up on the wrong day.
 - **Decimals.** Never pass them through a float.
+- **`exists` in a policy** reads stored rows without the policies of the related entity. Only in a view's `where` does it see what the caller may read.
+- **`set_null` is a change.** The row that loses its reference gets a new `version` and `updated_at`, once.
+- **Mistakes by the handler are `500`.** A wrong output or event payload is not the caller's fault, so it is never `422`.
 - **Write protection in types only.** The handler may be written in a way that gets around the types, so the check must also run.
 
 ## Saying that you conform

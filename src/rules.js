@@ -314,6 +314,8 @@ export function checkRules(doc) {
       );
       return;
     }
+    // "Has at least one" is a real question for a relation to many rows.
+    let many = false;
     for (const hop of node.relation.split(".")) {
       const at = pointer(path, "relation");
       const relation = has(relationsOf[entity], hop) ? relationsOf[entity][hop] : null;
@@ -327,6 +329,7 @@ export function checkRules(doc) {
         if (!has(fieldsOf[owner], relation.foreign_key)) return;
         if (!visible(owner, relation.foreign_key, at, "The filter follows")) return;
       }
+      if (relation.kind === "many") many = true;
       entity = relation.target;
     }
     if (has(scope.fields, node.alias) || VARIABLE_ROOTS.includes(node.alias)) {
@@ -342,6 +345,23 @@ export function checkRules(doc) {
       },
       pointer(path, "where"),
     );
+    if (!scope.filter && !many && holdsForEveryRow(node.where, node.alias, fieldsOf[entity])) {
+      warn(
+        "EXISTS_ALWAYS_TRUE",
+        pointer(path, "where"),
+        `This is true for every ${entity} row, so the exists only checks that there is one. A policy sees all rows, also those the caller cannot read.`,
+      );
+    }
+  }
+
+  /** True when the condition cannot be false or unknown for any stored row behind the alias. */
+  function holdsForEveryRow(node, alias, fields) {
+    if (has(node, "lit")) return node.lit === true;
+    if (node.op === "and") return node.args.every((a) => holdsForEveryRow(a, alias, fields));
+    if (node.op !== "not" || node.arg.op !== "is_null") return false;
+    if (typeof node.arg.arg?.var !== "string") return false;
+    const [root, name] = node.arg.arg.var.split(".");
+    return root === alias && has(fields, name) && !fields[name].nullable;
   }
 
   /** Variables read by comparisons, and those covered by an is_null check, in one condition. */
@@ -371,7 +391,9 @@ export function checkRules(doc) {
         for (const [v, sub] of readVariables(c)) {
           const [root, name] = v.split(".");
           const field = scope.fields[root]?.[name];
-          if (root !== "actor" && (field?.nullable || field?.optional)) {
+          // An input with a default is filled in before access is checked, so it is never missing.
+          const missing = field?.optional && field.default === undefined;
+          if (root !== "actor" && (field?.nullable || missing)) {
             warn(
               "NULLABLE_IN_FORBID",
               at + sub,
