@@ -392,7 +392,8 @@ export function createReference({ doc, handlers, faults = [] }) {
         let checked;
         try {
           checked = parseFields(doc.events[event].payload, payload);
-        } catch {
+        } catch (err) {
+          if (fault.has("payload-error-is-the-callers")) throw err;
           // The handler wrote the payload, so a wrong one is a mistake in the service: 500, not 422.
           throw new Error(`${name} emits ${event} with a wrong payload.`);
         }
@@ -462,7 +463,8 @@ export function createReference({ doc, handlers, faults = [] }) {
         else {
           // set_null is one change of the row, so it gets a new version and updated_at.
           const cleared = Object.fromEntries(hits.map(([f]) => [f, null]));
-          save(other, { ...r, ...cleared, updated_at: state.now, version: r.version + 1 });
+          const change = fault.has("set-null-keeps-version") ? {} : { updated_at: state.now, version: r.version + 1 };
+          save(other, { ...r, ...cleared, ...change });
         }
       }
     }

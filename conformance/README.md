@@ -80,4 +80,4 @@ Each case in `validation/cases.json` changes `validation/base.json` with a JSON 
 
 ## Not covered
 
-The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover the new `version` of a row after `set_null`, an event with a wrong payload, or a `forbid` that is unknown: no `forbid` in the two apps reads a value that can be `null`, so an implementation that lets an unknown `forbid` through passes every test. The standard still applies to these, and an implementation must test them itself.
+The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover a `forbid` that is unknown: no `forbid` in the two apps reads a value that can be `null`, so an implementation that lets an unknown `forbid` through passes every test. The standard still applies to these, and an implementation must test them itself.

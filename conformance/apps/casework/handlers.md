@@ -9,4 +9,5 @@
 | `case.close` | Updates `target` with the status `closed` and `resolution` from the input, without checking it |
 | `case.addNote` | Creates a `CaseNote` from the input |
 | `case.delete` | Deletes `target` |
+| `user.delete` | Deletes `target` |
 | `case.flag` | Updates `target` with priority 1 |

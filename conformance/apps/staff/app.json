@@ -1185,6 +1185,49 @@
       },
       "emits": []
     },
+    "probe.wrongPayload": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "hr"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "employee_id": {
+          "type": "uuid"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Employee",
+        "by": "employee_id"
+      },
+      "reads": [],
+      "writes": {
+        "Employee": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": [
+        "SalaryChanged"
+      ],
+      "description": "The handler emits an event with a payload that does not fit the event."
+    },
     "probe.values": {
       "access": {
         "permit": [

@@ -5,11 +5,11 @@
     "src/index.d.ts": "1703eb0f0d12f64f65a0728bef7def07b2293a5c082a3b3b9f421b2626b4bd68",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
     "conformance/validation/cases.json": "85d9a87a46259d3f2dceace4b5d060cf72379b6a33f519a0ee8512b8f2e5adf9",
-    "conformance/apps/staff/app.json": "b57b579dfc79f857289fdf5f71444158425876f0dad4db4e8a28ecf7764f66cc",
-    "conformance/apps/staff/handlers.md": "b7e1f516b463f9a8e5da0f6d5baf93f93579bc2aad2f888095d00933e27b2775",
-    "conformance/apps/staff/suite.json": "d04c0be3406522d0ddada6c8f71bd0f7e5c776822605ea4db9c704e864dc56b0",
-    "conformance/apps/casework/app.json": "c3aa44379ac68c1f4ee1f6be0d6f63d3ab2b69d00b200b013d03d65e433af639",
-    "conformance/apps/casework/handlers.md": "420a43e099ee289e661e598719c67805810195087cada84a15b4a1a7c45aa4ba",
-    "conformance/apps/casework/suite.json": "7176c9da5e8b6c3dfd9f8978182583f18553652bdeda69a906c6481bdf67d0d2"
+    "conformance/apps/staff/app.json": "341b405c3e4b735fc821ffdb3f1db7681a320ef6289959c61262753c0fce3b46",
+    "conformance/apps/staff/handlers.md": "72bcf99766317eabb4e4642aabb65acd99ae2300b25a8289d7e7ba6afdff83de",
+    "conformance/apps/staff/suite.json": "0804d93532530ccbc7869794667a5148bbc88b264740414ed731b018d7d4fb4f",
+    "conformance/apps/casework/app.json": "8dbdc3f755876550ebcfe8c69803acc235e51d4d586f3fddad5d557d21d1a545",
+    "conformance/apps/casework/handlers.md": "d2476ec57c4786d7d7c5ddbd84b5f8c5234f14ae9bb6ad8cc13dc6319f54879d",
+    "conformance/apps/casework/suite.json": "63d3be27a3d8ebae4b4663354ed889ce78b3b620e69e1ca3096785de4f68bd32"
   }
 }

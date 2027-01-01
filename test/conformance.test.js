@@ -40,6 +40,8 @@ const FAULTS = {
   "ignore-writes": "write.handler-cannot-write-unlisted-field",
   "limits-only-on-input": "write.field-limits-hold-for-handlers",
   "no-rollback": "error.declared-rolls-back",
+  "payload-error-is-the-callers": "error.wrong-event-payload-is-internal",
+  "set-null-keeps-version": "delete.set-null",
   "version-before-access": "version.access-comes-first",
   "reveal-hidden-target": "target.hidden-looks-missing",
   "no-replay": "idempotency.replay",

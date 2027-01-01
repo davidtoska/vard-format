@@ -15,9 +15,10 @@
 
 ## Handlers that break the rules
 
-These try to do something that `writes` does not allow. If the types stop them, get around the types, for example with a cast. If the language makes it impossible, throw an error instead.
+These try to do something that the document does not allow. If the types stop them, get around the types, for example with a cast. If the language makes it impossible, throw an error instead.
 
 | Command | The handler |
 |---|---|
 | `probe.overreach` | Updates `target` with the title `Changed` and the salary `999999.00`, in one update |
 | `probe.createOutsideWrites` | Creates an `Employee` with the same `user_id`, `department_id`, `name`, `salary` and `hired_on` as `target` |
+| `probe.wrongPayload` | Updates `target` with the title `Changed`, and then emits `SalaryChanged` with the target's id and the salary as the number `12`. The event declares the salary as a decimal, which is a text |

@@ -34,6 +34,10 @@ export const staff = {
     tx.Employee.update(target.id, { title: "Changed" });
     fail("SecretReason");
   },
+  "probe.wrongPayload": ({ tx, target, emit }) => {
+    tx.Employee.update(target.id, { title: "Changed" });
+    emit("SalaryChanged", { employee_id: target.id, salary: 12 });
+  },
   "probe.values": ({ input }) => input,
 };
 
@@ -51,6 +55,7 @@ export const casework = {
     tx.CaseNote.create(input);
   },
   "case.delete": ({ tx, target }) => tx.Case.delete(target.id),
+  "user.delete": ({ tx, target }) => tx.User.delete(target.id),
   "case.flag": ({ tx, target }) => {
     tx.Case.update(target.id, { priority: 1 });
   },

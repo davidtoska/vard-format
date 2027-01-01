@@ -2052,6 +2052,38 @@
       }
     },
     {
+      "id": "error.wrong-event-payload-is-internal",
+      "spec": "spec/3-execution.md#errors-from-handlers",
+      "steps": [
+        {
+          "as": "hr",
+          "post": "/commands/probe.wrongPayload",
+          "json": {
+            "employee_id": "{{e_anna}}"
+          },
+          "expect": {
+            "status": 500,
+            "code": "InternalError",
+            "not_in_body": "salary"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Employee": [
+            {
+              "id": "{{e_anna}}",
+              "version": 1,
+              "salary": "50000.50",
+              "title": "seller",
+              "phone": "+47 111"
+            }
+          ]
+        },
+        "events": []
+      }
+    },
+    {
       "id": "idempotency.required",
       "spec": "spec/3-execution.md#idempotency",
       "steps": [

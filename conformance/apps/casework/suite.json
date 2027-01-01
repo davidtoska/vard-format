@@ -100,7 +100,7 @@
           "created_at": "2026-01-01T00:00:00.000Z",
           "updated_at": "2026-01-01T00:00:00.000Z",
           "version": 1,
-          "created_by_id": null,
+          "created_by_id": "{{ola}}",
           "title": "planned work",
           "status": "open",
           "resolution": null,
@@ -936,6 +936,73 @@
         "count": {
           "Case": 4,
           "CaseNote": 1
+        }
+      }
+    },
+    {
+      "id": "delete.set-null",
+      "spec": "spec/3-execution.md#deleting",
+      "steps": [
+        {
+          "as": "cw",
+          "post": "/commands/user.delete",
+          "json": {
+            "user_id": "{{ola}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {},
+              "invalidates": [
+                "case.list",
+                "photo.list"
+              ]
+            }
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "User": 2,
+          "Case": 4,
+          "CasePhoto": 2
+        },
+        "rows": {
+          "Case": [
+            {
+              "id": "{{c_public}}",
+              "owner_id": null,
+              "version": 2,
+              "updated_at": "2026-06-15T10:00:00.000Z",
+              "created_at": "2026-01-01T00:00:00.000Z"
+            },
+            {
+              "id": "{{c_later}}",
+              "owner_id": null,
+              "created_by_id": null,
+              "version": 2,
+              "updated_at": "2026-06-15T10:00:00.000Z"
+            },
+            {
+              "id": "{{c_private}}",
+              "owner_id": "{{kari}}",
+              "version": 1,
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ],
+          "CasePhoto": [
+            {
+              "id": "{{p_public}}",
+              "created_by_id": null,
+              "version": 2,
+              "updated_at": "2026-06-15T10:00:00.000Z"
+            },
+            {
+              "id": "{{p_private}}",
+              "created_by_id": "{{kari}}",
+              "version": 1
+            }
+          ]
         }
       }
     },
