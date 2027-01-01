@@ -91,3 +91,4 @@ These follow from the JSON Schema. The other rules need a document with the righ
 | `EXISTS_ALWAYS_TRUE` | An `exists` in a policy follows relations to one row, such as a parent, and has a `where` that is true for every related row: it is `{ "lit": true }`, or only checks that fields that are never `null`, such as `id`, are not `null`. It then only asks whether a related row is stored, not whether the caller may read it |
 | `NULLABLE_IN_FORBID` | A `forbid` compares a value that can be `null`, without an `is_null` check. Everyone is then denied. An input with a `default` that is not `nullable` is never `null` |
 | `OPTIONAL_PARAM_IN_FILTER` | A filter compares a param that can be missing, without an `is_null` check. No rows then match |
+| `UNUSED_PARAM` | No `where` of the view or of its includes reads a param of the view. A caller who sends it gets the same answer as one who does not |

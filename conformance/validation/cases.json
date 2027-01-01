@@ -160,6 +160,10 @@
     "expect": null,
     "patch": [
       {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
         "op": "replace",
         "path": "/views/task.list/where",
         "value": {
@@ -1368,6 +1372,10 @@
     },
     "patch": [
       {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
         "op": "replace",
         "path": "/views/task.list/where",
         "value": {
@@ -1390,6 +1398,10 @@
       "path": "/views/task.list/where/right/lit"
     },
     "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
       {
         "op": "replace",
         "path": "/views/task.list/where",
@@ -1437,6 +1449,10 @@
     },
     "patch": [
       {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
         "op": "replace",
         "path": "/views/task.list/where",
         "value": {
@@ -1459,6 +1475,10 @@
       "path": "/views/task.list/where/right"
     },
     "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
       {
         "op": "replace",
         "path": "/views/task.list/where",
@@ -1483,6 +1503,10 @@
     },
     "patch": [
       {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
         "op": "replace",
         "path": "/views/task.list/where",
         "value": {
@@ -1505,6 +1529,10 @@
       "path": "/views/task.list/where"
     },
     "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
       {
         "op": "replace",
         "path": "/views/task.list/where",
@@ -1589,6 +1617,10 @@
       "path": "/views/task.list/where/left/var"
     },
     "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
       {
         "op": "replace",
         "path": "/views/task.list/where",
@@ -2334,6 +2366,125 @@
           "right": {
             "var": "param.status"
           }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a param that no condition reads",
+    "expect": {
+      "severity": "warning",
+      "code": "UNUSED_PARAM",
+      "path": "/views/task.list/params/q"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/params/q",
+        "value": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a param that only an include reads",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/params/q",
+        "value": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/include/subtasks/where",
+        "value": {
+          "op": "or",
+          "args": [
+            {
+              "op": "is_null",
+              "arg": {
+                "var": "param.q"
+              }
+            },
+            {
+              "op": "contains",
+              "left": {
+                "var": "row.title"
+              },
+              "right": {
+                "var": "param.q"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a param that is only checked for null",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/params/mine",
+        "value": {
+          "type": "bool",
+          "optional": true
+        }
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "and",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "var": "param.status"
+                  }
+                },
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "row.status"
+                  },
+                  "right": {
+                    "var": "param.status"
+                  }
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "is_null",
+                  "arg": {
+                    "var": "param.mine"
+                  }
+                },
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "row.owner_id"
+                  },
+                  "right": {
+                    "var": "actor.id"
+                  }
+                }
+              ]
+            }
+          ]
         }
       }
     ]

@@ -233,3 +233,11 @@ test("a date does not depend on the time zone of the machine", () => {
     else process.env.TZ = before;
   }
 });
+
+test("a param that no condition reads is named, with what to do", () => {
+  const found = messages([{ op: "add", path: "/views/task.list/params/q", value: { type: "string", optional: true } }]);
+  assert.deepEqual(found, {
+    "UNUSED_PARAM /views/task.list/params/q":
+      'No condition of the view reads "param.q", so a caller who sends it gets the same answer. Read it in a "where", of the view or of an include, or remove it.',
+  });
+});

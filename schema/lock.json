@@ -4,7 +4,7 @@
     "schema/vard-1.schema.json": "14a371415a28704ec8c9ab5c86dfdae10f745b9e27b2ac5db6e9488097d7703d",
     "src/index.d.ts": "1703eb0f0d12f64f65a0728bef7def07b2293a5c082a3b3b9f421b2626b4bd68",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
-    "conformance/validation/cases.json": "cfbbeded7ebe9deb8c5df5f8d1c50108580b9c36c872e46b63f110cde84b07b8",
+    "conformance/validation/cases.json": "85d9a87a46259d3f2dceace4b5d060cf72379b6a33f519a0ee8512b8f2e5adf9",
     "conformance/apps/staff/app.json": "b57b579dfc79f857289fdf5f71444158425876f0dad4db4e8a28ecf7764f66cc",
     "conformance/apps/staff/handlers.md": "b7e1f516b463f9a8e5da0f6d5baf93f93579bc2aad2f888095d00933e27b2775",
     "conformance/apps/staff/suite.json": "d04c0be3406522d0ddada6c8f71bd0f7e5c776822605ea4db9c704e864dc56b0",

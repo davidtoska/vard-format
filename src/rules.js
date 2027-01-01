@@ -752,6 +752,14 @@ export function checkRules(doc) {
     }
   }
 
+  /** The params that a condition reads, anywhere in a view: in its "where" and in those of its includes. */
+  function paramsRead(node, found = new Set()) {
+    if (node === null || typeof node !== "object") return found;
+    if (typeof node.var === "string" && node.var.startsWith("param.")) found.add(node.var.slice("param.".length));
+    for (const v of Object.values(node)) paramsRead(v, found);
+    return found;
+  }
+
   function selected(fields, entity, path) {
     for (const [i, f] of fields.entries()) {
       const at = pointer(path, i);
@@ -762,10 +770,19 @@ export function checkRules(doc) {
   for (const [name, view] of Object.entries(doc.views)) {
     const path = pointer("/views", name);
     knownClients(view.clients, pointer(path, "clients"));
+    const read = paramsRead([view.where, view.include]);
     for (const [p, def] of Object.entries(view.params ?? {})) {
       const at = pointer(pointer(path, "params"), p);
       checkField(p, def, at);
       if (def.type === "file") err("INVALID_TYPE_OPTIONS", at, "A view cannot take a file.");
+      // A param has no other use than the conditions of its view.
+      else if (!read.has(p)) {
+        warn(
+          "UNUSED_PARAM",
+          at,
+          `No condition of the view reads "param.${p}", so a caller who sends it gets the same answer. Read it in a "where", of the view or of an include, or remove it.`,
+        );
+      }
     }
     if ((view.default_limit ?? 25) > (view.max_limit ?? 100)) {
       const { default_limit: first, max_limit: most } = view;
