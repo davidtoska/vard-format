@@ -3,7 +3,7 @@
 `vard-format` has a validator and the calculations that a generator needs. It has no dependencies, and works in Node.js 22 and later and in browsers that can import JSON modules.
 
 ```sh
-npm install --save-exact github:davidtoska/vard-format#v0.2.0
+npm install --save-exact github:davidtoska/vard-format#v0.3.0
 ```
 
 ## Validating
@@ -21,7 +21,9 @@ for (const { code, path, message } of [...errors, ...warnings]) {
 
 `validate` accepts anything and never throws. `code` is from [chapter 5](../spec/5-rules.md) and can be relied on. The message is for people and may change.
 
-Mistakes in the structure are reported first. The other rules are only checked when there are none. A warning never makes a document invalid: `valid` is `true` when `errors` is empty.
+Mistakes in the structure are reported first. A view or a command that has one is not checked further, but the rest of the document is, so one misspelt key in a view does not hide the other findings. Nothing in a document refers to a view or a command, so leaving one out gives the rest no error that it does not have. A mistake in the structure anywhere else stops the other rules, since they would report what follows from it: an entity that cannot be read makes every reference to it unknown.
+
+A warning never makes a document invalid: `valid` is `true` when `errors` is empty. A message names what is close and what exists, such as the fields of the entity, so that a tool can show it as it is.
 
 ## Working out the rest
 

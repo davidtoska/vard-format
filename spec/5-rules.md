@@ -6,7 +6,7 @@ Each rule has at least one test in [`conformance/validation/cases.json`](../conf
 
 ## Structure
 
-These follow from the JSON Schema. The other rules are only checked when there are none of these errors.
+These follow from the JSON Schema. The other rules need a document with the right structure. While there are such errors, a validator may leave the other rules out, or check them for the parts of the document that have none. The validator in this repository leaves out a view or a command with such an error and checks the rest. With such an error anywhere else, it reports nothing more.
 
 | Code | Error |
 |---|---|
@@ -85,6 +85,7 @@ These follow from the JSON Schema. The other rules are only checked when there a
 
 | Code | Warning |
 |---|---|
+| `CLIENT_ALWAYS_DENIED` | A view or a command lists a client whose callers are never let through, whatever is stored and sent: no `permit` can be true for them, or some `forbid` cannot be false. For a view the policy is `visibility.row` of its entity, and for a command its `access`. Only what the client says about its callers is known: `actor.kind`, that `actor.id` and `actor.role` are `null` when the client is anonymous, and that `actor.id` is not `null` when it is not. A comparison with `null` is unknown whatever the other side is, so `row.owner_id = actor.id` is never true for an anonymous caller. Everything else, also `request.now` and `actor.role` of a caller that is not anonymous, can be anything. The view then answers `403 Forbidden` or an empty list, and the command is never run. Not given when `permit` is empty |
 | `EMPTY_CLIENTS` | No client can use this |
 | `EMPTY_PERMIT` | The policy lets nobody through |
 | `EXISTS_ALWAYS_TRUE` | An `exists` in a policy follows relations to one row, such as a parent, and has a `where` that is true for every related row: it is `{ "lit": true }`, or only checks that fields that are never `null`, such as `id`, are not `null`. It then only asks whether a related row is stored, not whether the caller may read it |

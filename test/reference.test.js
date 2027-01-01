@@ -10,6 +10,7 @@ const HR = "00000000-0000-7000-8000-000000000003";
 const BO = "00000000-0000-7000-8000-000000000002";
 const SALES = "00000000-0000-7000-8000-000000000011";
 const EMPLOYEE = "00000000-0000-7000-8000-000000000021";
+const CARL = "00000000-0000-7000-8000-000000000004";
 const START = "2026-01-01T00:00:00.000Z";
 const NOW = "2026-02-01T00:00:00.000Z";
 const system = { created_at: START, updated_at: START, version: 1 };
@@ -105,5 +106,46 @@ test("set_null is a change of the row that loses its reference", async () => {
     assert.equal(stored.User.length, 1);
     const { manager_id, version, updated_at, created_at } = stored.Department[0];
     assert.deepEqual({ manager_id, version, updated_at, created_at }, { manager_id: null, version: 4, updated_at: NOW, created_at: START });
+  });
+});
+
+test("a forbid that is unknown forbids: the row is hidden", async () => {
+  const doc = loadApp("staff", "app");
+  // No forbid in the two apps can be unknown for a stored row, so the HTTP tests cannot see this.
+  doc.entities.Employee.visibility.row.forbid = [{ op: "eq", left: { var: "row.title" }, right: { lit: "manager" } }];
+  const { errors, warnings } = validate(doc);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings.map((w) => w.code), ["NULLABLE_IN_FORBID"]);
+  const employee = (id, user_id, name, title) => ({
+    ...system,
+    id,
+    created_by_id: HR,
+    user_id,
+    department_id: SALES,
+    name,
+    title,
+    phone: null,
+    salary: "100.00",
+    hired_on: "2020-01-15",
+    active: true,
+    confidential: false,
+    national_id: null,
+  });
+  const rows = {
+    User: [...users, { ...system, id: CARL, email: "carl@example.com", name: "Carl" }],
+    Department: [department],
+    Employee: [
+      employee(EMPLOYEE, HR, "hanne", "hr"),
+      employee("00000000-0000-7000-8000-000000000022", BO, "bo", "manager"),
+      employee("00000000-0000-7000-8000-000000000024", CARL, "carl", null),
+    ],
+  };
+  await withServer({ doc, handlers: staff, rows }, async (post) => {
+    // Hanne is HR, and a permit is true for all three rows. Only the forbid decides.
+    const res = await post("/views/employee.list", { sort_by: [{ field: "name", dir: "asc" }] });
+    assert.equal(res.status, 200, await res.clone().text());
+    const { items } = await res.json();
+    // "manager" is forbidden, "hr" is not, and for the title that is null nobody can tell: forbidden.
+    assert.deepEqual(items.map((i) => i.name), ["hanne"]);
   });
 });

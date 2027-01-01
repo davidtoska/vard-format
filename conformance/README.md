@@ -25,7 +25,7 @@ For each app:
 node conformance/run.js --url http://localhost:3000/{app}
 ```
 
-`{app}` is replaced with `staff` and `casework`. If they run at different addresses, test them one at a time with `--app staff --url http://localhost:3001`. The exit code is 0 when everything passes, and 1 when something fails. `--only file.` runs only the tests whose id contains the text, and `--json` prints every result.
+`{app}` is replaced with `staff` and `casework`. If they run at different addresses, test them one at a time with `--app staff --url http://localhost:3001`. The exit code is 0 when everything passes, 1 when something fails or no test matched, and 2 when the command line is wrong. `--only file.` runs only the tests whose id contains the text, and `--json` prints every result.
 
 An implementation can say that it *conforms to vard/1 as of version x.y.z* when every test in that version passes, for both apps. Say which database it was tested on.
 
@@ -80,4 +80,4 @@ Each case in `validation/cases.json` changes `validation/base.json` with a JSON 
 
 ## Not covered
 
-The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover the new `version` of a row after `set_null`, or an event with a wrong payload. The standard still applies to these.
+The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover the new `version` of a row after `set_null`, an event with a wrong payload, or a `forbid` that is unknown: no `forbid` in the two apps reads a value that can be `null`, so an implementation that lets an unknown `forbid` through passes every test. The standard still applies to these, and an implementation must test them itself.

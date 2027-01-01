@@ -67,17 +67,26 @@ export function checkRules(doc) {
   const fieldsOf = Object.fromEntries(entities.map((e) => [e, entityFields(doc, e)]));
   const relationsOf = Object.fromEntries(entities.map((e) => [e, entityRelations(doc, e)]));
 
-  const known = (code, what, name, options, path) => {
+  /** " Did you mean ...?" when a name is close, and then the names that exist. */
+  const choose = (name, options, label) =>
+    didYouMean(name, options) + (options.length > 0 ? ` ${label}: ${options.join(", ")}.` : " There are none.");
+  const known = (code, what, name, options, path, label) => {
     if (options.includes(name)) return true;
-    err(code, path, `There is no ${what} named "${name}".${didYouMean(name, options)}`);
+    err(code, path, `There is no ${what} named "${name}".${choose(name, options, label)}`);
     return false;
   };
-  const knownEntity = (name, path) => known("UNKNOWN_ENTITY", "entity", name, entities, path);
+  /** The declared fields first, then the system fields. */
+  const fieldNames = (fields) => {
+    const names = Object.keys(fields);
+    return [...names.filter((f) => !SYSTEM_FIELD_NAMES.includes(f)), ...names.filter((f) => SYSTEM_FIELD_NAMES.includes(f))];
+  };
+  const knownEntity = (name, path) => known("UNKNOWN_ENTITY", "entity", name, entities, path, "The entities are");
   const knownField = (entity, name, path) =>
-    known("UNKNOWN_FIELD", `field on ${entity}`, name, Object.keys(fieldsOf[entity]), path);
+    known("UNKNOWN_FIELD", `field on ${entity}`, name, fieldNames(fieldsOf[entity]), path, `The fields of ${entity} are`);
+  const knownRole = (name, path) => known("UNKNOWN_ROLE", "role", name, doc.roles, path, "The roles are");
   const knownClients = (names, path) => {
     for (const [i, c] of names.entries()) {
-      known("UNKNOWN_CLIENT", "client", c, Object.keys(doc.clients), pointer(path, i));
+      known("UNKNOWN_CLIENT", "client", c, Object.keys(doc.clients), pointer(path, i), "The clients are");
     }
     if (names.length === 0) warn("EMPTY_CLIENTS", path, "No client is listed, so nobody can use this.");
   };
@@ -103,7 +112,7 @@ export function checkRules(doc) {
       err(
         "UNKNOWN_TYPE",
         at("type"),
-        `There is no type named "${field.type}".${didYouMean(field.type, [...SCALAR_TYPES, ...Object.keys(types)])}`,
+        `There is no type named "${field.type}".${choose(field.type, [...SCALAR_TYPES, ...Object.keys(types)], "The types are")}`,
       );
       return;
     }
@@ -127,7 +136,14 @@ export function checkRules(doc) {
       fail("INVALID_TYPE_OPTIONS", at("array"), `A list of ${field.type} values is not supported.`);
     }
     if (field.choice_set !== undefined) {
-      known("UNKNOWN_CHOICE_SET", "choice set", field.choice_set, Object.keys(choiceSets), at("choice_set"));
+      known(
+        "UNKNOWN_CHOICE_SET",
+        "choice set",
+        field.choice_set,
+        Object.keys(choiceSets),
+        at("choice_set"),
+        "The choice sets are",
+      );
     }
     if (field.choice_set !== undefined || field.references !== undefined) {
       const key = field.references !== undefined ? "references" : "choice_set";
@@ -212,7 +228,7 @@ export function checkRules(doc) {
       err(
         "UNKNOWN_VARIABLE",
         at,
-        `"${root}" has no field "${name}".${didYouMean(name, Object.keys(scope.fields[root]))}`,
+        `"${root}" has no field "${name}".${choose(name, scope.entities[root] ? fieldNames(scope.fields[root]) : Object.keys(scope.fields[root]), "It has")}`,
       );
       return null;
     }
@@ -224,8 +240,8 @@ export function checkRules(doc) {
 
   function literal(value, field, path) {
     if (field.type === "role") {
-      if (typeof value === "string" && doc.roles.includes(value)) return;
-      err("UNKNOWN_ROLE", path, `There is no role named "${value}".${didYouMean(String(value), doc.roles)}`);
+      if (typeof value === "string") knownRole(value, path);
+      else err("UNKNOWN_ROLE", path, `${JSON.stringify(value)} is compared with a role. A role is a text.`);
       return;
     }
     let problem = null;
@@ -321,7 +337,11 @@ export function checkRules(doc) {
       const relation = has(relationsOf[entity], hop) ? relationsOf[entity][hop] : null;
       if (!relation || relation.kind === "choice" || !entities.includes(relation.target)) {
         const options = Object.keys(relationsOf[entity]).filter((r) => relationsOf[entity][r].kind !== "choice");
-        err("UNKNOWN_RELATION", at, `${entity} has no relation "${hop}" to other rows.${didYouMean(hop, options)}`);
+        err(
+          "UNKNOWN_RELATION",
+          at,
+          `${entity} has no relation "${hop}" to other rows.${choose(hop, options, "Its relations to rows are")}`,
+        );
         return;
       }
       if (scope.filter) {
@@ -397,11 +417,89 @@ export function checkRules(doc) {
             warn(
               "NULLABLE_IN_FORBID",
               at + sub,
-              `"${v}" can be null. Then the comparison is unknown, and everyone is denied. Combine it with is_null.`,
+              `"${v}" can be null. The comparison is then unknown, and an unknown forbid denies everyone. Check "${v}" with is_null in the same forbid, so that it is true or false.`,
             );
           }
         }
       }
+    }
+  }
+
+  // --- Clients that are always denied -----------------------------------------------------------
+
+  const OUTCOMES = [true, false, null];
+  const ANY = Symbol("any value, also null");
+  const SOME = Symbol("a value that is not null");
+  const and3 = (a, b) => (a === false || b === false ? false : a === null || b === null ? null : true);
+  const or3 = (a, b) => (a === true || b === true ? true : a === null || b === null ? null : false);
+
+  /** What the document alone says about every caller from a client, or null when the client is in error. */
+  function callerFrom(name) {
+    const client = has(doc.clients, name) ? doc.clients[name] : null;
+    if (!client || (client.auth === "none") !== (client.actor_kind === "anonymous")) return null;
+    const anonymous = client.actor_kind === "anonymous";
+    // A caller that is not anonymous is a User, so it has an id. Its role is not known here.
+    return { anonymous, id: anonymous ? null : SOME, role: anonymous ? null : ANY, kind: client.actor_kind };
+  }
+
+  /**
+   * The outcomes a condition can have for such a caller: true, false and null for unknown.
+   * Rows, params, input, target and request.now can be anything, each on its own, so the answer never
+   * leaves out an outcome that can happen. A comparison with a value that is known to be null is unknown.
+   */
+  function outcomes(node, caller) {
+    if (has(node, "lit")) return [node.lit];
+    if (node.args) {
+      const join = node.op === "and" ? and3 : or3;
+      return node.args
+        .map((a) => outcomes(a, caller))
+        .reduce((xs, ys) => [...new Set(xs.flatMap((x) => ys.map((y) => join(x, y))))]);
+    }
+    if (node.op === "not") return outcomes(node.arg, caller).map((v) => (v === null ? null : !v));
+    if (node.op === "exists") return OUTCOMES;
+    const value = (side) => {
+      if (has(side, "lit")) return side.lit;
+      const [root, name] = side.var.split(".");
+      return root === "actor" && has(caller, name) && name !== "anonymous" ? caller[name] : ANY;
+    };
+    if (node.op === "is_null") {
+      const v = value(node.arg);
+      return v === ANY ? OUTCOMES : [v === null];
+    }
+    const left = value(node.left);
+    const right = value(node.right);
+    if (left === null || right === null) {
+      // Nothing can make a comparison with null true. The standard does not yet say whether null in an
+      // empty list is false or unknown, so both count unless the list is known to have values.
+      const filled = Array.isArray(right) && right.length > 0;
+      return node.op === "in" && !filled ? [false, null] : [null];
+    }
+    if (typeof left === "symbol" || typeof right === "symbol") return OUTCOMES;
+    if (node.op === "eq") return [left === right];
+    if (node.op === "neq") return [left !== right];
+    if (node.op === "in" && Array.isArray(right)) return [right.includes(left)];
+    return OUTCOMES;
+  }
+
+  /** True when no stored row, input or time can make the policy say yes to this caller. */
+  const alwaysDenies = (node, caller) =>
+    !node.permit.some((c) => outcomes(c, caller).includes(true)) ||
+    node.forbid.some((c) => !outcomes(c, caller).includes(false));
+
+  function deniedClients(names, node, path, rule, effect) {
+    // EMPTY_PERMIT already says that nobody is let through.
+    if (node.permit.length === 0) return;
+    for (const [i, name] of names.entries()) {
+      const caller = callerFrom(name);
+      if (!caller || !alwaysDenies(node, caller)) continue;
+      const who = caller.anonymous
+        ? `is anonymous: actor.id and actor.role are null, and actor.kind is "anonymous"`
+        : `has actor.kind "${caller.kind}", and an actor.id that is not null`;
+      warn(
+        "CLIENT_ALWAYS_DENIED",
+        pointer(path, i),
+        `A caller from "${name}" ${who}. ${rule} can never say yes to such a caller, whatever is stored or sent, so ${effect}. Remove the client here, or change the rule.`,
+      );
     }
   }
 
@@ -426,7 +524,7 @@ export function checkRules(doc) {
         warn(
           "OPTIONAL_PARAM_IN_FILTER",
           path + sub,
-          `"${v}" can be missing, and then no rows match. To skip the filter instead, combine it with is_null.`,
+          `"${v}" can be ${p.nullable ? "null" : "left out"}. The comparison is then unknown, and matches no rows. To skip the filter instead, put the comparison in an "or" with an is_null of "${v}".`,
         );
       }
     }
@@ -452,7 +550,7 @@ export function checkRules(doc) {
     const path = pointer("/choice_sets", name);
     knownClients(set.clients, pointer(path, "clients"));
     for (const [i, r] of set.managed_by_roles.entries()) {
-      known("UNKNOWN_ROLE", "role", r, doc.roles, pointer(pointer(path, "managed_by_roles"), i));
+      knownRole(r, pointer(pointer(path, "managed_by_roles"), i));
     }
   }
 
@@ -571,7 +669,7 @@ export function checkRules(doc) {
         err(
           "UNKNOWN_RELATION",
           at,
-          `${entity} has no relation "${name}".${didYouMean(name, Object.keys(relationsOf[entity]))}`,
+          `${entity} has no relation "${name}".${choose(name, Object.keys(relationsOf[entity]), "Its relations are")}`,
         );
         continue;
       }
@@ -584,7 +682,14 @@ export function checkRules(doc) {
       }
       if (relation.kind === "choice") {
         for (const [i, f] of inc.fields.entries()) {
-          known("UNKNOWN_FIELD", "field on an option", f, Object.keys(CHOICE_FIELDS), pointer(pointer(at, "fields"), i));
+          known(
+            "UNKNOWN_FIELD",
+            "field on an option",
+            f,
+            Object.keys(CHOICE_FIELDS),
+            pointer(pointer(at, "fields"), i),
+            "The fields of an option are",
+          );
         }
         for (const key of ["where", "include"]) {
           if (inc[key]) err("UNKNOWN_RELATION", pointer(at, key), `An option cannot have "${key}".`);
@@ -621,13 +726,25 @@ export function checkRules(doc) {
       if (def.type === "file") err("INVALID_TYPE_OPTIONS", at, "A view cannot take a file.");
     }
     if ((view.default_limit ?? 25) > (view.max_limit ?? 100)) {
+      const { default_limit: first, max_limit: most } = view;
       err(
         "INVALID_LIMIT",
         path,
-        `default_limit (${view.default_limit ?? 25}) is larger than max_limit (${view.max_limit ?? 100}).`,
+        first === undefined
+          ? `default_limit is 25 when it is not given, which is larger than max_limit (${most}). Set default_limit to ${most} or less.`
+          : most === undefined
+            ? `default_limit (${first}) is larger than max_limit, which is 100 when it is not given. Set max_limit to ${first} or more.`
+            : `default_limit (${first}) is larger than max_limit (${most}).`,
       );
     }
     if (!knownEntity(view.from, pointer(path, "from"))) continue;
+    deniedClients(
+      view.clients,
+      doc.entities[view.from].visibility.row,
+      pointer(path, "clients"),
+      `visibility.row of ${view.from}`,
+      "the view never gives a row there",
+    );
     selected(view.fields, view.from, pointer(path, "fields"));
     for (const [i, f] of (view.sort_by ?? []).entries()) {
       sortable(view.from, f, pointer(pointer(path, "sort_by"), i));
@@ -685,7 +802,7 @@ export function checkRules(doc) {
           err(
             "INVALID_TARGET",
             pointer(at, "by"),
-            `The input has no field "${by}".${didYouMean(by, Object.keys(command.input))}`,
+            `The input has no field "${by}".${choose(by, Object.keys(command.input), "It has")}`,
           );
         } else if (input.array || input.optional || input.nullable) {
           err("INVALID_TARGET", pointer(at, "by"), `"${by}" must be a single, required value.`);
@@ -706,6 +823,7 @@ export function checkRules(doc) {
       }
     }
     policy(command.access, scope, pointer(path, "access"));
+    deniedClients(command.clients, command.access, pointer(path, "clients"), "The access of the command", "it can never be run from there");
 
     for (const [i, e] of command.reads.entries()) knownEntity(e, pointer(pointer(path, "reads"), i));
     for (const [e, write] of Object.entries(command.writes)) {
@@ -728,10 +846,10 @@ export function checkRules(doc) {
       }
     }
     for (const [i, e] of command.emits.entries()) {
-      known("UNKNOWN_EVENT", "event", e, Object.keys(doc.events ?? {}), pointer(pointer(path, "emits"), i));
+      known("UNKNOWN_EVENT", "event", e, Object.keys(doc.events ?? {}), pointer(pointer(path, "emits"), i), "The events are");
     }
     for (const [i, p] of (command.uses_ports ?? []).entries()) {
-      known("UNKNOWN_PORT", "port", p, Object.keys(doc.ports ?? {}), pointer(pointer(path, "uses_ports"), i));
+      known("UNKNOWN_PORT", "port", p, Object.keys(doc.ports ?? {}), pointer(pointer(path, "uses_ports"), i), "The ports are");
     }
   }
   for (const [name, e] of Object.entries(doc.events ?? {})) {

@@ -540,6 +540,21 @@
     ]
   },
   {
+    "name": "a sort by a field of an included row",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/views/task.list/sort_by/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/sort_by/0",
+        "value": "owner.name"
+      }
+    ]
+  },
+  {
     "name": "a system field",
     "expect": {
       "severity": "error",
@@ -1824,6 +1839,13 @@
     },
     "patch": [
       {
+        "op": "replace",
+        "path": "/commands/task.create/access/permit/0",
+        "value": {
+          "lit": true
+        }
+      },
+      {
         "op": "add",
         "path": "/commands/task.create/clients/-",
         "value": "public"
@@ -1873,6 +1895,260 @@
         "op": "replace",
         "path": "/views/task.list/clients",
         "value": []
+      }
+    ]
+  },
+  {
+    "name": "a view of the caller's own rows for an anonymous client",
+    "expect": {
+      "severity": "warning",
+      "code": "CLIENT_ALWAYS_DENIED",
+      "path": "/views/task.list/clients/1"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/clients/-",
+        "value": "public"
+      }
+    ]
+  },
+  {
+    "name": "a command for those who are signed in, for an anonymous client",
+    "expect": {
+      "severity": "warning",
+      "code": "CLIENT_ALWAYS_DENIED",
+      "path": "/commands/task.create/clients/1"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/clients/-",
+        "value": "public"
+      }
+    ]
+  },
+  {
+    "name": "a command for everyone but one role, for an anonymous client",
+    "expect": {
+      "severity": "warning",
+      "code": "CLIENT_ALWAYS_DENIED",
+      "path": "/commands/task.create/clients/1"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/access/permit/0",
+        "value": {
+          "op": "neq",
+          "left": {
+            "var": "actor.role"
+          },
+          "right": {
+            "lit": "admin"
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/clients/-",
+        "value": "public"
+      }
+    ]
+  },
+  {
+    "name": "a command for callers without an id, for a client that signs in",
+    "expect": {
+      "severity": "warning",
+      "code": "CLIENT_ALWAYS_DENIED",
+      "path": "/commands/task.create/clients/0"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/access/permit/0",
+        "value": {
+          "op": "is_null",
+          "arg": {
+            "var": "actor.id"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a view for a client whose kind the row rule forbids",
+    "expect": {
+      "severity": "warning",
+      "code": "CLIENT_ALWAYS_DENIED",
+      "path": "/views/task.list/clients/1"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/clients/assistant",
+        "value": {
+          "label": "Assistant",
+          "auth": "api_key",
+          "actor_kind": "agent"
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/forbid/-",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "actor.kind"
+          },
+          "right": {
+            "lit": "agent"
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/clients/-",
+        "value": "assistant"
+      }
+    ]
+  },
+  {
+    "name": "a view of rows that anyone may read, for an anonymous client",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit",
+        "value": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "row.status"
+            },
+            "right": {
+              "lit": "done"
+            }
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/clients/-",
+        "value": "public"
+      }
+    ]
+  },
+  {
+    "name": "a view of rows that are open or the caller's own, for an anonymous client",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/entities/Task/visibility/row/permit",
+        "value": [
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.status"
+                },
+                "right": {
+                  "lit": "done"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.owner_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/clients/-",
+        "value": "public"
+      }
+    ]
+  },
+  {
+    "name": "a command for anonymous callers, for an anonymous client",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/commands/task.create/access/permit/0",
+        "value": {
+          "op": "eq",
+          "left": {
+            "var": "actor.kind"
+          },
+          "right": {
+            "lit": "anonymous"
+          }
+        }
+      },
+      {
+        "op": "replace",
+        "path": "/commands/task.create/clients",
+        "value": [
+          "public"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a view for a client whose kind the row rule forbids for some rows",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/clients/assistant",
+        "value": {
+          "label": "Assistant",
+          "auth": "api_key",
+          "actor_kind": "agent"
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/row/forbid/-",
+        "value": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.kind"
+              },
+              "right": {
+                "lit": "agent"
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.status"
+              },
+              "right": {
+                "lit": "todo"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/clients/-",
+        "value": "assistant"
       }
     ]
   },

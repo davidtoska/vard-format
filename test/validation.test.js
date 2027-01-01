@@ -42,6 +42,135 @@ test("a bad name comes with a suggestion", () => {
   assert.match(errors[0].message, /has a space in it.*Did you mean "my_name"\?/);
 });
 
+const messages = (patch) => {
+  const { errors, warnings } = validate(applyPatch(base, patch));
+  return Object.fromEntries([...errors, ...warnings].map((d) => [`${d.code} ${d.path}`, d.message]));
+};
+
+test("a name that does not exist comes with the closest one and those that do", () => {
+  const found = messages([
+    { op: "replace", path: "/views/task.list/fields/1", value: "due" },
+    { op: "replace", path: "/views/task.list/from", value: "Task" },
+    { op: "replace", path: "/views/task.list/clients/0", value: "webb" },
+    { op: "replace", path: "/views/task.list/include/kind/fields/0", value: "name" },
+    { op: "replace", path: "/commands/task.create/emits/0", value: "Created" },
+    { op: "replace", path: "/commands/task.finish/target/by", value: "task" },
+    { op: "replace", path: "/commands/task.finish/access/permit/0/left/var", value: "target.owner" },
+    { op: "replace", path: "/choice_sets/task_kind/managed_by_roles/0", value: "administrator" },
+  ]);
+  assert.equal(
+    found["UNKNOWN_FIELD /views/task.list/fields/1"],
+    'There is no field on Task named "due". Did you mean "due_on"? The fields of Task are: title, status, kind_id, owner_id, parent_id, hours, due_on, extra, scan, secret, id, created_at, updated_at, version, created_by_id.',
+  );
+  assert.equal(
+    found["UNKNOWN_CLIENT /views/task.list/clients/0"],
+    'There is no client named "webb". Did you mean "web"? The clients are: web, public.',
+  );
+  assert.equal(
+    found["UNKNOWN_FIELD /views/task.list/include/kind/fields/0"],
+    'There is no field on an option named "name". The fields of an option are: key, label, color, sort_order, active.',
+  );
+  assert.match(found["UNKNOWN_EVENT /commands/task.create/emits/0"], /Did you mean "TaskCreated"\? The events are: TaskCreated\.$/);
+  assert.match(found["INVALID_TARGET /commands/task.finish/target/by"], /Did you mean "task_id"\? It has: task_id, note\.$/);
+  assert.match(found["UNKNOWN_VARIABLE /commands/task.finish/access/permit/0/left/var"], /Did you mean "owner_id"\? It has: title, /);
+  assert.equal(
+    found["UNKNOWN_ROLE /choice_sets/task_kind/managed_by_roles/0"],
+    'There is no role named "administrator". The roles are: member, admin.',
+  );
+  // Two fields have the word, so neither is suggested. The list is still there.
+  const two = messages([
+    { op: "add", path: "/entities/Task/fields/due_at", value: { type: "timestamp", nullable: true } },
+    { op: "replace", path: "/views/task.list/fields/1", value: "due" },
+  ]);
+  assert.doesNotMatch(two["UNKNOWN_FIELD /views/task.list/fields/1"], /Did you mean/);
+  const none = messages([{ op: "remove", path: "/ports" }]);
+  assert.equal(none["UNKNOWN_PORT /commands/task.create/uses_ports/0"], 'There is no port named "Mailer". There are none.');
+});
+
+test("a path where a field belongs is explained, without a suggestion that does not exist", () => {
+  const sort = messages([{ op: "replace", path: "/views/task.list/sort_by/0", value: "owner.name" }]);
+  assert.match(sort["INVALID_NAME /views/task.list/sort_by/0"], /^"owner\.name" is a path to a related row\. Rows are sorted by fields of their own entity only/);
+  const inner = messages([{ op: "replace", path: "/views/task.list/include/subtasks/sort_by/0/field", value: "owner.name" }]);
+  assert.match(inner["INVALID_NAME /views/task.list/include/subtasks/sort_by/0/field"], /sorted by fields of their own entity only/);
+  const fields = messages([{ op: "replace", path: "/views/task.list/fields/1", value: "owner.name" }]);
+  assert.match(fields["INVALID_NAME /views/task.list/fields/1"], /listed in an "include"/);
+  for (const found of [sort, inner, fields]) assert.doesNotMatch(Object.values(found).join(), /owner_name|Did you mean/);
+  // A declared name with a dot still gets its suggestion.
+  const declared = messages([{ op: "add", path: "/entities/Task/fields/due.date", value: { type: "date" } }]);
+  assert.match(declared["INVALID_NAME /entities/Task/fields/due.date"], /Did you mean "due_date"\?/);
+});
+
+test("a limit that was not written is named as the default it is", () => {
+  const limit = (view) => messages(Object.entries(view).map(([k, value]) => ({ op: "add", path: `/views/task.list/${k}`, value })));
+  assert.equal(
+    limit({ max_limit: 1 })["INVALID_LIMIT /views/task.list"],
+    "default_limit is 25 when it is not given, which is larger than max_limit (1). Set default_limit to 1 or less.",
+  );
+  assert.equal(
+    limit({ default_limit: 200 })["INVALID_LIMIT /views/task.list"],
+    "default_limit (200) is larger than max_limit, which is 100 when it is not given. Set max_limit to 200 or more.",
+  );
+  assert.equal(limit({ default_limit: 9, max_limit: 5 })["INVALID_LIMIT /views/task.list"], "default_limit (9) is larger than max_limit (5).");
+  assert.deepEqual(limit({ max_limit: 25 }), {});
+});
+
+test("the warnings say what happens and what to write", () => {
+  const denied = messages([{ op: "add", path: "/views/task.list/clients/-", value: "public" }]);
+  assert.equal(
+    denied["CLIENT_ALWAYS_DENIED /views/task.list/clients/1"],
+    'A caller from "public" is anonymous: actor.id and actor.role are null, and actor.kind is "anonymous". visibility.row of Task can never say yes to such a caller, whatever is stored or sent, so the view never gives a row there. Remove the client here, or change the rule.',
+  );
+  const where = { op: "eq", left: { var: "row.status" }, right: { var: "param.status" } };
+  const param = messages([{ op: "replace", path: "/views/task.list/where", value: where }]);
+  assert.equal(
+    param["OPTIONAL_PARAM_IN_FILTER /views/task.list/where/right"],
+    '"param.status" can be left out. The comparison is then unknown, and matches no rows. To skip the filter instead, put the comparison in an "or" with an is_null of "param.status".',
+  );
+  // Nothing here knows the language a document was written in.
+  const all = JSON.stringify([denied, param]) + readFileSync(new URL("../src/rules.js", import.meta.url), "utf8");
+  assert.doesNotMatch(all, /vard-spec/);
+});
+
+test("the text of the standard has the defaults that the messages name", () => {
+  const text = readFileSync(new URL("../spec/1-format.md", import.meta.url), "utf8");
+  assert.ok(text.includes("| `default_limit`, `max_limit` | Rows per page. Default 25 and 100 |"));
+});
+
+test("a view or a command with a broken structure does not hide the errors of the rest", () => {
+  const brokenView = { op: "replace", path: "/views/task.list/sort_by/0", value: "owner.name" };
+  const elsewhere = [
+    { op: "replace", path: "/commands/task.create/emits/0", value: "Created" },
+    { op: "replace", path: "/entities/Task/visibility/row/permit/1/right/lit", value: "boss" },
+    { op: "add", path: "/entities/Task/visibility/row/forbid/-", value: { op: "lt", left: { var: "row.due_on" }, right: { lit: "2020-01-01" } } },
+  ];
+  const codes = (patch) => {
+    const { valid, errors, warnings } = validate(applyPatch(base, patch));
+    assert.equal(valid, errors.length === 0);
+    return [...errors, ...warnings].map((d) => `${d.code} ${d.path}`);
+  };
+  const rest = codes(elsewhere);
+  assert.equal(rest.length, 3);
+  // The view is left out, with the rule it also breaks, and everything else is reported as without it.
+  const hidden = { op: "replace", path: "/views/task.list/fields/1", value: "secret" };
+  assert.deepEqual(codes([hidden]), ["HIDDEN_FIELD /views/task.list/fields/1"]);
+  assert.deepEqual(codes([brokenView, hidden, ...elsewhere]), ["INVALID_NAME /views/task.list/sort_by/0", ...rest]);
+  // The same for a command, also one whose name is the error, and for both at once.
+  const brokenCommand = { op: "add", path: "/commands/task.finish/acess", value: {} };
+  assert.deepEqual(codes([brokenCommand, ...elsewhere]), ["UNKNOWN_KEY /commands/task.finish/acess", ...rest]);
+  const named = { op: "add", path: "/commands/a~1b", value: {} };
+  const both = codes([brokenView, named, ...elsewhere]);
+  assert.deepEqual(both.filter((c) => !c.startsWith("SCHEMA /commands/a~1b") && !c.startsWith("INVALID_NAME /commands/a~1b")), [
+    "INVALID_NAME /views/task.list/sort_by/0",
+    ...rest,
+  ]);
+  // Other parts are referred to, so an error in their structure still stops the rules: leaving out
+  // the entity would make every reference to it an error of its own.
+  const brokenEntity = { op: "add", path: "/entities/Task/fields/my-field", value: { type: "string" } };
+  assert.deepEqual(codes([brokenEntity, ...elsewhere]), ["INVALID_NAME /entities/Task/fields/my-field"]);
+  assert.deepEqual(codes([{ op: "remove", path: "/views" }, ...elsewhere]), ["SCHEMA "]);
+  assert.deepEqual(codes([{ op: "replace", path: "/views", value: [] }, ...elsewhere]), ["SCHEMA /views"]);
+});
+
 test("a deletion that cascades also invalidates the views of the other rows", () => {
   const doc = JSON.parse(readFileSync(new URL("../conformance/apps/casework/app.json", import.meta.url), "utf8"));
   assert.deepEqual(invalidatedViews(doc, "case.delete"), ["case.list", "photo.list"]);

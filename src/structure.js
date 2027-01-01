@@ -99,6 +99,16 @@ function checkName(rule, value, path, out) {
   }
   const node = DEFS[rule];
   if (new RegExp(node.pattern, "u").test(value) && value.length <= node.maxLength) return;
+  // "owner.name" where a field is listed: the mistake is the path, and no spelling of it is a field.
+  const listed = rule === "SnakeName" && value.includes(".") && /^\/views\/.*\/(sort_by|fields)\/\d+(\/field)?$/.exec(path);
+  if (listed) {
+    const message =
+      listed[1] === "sort_by"
+        ? `"${value}" is a path to a related row. Rows are sorted by fields of their own entity only: a view by the fields of its "from" entity, and an include by the fields of the rows it gives.`
+        : `"${value}" is a path to a related row. "fields" lists fields of the entity itself. The fields of a related row are listed in an "include".`;
+    out.push({ code: "INVALID_NAME", path, message });
+    return;
+  }
   const reason =
     value.length > node.maxLength
       ? `is longer than ${node.maxLength} characters`

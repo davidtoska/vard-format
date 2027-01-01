@@ -4,7 +4,7 @@ vard/1 is a format for describing a backend: its data, who can read what, and wh
 
 > **The goal is to freeze this repository.** At 1.0.0 the format, the HTTP protocol and the JavaScript package are locked. After that there are only corrections, and additions that break nothing. A document written then will be valid, and mean the same, for all of 1.x.
 >
-> **Status: 0.2.0, a draft.** Things can still change. See [what remains before the freeze](spec/6-versioning.md#before-the-freeze).
+> **Status: 0.3.0, a draft.** Things can still change. See [what remains before the freeze](spec/6-versioning.md#before-the-freeze).
 
 ```json
 "Employee": {
@@ -38,6 +38,7 @@ Everyone who is signed in sees the name. Only the employee and HR see the salary
 | understand the format | [Introduction](docs/introduction.md) |
 | look up a rule | [The standard](spec/1-format.md) |
 | make a generator or a server | [Implementing](docs/implementing.md) |
+| report what was in the way, as a person or an AI | [When the standard is in the way](docs/implementing.md#when-the-standard-is-in-the-way) |
 | check documents from JavaScript | [The JavaScript package](docs/validator.md) |
 | write documents in TypeScript | [vard-spec](https://github.com/davidtoska/vard-spec) |
 
@@ -64,7 +65,7 @@ This repository does not contain a language for writing vard files by hand, a ge
 ## Validating a file
 
 ```sh
-npm install --save-exact github:davidtoska/vard-format#v0.2.0
+npm install --save-exact github:davidtoska/vard-format#v0.3.0
 ```
 
 Before 1.0.0 any version can change the format, so keep to an exact one.
