@@ -114,6 +114,49 @@ test("a limit that was not written is named as the default it is", () => {
   assert.deepEqual(limit({ max_limit: 25 }), {});
 });
 
+test("a limit on a decimal field says what is wrong with it", () => {
+  const min = (value) => messages([{ op: "add", path: "/entities/Task/fields/hours/constraints", value: { min: value } }])["INVALID_CONSTRAINT /entities/Task/fields/hours/constraints/min"];
+  assert.equal(min("0.001"), '"min" has more decimals than the field: "0.001" has 3, and "scale" is 2.');
+  assert.equal(min(1), '"min" on a decimal field must be a decimal in a text, such as "0.50". It is 1.');
+  assert.match(min("1e3"), /must be a decimal in a text/);
+  assert.match(min("12345678901234567.0"), /has too many digits/);
+  assert.equal(min("0.5"), undefined);
+});
+
+test("a list where one value belongs says what is there, whoever wrote the operator", () => {
+  const at = "/commands/task.finish/access/permit/0";
+  const role = (lit) => messages([{ op: "replace", path: at, value: { op: "eq", left: { var: "actor.role" }, right: { lit } } }])[`INVALID_OPERATOR ${at}/right`];
+  assert.equal(role(["admin"]), '"eq" compares with one value, and the right side is a list. Write "admin" without the list, or use "in" to compare with a list.');
+  assert.equal(role(["admin", "member"]), '"eq" compares with one value, and the right side is a list. Write one value, or use "in" to compare with a list.');
+});
+
+test("a path to a related row that was written as a value is named as one", () => {
+  const at = "/commands/task.finish/access/permit/0";
+  const compare = (left, right) => messages([{ op: "replace", path: at, value: { op: "eq", left, right } }]);
+  const related = /looks like a path to a related row\. A variable names one field of one row\. A field of a related row is read with "exists"\.$/;
+  // Two fixed values: the advice to write a fixed answer would make the rule always yes or always no.
+  for (const path of ["target.owner.name", "owner.name"]) {
+    const found = compare({ lit: path }, { lit: "x" })[`CONSTANT_COMPARISON ${at}`];
+    assert.match(found, related);
+    assert.doesNotMatch(found, /"lit": true/);
+  }
+  assert.match(compare({ lit: "target.title" }, { lit: "x" })[`CONSTANT_COMPARISON ${at}`], /looks like a variable\. A variable is written \{ "var": "target\.title" \}\.$/);
+  // A text with a dot that names nothing here is only a text.
+  assert.equal(compare({ lit: "a.b" }, { lit: "x" })[`CONSTANT_COMPARISON ${at}`], 'Both sides are fixed values. Use { "lit": true } or { "lit": false }.');
+  assert.match(compare({ var: "actor.id" }, { lit: "target.owner.id" })[`INVALID_LITERAL ${at}/right/lit`], related);
+  assert.equal(
+    compare({ var: "target.owner.name" }, { lit: "x" })[`SCHEMA ${at}/left/var`],
+    '"target.owner.name" is a path to a related row. A variable names one field of one row, such as row.owner_id. A field of a related row is read with "exists".',
+  );
+  // A variable that is only misspelt still gets the form it must have.
+  assert.match(compare({ var: "Target.title" }, { lit: "x" })[`SCHEMA ${at}/left/var`], /does not have the right form/);
+});
+
+test("a wrong value in a list is named by its place", () => {
+  assert.deepEqual(parseValue({ type: "email", array: true }, ["a@example.com", "bad"]), { ok: false, message: "Value 2 in the list: Must be an email address." });
+  assert.deepEqual(parseValue({ type: "int", array: true }, [1, 2]), { ok: true, value: [1, 2] });
+});
+
 test("the warnings say what happens and what to write", () => {
   const denied = messages([{ op: "add", path: "/views/task.list/clients/-", value: "public" }]);
   assert.equal(

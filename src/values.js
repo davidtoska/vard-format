@@ -159,9 +159,10 @@ export function parseValue(field, value, types = {}) {
     if (!Array.isArray(value)) return bad("Must be a list.");
     if (value.length > MAX_ARRAY_ITEMS) return bad(`Must have at most ${MAX_ARRAY_ITEMS} items.`);
     const out = [];
-    for (const item of value) {
+    for (const [i, item] of value.entries()) {
       const r = parseValue({ ...field, array: false, nullable: false }, item, types);
-      if (!r.ok) return r;
+      // A form can only mark the right value when the message says which one it is.
+      if (!r.ok) return bad(`Value ${i + 1} in the list: ${r.message}`);
       out.push(r.value);
     }
     return good(out);

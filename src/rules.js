@@ -189,9 +189,8 @@ export function checkRules(doc) {
       const v = c[key];
       if (v === undefined) continue;
       if (field.type === "decimal") {
-        if (typeof v !== "string" || canonicalDecimal(v, field.scale ?? 12) === null) {
-          fail("INVALID_CONSTRAINT", key, `"${key}" on a decimal field must be a decimal in a text.`);
-        }
+        const problem = decimalProblem(v, field.scale ?? 12);
+        if (problem) fail("INVALID_CONSTRAINT", key, `"${key}" ${problem}`);
       } else if (field.type !== "int" && field.type !== "float") {
         fail("INVALID_CONSTRAINT", key, `"${key}" only works on int, float and decimal fields.`);
       } else if (typeof v !== "number" || (field.type === "int" && !Number.isSafeInteger(v))) {
@@ -203,6 +202,19 @@ export function checkRules(doc) {
       if (order > 0) fail("INVALID_CONSTRAINT", null, '"min" is larger than "max".');
     }
     return ok;
+  }
+
+  /** What is wrong with a limit on a decimal field, or null. The message goes after the name of the key. */
+  function decimalProblem(v, scale) {
+    const shown = JSON.stringify(v);
+    const m = typeof v === "string" ? /^-?(?:0|[1-9][0-9]*)(?:\.([0-9]+))?$/.exec(v) : null;
+    if (!m) return `on a decimal field must be a decimal in a text, such as "0.50". It is ${shown}.`;
+    const decimals = (m[1] ?? "").length;
+    if (decimals > scale) {
+      return `has more decimals than the field: ${shown} has ${decimals}, and "scale" is ${scale}.`;
+    }
+    if (canonicalDecimal(v, scale) === null) return `has too many digits: ${shown}. A decimal has at most 18 in all, counting "scale".`;
+    return null;
   }
 
   const checkValueFields = (fields, path) => {
@@ -238,7 +250,23 @@ export function checkRules(doc) {
     return field;
   }
 
-  function literal(value, field, path) {
+  /**
+   * " ..." when a fixed text looks like a variable or a path to a related row, otherwise "".
+   * A path is not part of the language, so a tool that is given one may write it as a fixed text.
+   */
+  function pathHint(value, scope) {
+    if (typeof value !== "string" || !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(value)) return "";
+    const parts = value.split(".");
+    const root = VARIABLE_ROOTS.includes(parts[0]) || has(scope.fields, parts[0]);
+    const relation = Object.values(scope.entities).some((e) => has(relationsOf[e], parts[0]));
+    if (root && parts.length === 2) {
+      return ` "${value}" looks like a variable. A variable is written { "var": "${value}" }.`;
+    }
+    if (!root && !relation) return "";
+    return ` "${value}" looks like a path to a related row. A variable names one field of one row. A field of a related row is read with "exists".`;
+  }
+
+  function literal(value, field, path, scope) {
     if (field.type === "role") {
       if (typeof value === "string") knownRole(value, path);
       else err("UNKNOWN_ROLE", path, `${JSON.stringify(value)} is compared with a role. A role is a text.`);
@@ -254,16 +282,30 @@ export function checkRules(doc) {
       if (!r.ok) problem = r.message;
       else if (r.value !== value) problem = `Write it as ${JSON.stringify(r.value)}.`;
     }
-    if (problem) err("INVALID_LITERAL", path, `${JSON.stringify(value)} is compared with ${field.type}. ${problem}`);
+    if (problem) {
+      err("INVALID_LITERAL", path, `${JSON.stringify(value)} is compared with ${field.type}. ${problem}${pathHint(value, scope)}`);
+    }
   }
 
   const kind = (f) => (TEXT.has(f.type) || f.type === "role" ? "text" : f.type);
+
+  /** The author may have written neither the operator nor the list, so the message says what is there. */
+  function listProblem(op, side, field) {
+    const one = !field && side.lit.length === 1 ? `Write ${JSON.stringify(side.lit[0])} without the list` : "Write one value";
+    return `"${op}" compares with one value, and the right side is a list. ${one}, or use "in" to compare with a list.`;
+  }
 
   function comparison(node, scope, path) {
     const left = pointer(path, "left");
     const right = pointer(path, "right");
     if (has(node.left, "lit") && has(node.right, "lit")) {
-      err("CONSTANT_COMPARISON", path, 'Both sides are fixed values. Use { "lit": true } or { "lit": false }.');
+      // With a path on one side, the advice to write a fixed answer would make the rule always yes or always no.
+      const hint = pathHint(node.left.lit, scope) || pathHint(node.right.lit, scope);
+      err(
+        "CONSTANT_COMPARISON",
+        path,
+        `Both sides are fixed values.${hint || ' Use { "lit": true } or { "lit": false }.'}`,
+      );
       return;
     }
     const lv = node.left.var ? variable(node.left, scope, left) : undefined;
@@ -279,7 +321,7 @@ export function checkRules(doc) {
       err(
         "INVALID_OPERATOR",
         right,
-        op === "in" ? '"in" needs a list on the right side.' : `"${op}" cannot compare with a list. Use "in".`,
+        op === "in" ? '"in" needs a list on the right side.' : listProblem(op, node.right, rv),
       );
       return;
     }
@@ -302,8 +344,8 @@ export function checkRules(doc) {
     }
     const lit = lv ? node.right.lit : node.left.lit;
     const at = pointer(lv ? right : left, "lit");
-    if (Array.isArray(lit)) for (const [i, v] of lit.entries()) literal(v, field, pointer(at, i));
-    else literal(lit, field, at);
+    if (Array.isArray(lit)) for (const [i, v] of lit.entries()) literal(v, field, pointer(at, i), scope);
+    else literal(lit, field, at, scope);
   }
 
   function condition(node, scope, path) {

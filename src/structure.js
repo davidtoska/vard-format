@@ -53,6 +53,12 @@ function check(node, value, path, out) {
       report(`Must have at most ${node.maxLength} characters.`);
     }
     if (node.pattern && !new RegExp(node.pattern, "u").test(value)) {
+      // "row.owner.name" where a variable belongs: the mistake is the path, not the spelling.
+      if (path.endsWith("/var") && /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$/.test(value)) {
+        return report(
+          `"${value}" is a path to a related row. A variable names one field of one row, such as row.owner_id. A field of a related row is read with "exists".`,
+        );
+      }
       report(`"${value}" does not have the right form (${node.pattern}).`);
     }
   } else if (typeof value === "number") {
