@@ -72,7 +72,7 @@ Access comes before the version, so that a caller without access learns nothing 
 
 ### Target
 
-The target is the row where `field` equals the input named by `by`. A row that the caller cannot see according to `visibility.row` gives exactly the same answer as a row that does not exist. With `allow_hidden: true` this check is skipped, and `access` alone decides.
+The target is the row where `field` equals the input named by `by`. A row that the caller cannot see according to `visibility.row` gives exactly the same answer as a row that does not exist. With `allow_hidden: true` this check is skipped, and `access` alone decides. A caller that `access` refuses then gets `403 Forbidden` for a row that exists, and `404 NotFound` for one that does not. So everyone who can reach the command can find out whether an id exists. That is the price of `allow_hidden`.
 
 With `check_version: true`, `expected_version` must equal the `version` of the target. Two callers who both saw version 3 cannot both save their change.
 
@@ -155,6 +155,8 @@ The list is computed from the document alone and sorted by name. It does not cov
 A file is uploaded for one input of one command, and then used when the command runs.
 
 **Uploading.** The caller must be able to use the command: the client is listed, and `access` does not [never allow](2-expressions.md#never-allowed) them, where `input` and `target` count as unknown. Anonymous callers cannot upload. The file must fit the input's `accept` and `max_bytes`, and must not be empty.
+
+The row is not known when a file is uploaded. So a caller that `access` could allow for some row may upload, also when it would refuse them for the row they have in mind. `access` is checked in full when the command runs with the file. A file that is never used is part of the clean-up that is [outside the format](1-format.md#files).
 
 **The content decides the type.** These types are recognised by their first bytes:
 

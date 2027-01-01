@@ -41,6 +41,8 @@ Names have at most 60 characters. Groups are recommended because they sort every
 
 A client has a `label`, how it signs in (`auth`: `session`, `bearer`, `api_key` or `none`) and what kind of caller it is (`actor_kind`: `user`, `service`, `agent` or `anonymous`). `none` and `anonymous` always go together.
 
+How a caller signs in is [outside the format](4-http.md#callers). So `session`, `bearer` and `api_key` say what the client is expected to use, and nothing in this standard depends on which of them it is. Only `none` has a meaning here: the callers from that client are anonymous.
+
 Every view, command and choice set lists the clients that may use it. There is no default, so an AI agent never gets access because somebody forgot to exclude it.
 
 ## Types
@@ -228,4 +230,4 @@ Where files are stored, thumbnails, virus scanning and clean-up are outside the 
 
 A choice set is a list of options that people with a role in `managed_by_roles` can change while the service runs. `clients` lists who may use the [endpoints](4-http.md#options). Use an enum instead when code depends on the value.
 
-An option has `id`, `key`, `label`, `color`, `sort_order` and `active`. Options are archived, not deleted, so old rows can still show them.
+An option has `id`, `key`, `label`, `color`, `sort_order` and `active`. An [include](#views) of an option lists any of the last five. Its `id` is the value of the field that refers to it. Options are archived, not deleted, so old rows can still show them.

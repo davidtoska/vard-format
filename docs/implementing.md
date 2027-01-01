@@ -42,7 +42,7 @@ Each step can be tested alone with `--only` and the start of a test id.
 - **Filtering on hidden fields.** A filter must see a field the caller cannot read as `null`. Otherwise a salary can be found by trying `min_salary` until the row disappears. The same goes for sorting and cursors.
 - **Unknown is not false.** `row.owner_id != actor.id` is unknown when the owner is `null`, and an unknown `forbid` forbids. Languages without three outcomes need their own evaluation. SQL has it, but remember that `WHERE NOT (unknown)` also drops the row. The HTTP tests have no `forbid` that can be unknown, so write a test of your own for it: a mistake here gives more access, not less.
 - **The order of the checks.** If the version is checked before access, `409` tells a stranger that the row exists.
-- **A missing row and a hidden row** must give exactly the same answer, down to the text.
+- **A missing row and a hidden row** must give exactly the same answer, down to the text. With `allow_hidden` they do not: a caller that `access` refuses gets `403` for a row that exists and `404` for one that does not.
 - **Left out and `null` are different** in answers. A field the caller cannot read has no key at all.
 - **Comparing text.** `lt` and `gt` use code points, but many databases sort by language. `contains` must treat `%` and `_` as ordinary characters.
 - **Dates.** A `date` that passes through a time zone can end up on the wrong day.
