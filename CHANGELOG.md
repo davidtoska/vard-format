@@ -1,5 +1,48 @@
 # Changelog
 
+## Unreleased
+
+What users reported after building on 0.3.0, in issues 4 to 7, and what was left of issue 1. The format, the schema and the HTTP protocol are the same. A valid document is still valid, and means the same.
+
+- **New warning `UNUSED_PARAM`:** a view has a param that no `where` reads, in the view or in its includes. A param has no other use, so a caller who sends it gets the same answer.
+- **Two new HTTP tests, 135 in all.** Both check what the text already said, and both need a new command with a handler, so an implementation must write two handlers more:
+  - `delete.set-null` in `casework`, with the command `user.delete`: the rows that lose their reference get a new `version` and `updated_at`, once, also when two of their fields become `null`. One seeded case now has the same user as owner and creator.
+  - `error.wrong-event-payload-is-internal` in `staff`, with the command `probe.wrongPayload`: an event with a wrong payload is `500 InternalError`, and nothing is stored.
+  - The server in `test/reference` has a fault for each, so the tests are known to notice.
+- **Messages** (the codes and paths are the same):
+  - `INVALID_CONSTRAINT` for `min` or `max` on a decimal field says what is wrong: more decimals than `scale`, too many digits, or not a decimal in a text.
+  - `INVALID_OPERATOR` for a list where one value belongs says that the right side is a list, and what to write. Before, it named an operator that the author may not have written, as when a list of roles is given where one role goes.
+  - `CONSTANT_COMPARISON` and `INVALID_LITERAL` say so when a fixed text looks like a variable or a path to a related row, such as `target.owner.name`: a field of a related row is read with `exists`. `CONSTANT_COMPARISON` then no longer advises a fixed answer, which would make the rule always yes or always no.
+  - `SCHEMA` for a variable with such a path says the same, and no longer shows a regular expression.
+  - `parseValue` names the place of a wrong value in a list: `Value 2 in the list: Must be an email address.`
+- **Clearer text**, without new rules:
+  - `auth` on a client: signing in is outside the format, so `session`, `bearer` and `api_key` say what the client is expected to use, and nothing in the standard depends on which it is. Only `none` has a meaning.
+  - `allow_hidden`: a caller that `access` refuses gets `403` for a row that exists and `404` for one that does not, so the command tells whether an id exists.
+  - Uploads: the row is not known at the upload, so a caller that `access` could allow for some row may upload. `access` is checked in full when the file is used.
+  - An include of an option lists `key`, `label`, `color`, `sort_order` and `active`, and not `id`.
+- Every export in `src/index.d.ts` has a comment, so an editor shows what it does. The types are the same.
+- 125 documents for testing validators, up from 122. Eight of the old ones replaced the `where` of the base view and left its param unread. They now remove the param too, and give the one finding they did before.
+- The lock has changed for the tests, the two apps and the comments in the types.
+
+### Open questions before 1.0.0
+
+The questions under 0.3.0, 0.2.0 and 0.1.0 are still open. New ones, from issues 4 to 7:
+
+- **A `forbid` that is unknown, over HTTP:** should an app have one? The validator warns about every `forbid` that can be unknown, and the two apps must be without warnings, so a test needs an app with a warning, or a `forbid` written to get around it. It is still only tested on the server in `test/reference`.
+- **Which input was wrong:** should `UniqueConflict`, `ReferenceViolation`, `ConstraintViolation` and `InvariantViolation` name the field or the rule in a key of their own, as `ValidationError` does in `errors`? A form cannot mark the field today.
+- **`sort_by` without `dir` in a request:** is it ascending, or an error? The text only shows it with `dir`.
+- **A caller who is no stored user:** what is the answer, for a view and for a command? The text says that `actor.id` is the `id` of a `User` row, and not what happens when it is not.
+- **An include that is cut at its `limit`:** should the answer say that there are more rows?
+- **A number for each row:** should a view be able to return how many rows a relation has, or a sum of a field?
+- **Arithmetic:** should an invariant be able to say that a total is a quantity times a price?
+- **Lists:** should a list have a limit on its number of values, and a rule against the same value twice? Should a stored field be able to be a list of short texts?
+- **Roles as data:** where is the role of a user kept, and can a command refuse a user by their role?
+- **Long texts:** should a field be able to say that its text has several lines?
+- **Choice sets on a screen:** options are changed at addresses that are neither views nor commands, so a client that only knows views and commands cannot manage them.
+- **A removed enum value:** what must a service do with rows that still hold it?
+- **The input that finds the target:** an input cannot say which entity it refers to, so a document cannot show that `by` names an id of another entity than the target.
+- **`conformance/runner.js`:** is it part of what is promised? It can be imported, and it has no types.
+
 ## 0.3.0 (2027-01-01)
 
 What users reported after building on 0.2.0, in issues 1, 2 and 3. The format, the schema, the HTTP protocol and the 133 HTTP tests are the same. A valid document is still valid, and means the same.
