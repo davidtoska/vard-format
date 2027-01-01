@@ -2,7 +2,7 @@
   "version": "0.3.0",
   "files": {
     "schema/vard-1.schema.json": "14a371415a28704ec8c9ab5c86dfdae10f745b9e27b2ac5db6e9488097d7703d",
-    "src/index.d.ts": "1703eb0f0d12f64f65a0728bef7def07b2293a5c082a3b3b9f421b2626b4bd68",
+    "src/index.d.ts": "173cb20fc1633429dff5b60938f2bd703248062fa9f38d251c96d8c0b2d69be1",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
     "conformance/validation/cases.json": "85d9a87a46259d3f2dceace4b5d060cf72379b6a33f519a0ee8512b8f2e5adf9",
     "conformance/apps/staff/app.json": "341b405c3e4b735fc821ffdb3f1db7681a320ef6289959c61262753c0fce3b46",
