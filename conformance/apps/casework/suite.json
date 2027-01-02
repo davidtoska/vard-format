@@ -100,7 +100,7 @@
           "created_at": "2026-01-01T00:00:00.000Z",
           "updated_at": "2026-01-01T00:00:00.000Z",
           "version": 1,
-          "created_by_id": "{{ola}}",
+          "created_by_id": null,
           "title": "planned work",
           "status": "open",
           "resolution": null,
@@ -944,6 +944,19 @@
       "spec": "spec/3-execution.md#deleting",
       "steps": [
         {
+          "as": "ola",
+          "post": "/commands/case.report",
+          "json": {
+            "title": "Mine"
+          },
+          "expect": {
+            "status": 200
+          },
+          "save": {
+            "mine": "data.case_id"
+          }
+        },
+        {
           "as": "cw",
           "post": "/commands/user.delete",
           "json": {
@@ -964,7 +977,7 @@
       "state": {
         "count": {
           "User": 2,
-          "Case": 4,
+          "Case": 5,
           "CasePhoto": 2
         },
         "rows": {
@@ -979,9 +992,14 @@
             {
               "id": "{{c_later}}",
               "owner_id": null,
-              "created_by_id": null,
               "version": 2,
               "updated_at": "2026-06-15T10:00:00.000Z"
+            },
+            {
+              "id": "{{mine}}",
+              "owner_id": null,
+              "created_by_id": null,
+              "version": 2
             },
             {
               "id": "{{c_private}}",

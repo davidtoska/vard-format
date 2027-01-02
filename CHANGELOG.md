@@ -6,7 +6,7 @@ What users reported after building on 0.3.0, in issues 4 to 7, and what was left
 
 - **New warning `UNUSED_PARAM`:** a view has a param that no `where` reads, in the view or in its includes. A param has no other use, so a valid value for it changes no answer. A value of the wrong type is still refused.
 - **Two new HTTP tests, 135 in all.** Both check what the text already said, and both need a new command with a handler, so an implementation must write two handlers more:
-  - `delete.set-null` in `casework`, with the command `user.delete`: the rows that lose their reference get a new `version` and `updated_at`, once, also when two of their fields become `null`. One seeded case now has the same user as owner and creator.
+  - `delete.set-null` in `casework`, with the command `user.delete`: the rows that lose their reference get a new `version` and `updated_at`, once, also when two of their fields become `null`. The test first lets that user report a case, so one row has them as both owner and creator. The seeded rows are the same as in 0.3.0.
   - `error.wrong-event-payload-is-internal` in `staff`, with the command `probe.wrongPayload`: an event with a wrong payload is `500 InternalError`, and nothing is stored.
   - The server in `test/reference` has a fault for each, so the tests are known to notice.
 - **Messages** (the codes and paths are the same):

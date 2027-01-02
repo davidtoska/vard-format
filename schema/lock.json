@@ -10,6 +10,6 @@
     "conformance/apps/staff/suite.json": "0804d93532530ccbc7869794667a5148bbc88b264740414ed731b018d7d4fb4f",
     "conformance/apps/casework/app.json": "8dbdc3f755876550ebcfe8c69803acc235e51d4d586f3fddad5d557d21d1a545",
     "conformance/apps/casework/handlers.md": "d2476ec57c4786d7d7c5ddbd84b5f8c5234f14ae9bb6ad8cc13dc6319f54879d",
-    "conformance/apps/casework/suite.json": "63d3be27a3d8ebae4b4663354ed889ce78b3b620e69e1ca3096785de4f68bd32"
+    "conformance/apps/casework/suite.json": "ddd28cbb12ac4a119fbb655a43c65d686cf282167177531e6fb555dfd0c89ab3"
   }
 }
