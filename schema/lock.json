@@ -1,18 +1,18 @@
 {
   "version": "0.3.0",
   "files": {
-    "schema/vard-1.schema.json": "b6b289893034d4eae55df5cc4b603c9bc2d36e60aff72606697b45c101f694bd",
+    "schema/vard-1.schema.json": "069d6691d5c1a5414844b5913d55856a2c66506ffaedb767bb64ef2c6b148e75",
     "src/index.d.ts": "d1d594c360ba4dbc6bf627586c6f7363219bbf9fdc0861efaa5b8d4a9f8cfeb3",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
-    "conformance/validation/cases.json": "583546f3d69edc11340c6ffd6aca8e6f47d5ec537035eded733f147f7e25df02",
+    "conformance/validation/cases.json": "c5216414d5f8d64db37d0eaf5b85e712b798618c341e79d8f5925d9b526fed47",
     "conformance/apps/staff/app.json": "1470a04b27d5307989bfdc66242d9c3fff61ac356ee2e6d5a3de1c55901ee200",
     "conformance/apps/staff/handlers.md": "72bcf99766317eabb4e4642aabb65acd99ae2300b25a8289d7e7ba6afdff83de",
     "conformance/apps/staff/suite.json": "83519ff99365dc3042732740d15b297735bfe103daf221bbb16ed0aaa7eebcd6",
     "conformance/apps/casework/app.json": "8dbdc3f755876550ebcfe8c69803acc235e51d4d586f3fddad5d557d21d1a545",
     "conformance/apps/casework/handlers.md": "d2476ec57c4786d7d7c5ddbd84b5f8c5234f14ae9bb6ad8cc13dc6319f54879d",
     "conformance/apps/casework/suite.json": "f9af62d410d71235d577e1d732db2e8fccf8b3a4035cbfd3aa1591ed470330f6",
-    "conformance/apps/planner/app.json": "608ac962d3fc04fab36bdb450f3fe2622051c425003b3122992dad5b13558f33",
-    "conformance/apps/planner/handlers.md": "630d51f0e84ef4d8bd9ff781e92b9e9d36c38c10710791ec75382fcf690b0c58",
-    "conformance/apps/planner/suite.json": "1b60df8063e6ef3a30256b65b714a094bc9a9e7a766dfa4106f910426720800b"
+    "conformance/apps/planner/app.json": "9a3b7e42048c580a9ec832c06335db2c19e9288ca8cfa7b2c6c2172200dba7ba",
+    "conformance/apps/planner/handlers.md": "43bbbd374ae8a31c7d474a203ccea49ad260cda988760143cce7046c7ac946fc",
+    "conformance/apps/planner/suite.json": "928ea37f560593830781f082bb5382354570928e5e783c134f2fdaa4a60dd71d"
   }
 }

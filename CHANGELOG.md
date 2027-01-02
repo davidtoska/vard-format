@@ -10,11 +10,15 @@ What twenty applications needed and the format could not say, and an answer to e
 - **The answer for a row that breaks a rule no longer names other fields.** `UniqueConflict`, `ReferenceViolation` and `ConstraintViolation` name the inputs that were sent, in `errors`, and nothing else anywhere, also not in `detail`. `InvariantViolation` does not say which invariant it was.
 - **A caller whose `id` is no stored `User`** gets `401 Unauthorized` everywhere.
 - **`null` in an empty list is unknown.** The text said both. `CLIENT_ALWAYS_DENIED` counts on it, so it can be given for a few more documents with `not` around such an `in`.
+- **A row whose reference the caller cannot read is not in the list of an include,** and is not counted in its totals, also when the caller can see the row itself. Its place in the list would tell what the reference is. The text did not say it.
+- **An implementation may let a handler read the options of the choice sets.** Options are not an entity, so `reads` cannot name them, and the text did not say whether it was allowed.
+- **A cursor holds the value of an enum and not its place,** so that a new value in `values` does not break a page that is being read.
 - **Commands have eleven steps.** The errors with a condition are step 8, and the later steps have moved down by one.
 
 ### New in the format
 
 - **`when` on an error of a command:** `{ "status": 409, "when": condition }`. The service stops the command with that code itself, before the handler, when the condition is true or unknown.
+- **The statuses 502, 503 and 504 on an error of a command,** for an outside service that gives no usable answer, is down or is too slow (issue 12). The handler stops with the code. It is never remembered for an idempotency key, so the same request with the same key runs again. No other status above 499 can be used, and none of the three can have a `when`.
 - **`totals` on a view and on an include:** `count` and `sum`. The rows with the same values in `fields` become one. Only what the caller may see is counted, and a sum is left out when one of its values cannot be read. New error `INVALID_TOTAL`.
 - **`service.time_zone`, and the variable `request.today`,** also with a number of `days` added: `{ "var": "request.today", "days": 14 }`.
 - **A `default` can be a variable:** `request.today` in either form, or `request.now`, on an entity field, a param or an input.
@@ -29,11 +33,11 @@ What twenty applications needed and the format could not say, and an answer to e
 
 ### New in the tests and the package
 
-- **A third test app, `planner`, with 103 HTTP tests,** and one new test in each of the old apps: 240 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
+- **A third test app, `planner`, with 105 HTTP tests,** and one new test in each of the old apps: 242 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
 - **A new test hook, `POST /_conformance/now`,** that moves the clock. `reset` also adds the options that choice sets start with.
 - **The test files** can say `errors`, `at` and `$repeat`. A runner of your own must know them.
 - `planner` has a `forbid` that can be unknown, and three warnings because of that. Until now an implementation that let an unknown `forbid` through passed every test.
-- 206 documents for testing validators, up from 122.
+- 210 documents for testing validators, up from 122.
 - **New export `totalFields`.** `parseValue` gives `rule`, `limit` and `item` beside `message`. The type `FieldLike` names `default`, `references` and `choice_set`.
 - Messages for words an author may guess: `group_by` and `aggregate` (`totals`), `timezone` (`time_zone`) and `seed` (`options`).
 

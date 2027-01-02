@@ -13,7 +13,7 @@ There are three small apps:
 
 - **`staff`**: employees see their own salary, and only HR can change it. Tests reading, filters, pages, writes, versions, idempotency and types.
 - **`casework`**: anyone can report a case, and photos are for those who work on it. Tests files, choice sets, anonymous callers, AI agents, invariants and deletion.
-- **`planner`**: projects with tasks. Tests what a caller is told they can use, errors with a condition, counts and sums, today in a time zone, the order of enums, stored lists, options that a set starts with, and what an error says.
+- **`planner`**: projects with tasks. Tests what a caller is told they can use, errors with a condition, errors for an outside service, counts and sums, today in a time zone, the order of enums, stored lists, options that a set starts with, and what an error says.
 
 `planner` has three warnings on purpose. They are the places where a condition can be unknown, and the service must then stop the caller:
 

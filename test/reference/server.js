@@ -141,11 +141,11 @@ export function createReference({ doc, handlers, faults = [] }) {
     return item;
   }
 
-  // Two faults: counting rows the caller cannot see, and rows whose reference they cannot read.
+  // Three faults: counting rows the caller cannot see, and counting or listing rows whose reference they cannot read.
   const countsAll = (node) => node.totals !== undefined && fault.has("count-before-visibility");
   const asStored = (row) => Object.defineProperty({ ...row }, "hidden", { value: new Set() });
   const reference = (node, entity, row, key) =>
-    node.totals && fault.has("count-hidden-reference") ? store.rows(entity).get(row.id)[key] : row[key];
+    fault.has(node.totals ? "count-hidden-reference" : "list-hidden-reference") ? store.rows(entity).get(row.id)[key] : row[key];
 
   /** One row for each combination of values in `fields`, with the totals of the rows behind it. */
   function groups(entity, rows, node) {
@@ -399,7 +399,9 @@ export function createReference({ doc, handlers, faults = [] }) {
       if (state.replies[slot].hash !== hash) {
         throw new Problem(422, "IdempotencyKeyReused", "This key was used with other input.");
       }
-      return { status: 200, json: state.replies[slot].json, headers: { "Idempotent-Replayed": "true" } };
+      const { failed, json } = state.replies[slot];
+      if (failed) throw failed;
+      return { status: 200, json, headers: { "Idempotent-Replayed": "true" } };
     }
 
     const before = structuredClone(state);
@@ -433,6 +435,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       return { status: 200, json };
     } catch (err) {
       if (!fault.has("no-rollback") && !fault.has("when-after-handler")) state = before;
+      if (fault.has("remember-outside-errors") && remember && err.status > 500) state.replies[slot] = { hash, failed: err };
       throw err;
     }
   }
@@ -566,6 +569,7 @@ export function createReference({ doc, handlers, faults = [] }) {
         const status = isObject(error) && !fault.has("handler-cannot-use-a-when-code") ? error.status : error;
         if (isObject(status)) throw new Error(`${code} has no status.`);
         if (status === undefined) throw new Error(`${name} has no error ${code}.`);
+        if (fault.has("outside-errors-are-internal") && status > 499) throw new Error(code);
         throw new Problem(status, code, "The command stopped.");
       },
     };

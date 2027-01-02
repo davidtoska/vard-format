@@ -2,7 +2,7 @@
 
 "Update", "create" and "delete" mean through the write functions that the generated code gives a handler. `target` is the row found by `target` in the document.
 
-None of them checks anything. The conditions in `errors`, the defaults and the limits are the work of the service, and a handler that did it too would hide a mistake. `probe.adminsOnly` always stops, to check that a handler can use a code that has a condition.
+None of them checks anything. The conditions in `errors`, the defaults and the limits are the work of the service, and a handler that did it too would hide a mistake. `probe.adminsOnly` always stops, to check that a handler can use a code that has a condition. `probe.outside` stands for a command that calls an outside service, and calls none.
 
 | Command | The handler |
 |---|---|
@@ -19,6 +19,7 @@ None of them checks anything. The conditions in `errors`, the defaults and the l
 | `task.setTags` | Updates `target` with `tags` from the input, without checking them |
 | `task.attach` | Updates `target` with `attachment` from the input |
 | `task.flag` | Updates `target` with the priority `high` |
+| `probe.outside` | Updates `target` with the title `called`. Then, unless the priority of `target` is `urgent`, stops with `OutsideBroken` when its status is `open`, `OutsideDown` when it is `doing`, and `OutsideSlow` when it is `done` |
 | `probe.values` | Returns the input as it received it |
 | `probe.limits` | Does nothing |
 | `probe.adminsOnly` | Stops with `NotForMembers`, always |

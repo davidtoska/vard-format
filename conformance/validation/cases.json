@@ -2906,6 +2906,83 @@
     ]
   },
   {
+    "name": "errors for an outside service that fails, is down or is too slow",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/MailBroken",
+        "value": 502
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/MailDown",
+        "value": 503
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/MailSlow",
+        "value": 504
+      }
+    ]
+  },
+  {
+    "name": "an error with the status 500",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.create/errors/Broken"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/Broken",
+        "value": 500
+      }
+    ]
+  },
+  {
+    "name": "an error with a status above 504",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.create/errors/Broken"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/errors/Broken",
+        "value": 505
+      }
+    ]
+  },
+  {
+    "name": "an error for an outside service with a condition",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.finish/errors/MailDown/status"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/MailDown",
+        "value": {
+          "status": 503,
+          "when": {
+            "op": "eq",
+            "left": {
+              "var": "target.status"
+            },
+            "right": {
+              "lit": "done"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "a row in the condition of an error",
     "expect": {
       "severity": "error",

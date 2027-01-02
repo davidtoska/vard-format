@@ -154,6 +154,21 @@ A handler can stop with one of the codes in `errors`. The answer has that code a
 
 Only the fields in `output` are returned. An output that is missing or has the wrong type is `500 InternalError`. So is an event with a payload that does not fit what the event declares: the handler wrote it, not the caller.
 
+### Errors for outside services
+
+Three statuses say that the command failed because of a service outside this one, and not because of the request:
+
+| Status | The outside service |
+|---|---|
+| 502 | gave an answer that cannot be used |
+| 503 | is down, or takes no more requests now |
+| 504 | did not answer in time |
+
+- The handler stops with such a code, as with any other in `errors`. A [port](#events-and-ports) that fails does not give one by itself. When the handler does nothing about it, the answer is `500 InternalError`.
+- As after every failure, nothing is stored and no event is emitted.
+- The code is never remembered for an [idempotency key](#idempotency). The same request with the same key **must** run the command again from the first step, so that it can succeed when the outside service is back.
+- What the outside service did is not undone. After a 504 nobody knows whether it did it. Such a command should give the outside service something that is the same when the request is repeated, such as an id from the input, if that service can use it to do the work only once.
+
 ### Idempotency
 
 A client that does not know whether a command succeeded can send it again with the same `Idempotency-Key`.
@@ -164,7 +179,7 @@ A client that does not know whether a command succeeded can send it again with t
 - It is answered before the target and `access` are checked again. It only repeats what this caller already got.
 - The same key with other input is `422 IdempotencyKeyReused`.
 - The same key while the first request is still running: wait for it, or answer `409 IdempotencyConflict`.
-- Only success is remembered. After a failure the key can be used again.
+- Only success is remembered. After a failure, whatever its status, the key can be used again.
 
 How long keys are remembered is up to the service, but it **must** be at least 24 hours. Anonymous callers share `actor.id`, so their clients must use keys that cannot be guessed.
 

@@ -189,6 +189,8 @@ Each item in `errors` has a `field`, a `message` and the `rule` that was broken,
 
 A service may also use other codes for what this standard does not cover, such as rate limits (429) and downtime (503).
 
+A command can declare 502, 503 and 504 for an [outside service](3-execution.md#errors-for-outside-services) that fails. The answer then has a `code` of the command, and nothing was stored. The same statuses can also come from something in front of the service, and then often have no `code`. The client cannot know whether such a request ran. With an `Idempotency-Key` it can send the same request again in both cases, and this service stores the change only once.
+
 ## Options
 
 Only the `clients` of the choice set may use these. Changing options and seeing archived ones takes a role in `managed_by_roles`. Others get `403 Forbidden`.

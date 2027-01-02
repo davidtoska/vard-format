@@ -60,6 +60,8 @@ The apps `staff` and `casework` cover steps 1 to 7, and `planner` the rest.
 - **`null` in a cursor.** A sum that is left out sorts as `null`, and so does a group without a value. In SQL a comparison with `null` is unknown, so the groups after such a cursor are easily lost.
 - **Totals.** Visibility comes before counting, also for the row that a group includes: when the caller cannot see it, the include is `null`. A row whose reference the caller cannot read is not counted in an include. A sum with one value that cannot be read is left out, and not given for the rest. When the database sorts `a` and `A` as equal, groups need a last order by code point, or a page can lose one.
 - **The order of an enum** is the order of its `values`, also in an include, in groups and in a cursor.
+- **A failure that is remembered.** Store the answer for an idempotency key in the transaction of the command, or only after it has succeeded. If a 503 for an outside service is given again for the same key, the client can never get through.
+- **An include and a hidden reference.** A row whose reference the caller cannot read is left out of the list, also when the caller can see the row itself. Otherwise its place in the list tells what the reference is.
 - **Lower case.** Many languages have only the full mapping: in JavaScript, `"ΟΔΟΣ".toLowerCase()` ends in `ς`, and `"İ"` becomes two code points. The standard uses the simple one.
 - **`exists` in a policy** reads stored rows without the policies of the related entity. Only in a view's `where` does it see what the caller may read.
 - **`set_null` is a change.** The row that loses its reference gets a new `version` and `updated_at`, once.

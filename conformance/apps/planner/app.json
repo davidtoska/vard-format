@@ -1906,6 +1906,52 @@
       "writes": {},
       "emits": []
     },
+    "probe.outside": {
+      "description": "Stands for a command that calls an outside service which is down for a while.",
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        }
+      },
+      "output": {},
+      "errors": {
+        "OutsideBroken": 502,
+        "OutsideDown": 503,
+        "OutsideSlow": 504
+      },
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "title"
+          ]
+        }
+      },
+      "emits": []
+    },
     "probe.adminsOnly": {
       "description": "The condition of the error can only be false for an admin.",
       "access": {

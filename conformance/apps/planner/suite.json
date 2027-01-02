@@ -459,6 +459,7 @@
                 "message.send",
                 "probe.adminsOnly",
                 "probe.limits",
+                "probe.outside",
                 "probe.values",
                 "project.close",
                 "project.create",
@@ -507,6 +508,7 @@
               "commands": [
                 "message.send",
                 "probe.limits",
+                "probe.outside",
                 "probe.values",
                 "task.assign",
                 "task.attach",
@@ -649,6 +651,7 @@
               "commands": [
                 "message.send",
                 "probe.limits",
+                "probe.outside",
                 "probe.values",
                 "task.assign",
                 "task.attach",
@@ -2123,6 +2126,127 @@
       ]
     },
     {
+      "id": "idempotency.outside-service-down",
+      "spec": "spec/3-execution.md#errors-for-outside-services",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.outside",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 502,
+            "code": "OutsideBroken"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.start",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.outside",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 503,
+            "code": "OutsideDown"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 2
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.outside",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 504,
+            "code": "OutsideSlow"
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.outside",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.outside",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {},
+            "headers": {
+              "Idempotent-Replayed": "true"
+            }
+          },
+          "headers": {
+            "Idempotency-Key": "k1"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "title": "called",
+              "version": 5
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "forbid.unknown-hides-the-row",
       "spec": "spec/2-expressions.md#policies",
       "steps": [
@@ -3059,6 +3183,47 @@
                     "priority": null
                   }
                 ]
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": []
+              },
+              {
+                "name": "İzmir",
+                "tasks": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "include.hidden-reference-not-listed",
+      "spec": "spec/3-execution.md#includes",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/project.tasks",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": [
+                  {
+                    "title": "dig",
+                    "priority": "urgent"
+                  },
+                  {
+                    "title": "paint",
+                    "priority": "high"
+                  }
+                ]
+              },
+              {
+                "name": "South",
+                "tasks": []
               },
               {
                 "name": "ΟΔΟΣ",

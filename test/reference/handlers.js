@@ -94,6 +94,10 @@ export const planner = {
   "task.flag": ({ tx, target }) => {
     tx.Task.update(target.id, { priority: "high" });
   },
+  "probe.outside": ({ tx, target, fail }) => {
+    tx.Task.update(target.id, { title: "called" });
+    if (target.priority !== "urgent") fail({ open: "OutsideBroken", doing: "OutsideDown", done: "OutsideSlow" }[target.status]);
+  },
   "probe.values": ({ input }) => input,
   "probe.adminsOnly": ({ fail }) => fail("NotForMembers"),
 };

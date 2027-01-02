@@ -234,7 +234,7 @@ A view has no access rules. It can narrow what a caller sees, but never widen it
 | `clients` | Who may use it |
 | `idempotency` | `none`, `optional` or `required`, see [idempotency](3-execution.md#idempotency) |
 | `input`, `output` | Fields |
-| `errors` | The command's own error codes, each with an HTTP status from 400 to 499, or with a status and the condition that gives it |
+| `errors` | The command's own error codes, each with an HTTP status, or with a status and the condition that gives it |
 | `target` | The row the command is about |
 | `reads` | Entities the handler may read |
 | `writes` | What the handler may change |
@@ -244,6 +244,8 @@ A view has no access rules. It can narrow what a caller sees, but never widen it
 What the command does is written in code, called the *handler*. The format does not describe it, but limits it.
 
 `target` has the `entity`, and `by`, the input that finds the row. `field` is the field it is compared with, `id` unless another unique field is named. `check_version: true` adds the required input `expected_version`. `allow_hidden: true` lets the caller act on a row that they cannot read.
+
+The status of an error is from 400 to 499. It can also be 502, 503 or 504, for an [outside service](3-execution.md#errors-for-outside-services) that the handler calls and that fails. No other status above 499 can be used.
 
 An error with a condition is written `{ "status": 409, "when": ... }`. The service then [stops the command](3-execution.md#errors-with-a-condition) with that code itself, before the handler:
 
@@ -256,6 +258,8 @@ An error with a condition is written `{ "status": 409, "when": ... }`. The servi
   "OverBudget": 409
 }
 ```
+
+The status of an error with a condition is from 400 to 499. The service decides such an error before the handler has called anything, so it cannot know that an outside service is down.
 
 `writes` lists, for each entity, the fields a new row may be given (`create`), the fields that may be changed (`update`), and whether rows may be deleted (`"delete": true`):
 

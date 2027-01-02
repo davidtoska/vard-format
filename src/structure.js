@@ -15,6 +15,12 @@ const MEANT = {
   seed: "options",
 };
 
+/** What a status above 499 is told. Only the handler can know that an outside service failed. */
+const ABOVE_499 = {
+  plain: "Must be from 400 to 499, or 502, 503 or 504 when an outside service gave no usable answer, is down or is too slow.",
+  when: 'Must be from 400 to 499. 502, 503 and 504 are for an outside service that the handler called, so they cannot have a "when".',
+};
+
 /** What to write instead of a text with the wrong form, where a pattern says it badly. */
 const FORMS = {
   time_zone: "Use a name from the IANA time zone database, such as Europe/Oslo, or UTC.",
@@ -92,7 +98,10 @@ function check(node, value, path, out) {
     }
   } else if (typeof value === "number") {
     if (node.minimum !== undefined && value < node.minimum) report(`Must be at least ${node.minimum}.`);
-    if (node.maximum !== undefined && value > node.maximum) report(`Must be at most ${node.maximum}.`);
+    if (node.maximum !== undefined && value > node.maximum) {
+      const rule = path.endsWith("/status") ? "when" : "plain";
+      report(node === DEFS.ErrorStatus ? ABOVE_499[rule] : `Must be at most ${node.maximum}.`);
+    }
   } else if (Array.isArray(value)) {
     if (node.minItems && value.length < node.minItems) {
       report(

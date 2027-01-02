@@ -524,6 +524,11 @@
       }
     },
     "ErrorStatus": { "type": "integer", "minimum": 400, "maximum": 499 },
+    "OutsideStatus": {
+      "description": "An outside service that the handler called gave no usable answer (502), is down (503) or is too slow (504).",
+      "type": "integer",
+      "enum": [502, 503, 504]
+    },
     "ErrorRule": {
       "description": "An error that the service gives itself, when the condition is true or unknown.",
       "type": "object",
@@ -559,7 +564,11 @@
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/PascalName" },
           "additionalProperties": {
-            "oneOf": [{ "$ref": "#/$defs/ErrorStatus" }, { "$ref": "#/$defs/ErrorRule" }]
+            "oneOf": [
+              { "$ref": "#/$defs/ErrorStatus" },
+              { "$ref": "#/$defs/OutsideStatus" },
+              { "$ref": "#/$defs/ErrorRule" }
+            ]
           }
         },
         "target": { "$ref": "#/$defs/Target" },
