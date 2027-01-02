@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "files": {
     "schema/vard-1.schema.json": "069d6691d5c1a5414844b5913d55856a2c66506ffaedb767bb64ef2c6b148e75",
     "src/index.d.ts": "d1d594c360ba4dbc6bf627586c6f7363219bbf9fdc0861efaa5b8d4a9f8cfeb3",

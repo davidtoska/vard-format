@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2027-01-02)
 
 What twenty applications needed and the format could not say, and an answer to every open question. The format has new keys, and the HTTP protocol a new address. Every valid document is still valid, and **one thing means something else: rows sorted by an enum come in another order.**
 

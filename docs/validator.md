@@ -3,7 +3,7 @@
 `vard-format` has a validator and the calculations that a generator needs. It has no dependencies, and works in Node.js 22 and later and in browsers that can import JSON modules.
 
 ```sh
-npm install --save-exact github:davidtoska/vard-format#v0.3.0
+npm install --save-exact github:davidtoska/vard-format#v0.4.0
 ```
 
 ## Validating
