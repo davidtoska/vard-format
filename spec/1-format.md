@@ -102,6 +102,7 @@ Entity fields can have:
 | `default` | The value of a new row when the command gives none, see [defaults](#defaults) |
 | `constraints` | See below |
 | `scale` | For `decimal` |
+| `unit` | For `int`, `float` and `decimal`: what the number is counted in, such as `"NOK"`, `"%"` or `"kg"`. 1 to 20 characters, without white space at the ends, and without control and format characters |
 | `file` | For `file` |
 | `references` | The entity this `uuid` refers to. The name must end in `_id` |
 | `on_delete` | What happens when the row it refers to is deleted: `restrict` (default), `cascade` or `set_null` |
@@ -115,6 +116,8 @@ Params, inputs, outputs, event payloads and port values have the same keys, exce
 `optional` and `nullable` are different. A missing key says nothing about the value, while `null` is a value.
 
 `references` and `choice_set` are also for params, inputs, outputs, payloads and port values. There, `references` says which entity the `uuid` is the id of, and the name need not end in `_id`. A value that is the id of no such row is not refused for that reason. It is refused when it is stored in a field with `references`.
+
+`unit` is for those who read the number. It is not part of the value, is the same in every language, and is never sent, checked or converted. The characters that it cannot have are those of the Unicode categories Cc, Cf, Cs, Zl and Zp: they are not seen, and can turn the text around them. Two numbers with different units are compared as numbers. When the unit differs from row to row, such as a price in the currency of the customer, it is a field of its own beside the number. A [sum](3-execution.md#totals) has the unit of its field, and a count has none.
 
 ### Defaults
 

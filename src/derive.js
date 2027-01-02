@@ -60,8 +60,8 @@ export function totalFields(doc, entity, node) {
   return Object.fromEntries(
     Object.entries(node.totals ?? {}).map(([name, { op, field }]) => {
       if (op === "count") return [name, { type: "int" }];
-      const { type, scale } = fields[field];
-      return [name, { type, ...(scale === undefined ? {} : { scale }) }];
+      const { type, scale, unit } = fields[field];
+      return [name, { type, ...(scale === undefined ? {} : { scale }), ...(unit === undefined ? {} : { unit }) }];
     }),
   );
 }

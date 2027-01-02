@@ -353,3 +353,11 @@ test("null in an empty list is unknown, so a rule on it denies an anonymous clie
   ]);
   assert.deepEqual(Object.keys(found), ["CLIENT_ALWAYS_DENIED /commands/task.create/clients/1"]);
 });
+
+test("the messages about a unit say where it can be, and what it can have", () => {
+  const unit = (field, value) => messages([{ op: "add", path: `/entities/Task/fields/${field}/unit`, value }])[`INVALID_TYPE_OPTIONS /entities/Task/fields/${field}/unit`];
+  assert.equal(unit("title", "NOK"), 'Only a number can have "unit": an int, a float or a decimal.');
+  const bad = "A unit is a short text on one line, with no space at its ends and no characters that are not seen.";
+  for (const value of [" kr", "kr ", "\u00a0kr", "kr\n", "\n", "k\nr", "k\u0000r", "N\u202eOK", "k\u200br", "k\u2028r", "k\u2029r", "\ud800"]) assert.equal(unit("hours", value), bad, JSON.stringify(value));
+  for (const value of ["NOK", "%", "km/h", "m²", "per day", "per\u00a0day"]) assert.equal(unit("hours", value), undefined, value);
+});

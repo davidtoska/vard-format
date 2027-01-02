@@ -55,6 +55,9 @@ const ACTOR_KINDS = ["user", "service", "agent", "anonymous"];
 const TEXT = new Set(["string", "email"]);
 const ORDERED = new Set(["int", "float", "decimal", "date", "timestamp", "string", "email"]);
 const NOT_SORTABLE = new Set(["json", "file"]);
+const NUMBERS = new Set(["int", "float", "decimal"]);
+/** White space at the ends of a unit, and characters that are not seen and can turn the text around them. */
+const BAD_UNIT = /^\s|\s$|[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 
 const has = (o, k) => o !== undefined && Object.hasOwn(o, k);
 
@@ -138,6 +141,17 @@ export function checkRules(doc) {
       }
       if (field.type !== type && field[key] !== undefined) {
         fail("INVALID_TYPE_OPTIONS", at(key), `Only a ${type} field can have "${key}".`);
+      }
+    }
+    if (field.unit !== undefined) {
+      if (!NUMBERS.has(field.type)) {
+        fail("INVALID_TYPE_OPTIONS", at("unit"), 'Only a number can have "unit": an int, a float or a decimal.');
+      } else if (BAD_UNIT.test(field.unit)) {
+        fail(
+          "INVALID_TYPE_OPTIONS",
+          at("unit"),
+          "A unit is a short text on one line, with no space at its ends and no characters that are not seen.",
+        );
       }
     }
     if (field.array && NOT_SORTABLE.has(field.type)) {

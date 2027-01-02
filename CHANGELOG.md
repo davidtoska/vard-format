@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+What a second round of twenty applications showed. There is one new key, and every valid document is still valid.
+
+### New in the format
+
+- **`unit` on a field that is an `int`, a `float` or a `decimal`:** what the number is counted in, such as `"NOK"`, `"%"` or `"kg"`. It is for those who read the number, and is never part of the value. `INVALID_TYPE_OPTIONS` is given for a `unit` on another type, and for one with white space at its ends or characters that are not seen.
+
+### New in the tests and the package
+
+- `totalFields` gives a sum the `unit` of its field, and the type `FieldLike` names it.
+- Documents for testing validators with a `unit`.
+
 ## 0.4.0 (2027-01-02)
 
 What twenty applications needed and the format could not say, and an answer to every open question. The format has new keys, and the HTTP protocol a new address. Every valid document is still valid, and **one thing means something else: rows sorted by an enum come in another order.**

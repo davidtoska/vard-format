@@ -1,10 +1,10 @@
 {
   "version": "0.4.0",
   "files": {
-    "schema/vard-1.schema.json": "069d6691d5c1a5414844b5913d55856a2c66506ffaedb767bb64ef2c6b148e75",
-    "src/index.d.ts": "d1d594c360ba4dbc6bf627586c6f7363219bbf9fdc0861efaa5b8d4a9f8cfeb3",
+    "schema/vard-1.schema.json": "cebc9df4b9d729898ba9b51e8bae1764fe9d2805975e459f9a8fa35d3ee1ad1c",
+    "src/index.d.ts": "a1f0cd90d38a4a0a3801ce8f01a657c836113cc40365379a04d69322a4d795b3",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
-    "conformance/validation/cases.json": "5ad78cfe698b92829301cdc0902a35ad4e79c0181add3ee2e062d36ab1a50375",
+    "conformance/validation/cases.json": "97dba01234c2214a2c02b2297a1cf2687ce5647c3d140324cc537758d32c10a7",
     "conformance/apps/staff/app.json": "1470a04b27d5307989bfdc66242d9c3fff61ac356ee2e6d5a3de1c55901ee200",
     "conformance/apps/staff/handlers.md": "72bcf99766317eabb4e4642aabb65acd99ae2300b25a8289d7e7ba6afdff83de",
     "conformance/apps/staff/suite.json": "83519ff99365dc3042732740d15b297735bfe103daf221bbb16ed0aaa7eebcd6",
