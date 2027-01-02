@@ -71,8 +71,10 @@ function check(node, value, path, out) {
     return report(`Must be ${JSON.stringify(node.const)}.`);
   }
   if (node.enum && !node.enum.includes(value)) {
+    // An enum of numbers, such as 502, 503 and 504, has no spelling to come close to.
+    const texts = node.enum.filter((o) => typeof o === "string");
     return report(
-      `Must be one of: ${node.enum.join(", ")}.${typeof value === "string" ? didYouMean(value, node.enum) : ""}`,
+      `Must be one of: ${node.enum.join(", ")}.${typeof value === "string" ? didYouMean(value, texts) : ""}`,
     );
   }
   if (node.type) {

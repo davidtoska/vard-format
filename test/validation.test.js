@@ -25,6 +25,29 @@ test("anything that is not a document gives an error, never an exception", () =>
   }
 });
 
+test("any value at any place of a document gives an answer, never an exception", () => {
+  const values = [null, true, 0, -1, 503, 1.5, "", "x", "503", [], ["x"], [503], {}, { x: 1 }, { status: "503" }, { op: "eq" }, { var: "row.id" }, { lit: null }];
+  const places = (node, path = "") =>
+    node === null || typeof node !== "object"
+      ? [path]
+      : [path, ...Object.keys(node).flatMap((k) => places(node[k], `${path}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`))];
+  for (const path of places(base).slice(1)) {
+    for (const value of values) {
+      assert.doesNotThrow(() => validate(applyPatch(base, [{ op: "replace", path, value }])), `${path} = ${JSON.stringify(value)}`);
+    }
+  }
+});
+
+test("a text as the status of an error is an error at its place", () => {
+  const at = "/commands/task.finish/errors";
+  for (const status of ["503", "404", "down", ""]) {
+    const { valid, errors } = validate(applyPatch(base, [{ op: "add", path: at, value: { Down: status } }]));
+    assert.equal(valid, false);
+    assert.deepEqual(errors.map(({ code, path }) => ({ code, path })), [{ code: "SCHEMA", path: `${at}/Down` }]);
+    assert.doesNotMatch(errors[0].message, /Did you mean/);
+  }
+});
+
 test("names from Object.prototype are not mistaken for known names", () => {
   const patched = applyPatch(base, [
     { op: "replace", path: "/views/task.list/from", value: "User" },
