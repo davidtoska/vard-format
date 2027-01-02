@@ -4,7 +4,7 @@
 
 What users reported after building on 0.3.0, in issues 4 to 7, and what was left of issue 1. The format, the schema and the HTTP protocol are the same. A valid document is still valid, and means the same.
 
-- **New warning `UNUSED_PARAM`:** a view has a param that no `where` reads, in the view or in its includes. A param has no other use, so a caller who sends it gets the same answer.
+- **New warning `UNUSED_PARAM`:** a view has a param that no `where` reads, in the view or in its includes. A param has no other use, so a valid value for it changes no answer. A value of the wrong type is still refused.
 - **Two new HTTP tests, 135 in all.** Both check what the text already said, and both need a new command with a handler, so an implementation must write two handlers more:
   - `delete.set-null` in `casework`, with the command `user.delete`: the rows that lose their reference get a new `version` and `updated_at`, once, also when two of their fields become `null`. One seeded case now has the same user as owner and creator.
   - `error.wrong-event-payload-is-internal` in `staff`, with the command `probe.wrongPayload`: an event with a wrong payload is `500 InternalError`, and nothing is stored.

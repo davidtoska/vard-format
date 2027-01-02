@@ -781,7 +781,7 @@ export function checkRules(doc) {
         warn(
           "UNUSED_PARAM",
           at,
-          `No condition of the view reads "param.${p}", so a caller who sends it gets the same answer. Read it in a "where", of the view or of an include, or remove it.`,
+          `No condition of the view reads "param.${p}", so its value changes no answer as long as it is valid. Read it in a "where", of the view or of an include, or remove it.`,
         );
       }
     }

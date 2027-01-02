@@ -251,6 +251,9 @@ test("a param that no condition reads is named, with what to do", () => {
   const found = messages([{ op: "add", path: "/views/task.list/params/q", value: { type: "string", optional: true } }]);
   assert.deepEqual(found, {
     "UNUSED_PARAM /views/task.list/params/q":
-      'No condition of the view reads "param.q", so a caller who sends it gets the same answer. Read it in a "where", of the view or of an include, or remove it.',
+      'No condition of the view reads "param.q", so its value changes no answer as long as it is valid. Read it in a "where", of the view or of an include, or remove it.',
   });
+  // The param is still input: the text must not say that every value gives the same answer.
+  const text = readFileSync(new URL("../spec/5-rules.md", import.meta.url), "utf8").split("\n").find((l) => l.startsWith("| `UNUSED_PARAM`"));
+  assert.match(text, /A value of the wrong type is still refused/);
 });
