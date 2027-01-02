@@ -52,8 +52,9 @@ The policies of the related entity apply to its rows and fields, just as in a vi
 In a view or an include with `totals`, the rows that have the same values in `fields` become one row, called a group. With empty `fields`, all rows become one.
 
 - Visibility and `where` come first. Only rows the caller may see are counted. In an include, rows whose reference the caller cannot read are not counted, as they are not in a list.
-- `count` is the number of rows, an `int`. `sum` is for `int` and `decimal`, and has the same type and `scale`. `null` is passed over, and the sum of nothing is zero. A decimal sum may have more than 18 digits. An `int` sum outside the range of the type is `500 InternalError`.
-- A sum **must** be left out of a row when the field is not readable on one of the rows behind it, whatever its value there. A sum of the rest would look like the whole.
+- `count` is the number of rows, an `int`. `sum` is for `int` and `decimal`, and has the same type and `scale`. `null` is passed over. A decimal sum may have more than 18 digits. An `int` sum outside the range of the type is `500 InternalError`.
+- A sum **must** be left out in two cases. The first is when the field is not readable on one of the rows behind it, whatever its value there: a sum of the rest would look like the whole. The second is when the policy of the field [never allows](2-expressions.md#never-allowed) the caller, **also when there are no rows**. In every other case the sum of nothing is zero.
+- A row that the caller cannot see is not behind the sum, as it is not in the count. A caller who can never see a row of an include gets the count `0` and the sum zero, unless the field gives another answer above.
 - Values are the same when `eq` is true for them, and texts are never grouped by how they sort. `null` is a group of its own, last in the order.
 - A group can only include relations to one row, or options, whose reference is in `fields`.
 

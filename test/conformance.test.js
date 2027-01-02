@@ -81,6 +81,8 @@ const FAULTS = {
   "groups-lose-their-option": ["totals.option-of-a-group"],
   "groups-show-hidden-rows": ["totals.hidden-row-of-a-group"],
   "partial-sum": ["totals.partial-sum-left-out", "totals.left-out-sorts-last"],
+  "sum-of-nothing-for-everyone": ["totals.never-readable-sum-left-out", "totals.never-readable-sum-in-an-include"],
+  "sum-of-rows-never-seen": ["totals.rows-never-seen-are-none"],
   "sum-through-float": ["totals.decimal-exact", "totals.int-out-of-range"],
   "groups-tie-without-case": ["totals.case-across-pages", "totals.sort-by-sum-across-pages"],
   "cursor-loses-rows-after-null": ["totals.left-out-across-pages"],

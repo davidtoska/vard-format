@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-What a second round of twenty applications showed. There is one new key, and every valid document is still valid.
+What a second round of twenty applications showed. There is one new key, and every valid document is still valid. **One answer is another: a sum of a field that the caller can never read is left out, also when there are no rows.**
+
+### Changed
+
+- **A sum is never zero for a caller who can never read the field.** It was left out when there was a row behind it, and `0` or `0.00` when there was none. Zero says that the value is zero, and a sum that goes away when the first row comes tells that it came. *Never* is decided as for `403`, from the rule and the caller. Who can read the field on some row still gets zero when there are no rows. No published test gets another answer.
+- **The text says what a row that is never seen does to a sum:** nothing. It is not counted and not summed, so the count is `0` and the sum zero.
 
 ### New in the format
 
@@ -12,6 +17,7 @@ What a second round of twenty applications showed. There is one new key, and eve
 
 - `totalFields` gives a sum the `unit` of its field, and the type `FieldLike` names it.
 - Documents for testing validators with a `unit`.
+- **New HTTP tests, without a new handler.** In `planner`, `Task` has the field `budget`, which only an admin can read, and there are the views `task.budget` and `project.budget`. The tests are `totals.never-readable-sum-left-out` and `totals.never-readable-sum-in-an-include`. In `staff`, `Employee` has the relation `payslips`, and there is the view `employee.pay`. The test is `totals.rows-never-seen-are-none`. Older tests that list every view now list these too.
 
 ## 0.4.0 (2027-01-02)
 

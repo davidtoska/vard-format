@@ -248,6 +248,12 @@
           "scale": 2,
           "nullable": true
         },
+        "budget": {
+          "type": "decimal",
+          "scale": 2,
+          "unit": "NOK",
+          "nullable": true
+        },
         "shared": {
           "type": "bool",
           "default": false
@@ -392,6 +398,20 @@
                 },
                 "right": {
                   "var": "actor.id"
+                }
+              }
+            ],
+            "forbid": []
+          },
+          "budget": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "admin"
                 }
               }
             ],
@@ -543,6 +563,26 @@
               "dir": "desc"
             }
           ]
+        }
+      }
+    },
+    "project.budget": {
+      "from": "Project",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "name"
+      ],
+      "include": {
+        "tasks": {
+          "fields": [],
+          "totals": {
+            "total_budget": {
+              "op": "sum",
+              "field": "budget"
+            }
+          }
         }
       }
     },
@@ -813,6 +853,52 @@
         }
       },
       "count": true
+    },
+    "task.budget": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "params": {
+        "tag": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "where": {
+        "op": "or",
+        "args": [
+          {
+            "op": "is_null",
+            "arg": {
+              "var": "param.tag"
+            }
+          },
+          {
+            "op": "in",
+            "left": {
+              "var": "param.tag"
+            },
+            "right": {
+              "var": "row.tags"
+            }
+          }
+        ]
+      },
+      "fields": [],
+      "totals": {
+        "tasks": {
+          "op": "count"
+        },
+        "total_budget": {
+          "op": "sum",
+          "field": "budget"
+        },
+        "total_cost": {
+          "op": "sum",
+          "field": "cost"
+        }
+      }
     },
     "task.dueSoon": {
       "from": "Task",
