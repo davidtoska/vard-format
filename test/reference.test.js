@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { loadApp } from "../conformance/runner.js";
 import { validate } from "../src/index.js";
 import { staff } from "./reference/handlers.js";
-import { createReference } from "./reference/server.js";
+import { withServer } from "./reference/with-server.js";
 
 const HR = "00000000-0000-7000-8000-000000000003";
 const BO = "00000000-0000-7000-8000-000000000002";
@@ -13,30 +13,8 @@ const EMPLOYEE = "00000000-0000-7000-8000-000000000021";
 const CARL = "00000000-0000-7000-8000-000000000004";
 const START = "2026-01-01T00:00:00.000Z";
 const NOW = "2026-02-01T00:00:00.000Z";
+const COMMON = { now: NOW, actor: { id: HR, role: "hr", client: "web" } };
 const system = { created_at: START, updated_at: START, version: 1 };
-
-async function withServer({ doc, handlers, rows }, run) {
-  const server = createReference({ doc, handlers });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const post = (path, json) =>
-    fetch(base + path, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": "key-1",
-        "Vard-Conformance-Actor": JSON.stringify({ id: HR, role: "hr", client: "web" }),
-      },
-      body: JSON.stringify(json),
-    });
-  try {
-    assert.equal((await post("/_conformance/reset", { now: NOW, rows })).status, 204);
-    await run(post, async () => (await fetch(`${base}/_conformance/state`)).json());
-  } finally {
-    server.close();
-    server.closeAllConnections();
-  }
-}
 
 const users = [
   { ...system, id: HR, email: "hanne@example.com", name: "Hanne" },
@@ -69,7 +47,7 @@ test("an event with a wrong payload is the handler's mistake: 500, and nothing i
     national_id: null,
   };
   const rows = { User: users, Department: [department], Employee: [employee] };
-  await withServer({ doc: loadApp("staff", "app"), handlers, rows }, async (post, state) => {
+  await withServer({ ...COMMON, doc: loadApp("staff", "app"), handlers, rows }, async (post, state) => {
     const res = await post("/commands/employee.changeSalary", { employee_id: EMPLOYEE, salary: "200.00" });
     const body = await res.json();
     assert.equal(res.status, 500);
@@ -99,7 +77,7 @@ test("set_null is a change of the row that loses its reference", async () => {
   assert.deepEqual(validate(doc).errors, []);
   const handlers = { "probe.deleteUser": ({ tx, target }) => tx.User.delete(target.id) };
   const rows = { User: users, Department: [{ ...department, version: 3 }] };
-  await withServer({ doc, handlers, rows }, async (post, state) => {
+  await withServer({ ...COMMON, doc, handlers, rows }, async (post, state) => {
     const res = await post("/commands/probe.deleteUser", { user_id: BO });
     assert.equal(res.status, 200, await res.text());
     const { rows: stored } = await state();
@@ -140,7 +118,7 @@ test("a forbid that is unknown forbids: the row is hidden", async () => {
       employee("00000000-0000-7000-8000-000000000024", CARL, "carl", null),
     ],
   };
-  await withServer({ doc, handlers: staff, rows }, async (post) => {
+  await withServer({ ...COMMON, doc, handlers: staff, rows }, async (post) => {
     // Hanne is HR, and a permit is true for all three rows. Only the forbid decides.
     const res = await post("/views/employee.list", { sort_by: [{ field: "name", dir: "asc" }] });
     assert.equal(res.status, 200, await res.clone().text());

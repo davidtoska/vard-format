@@ -31,6 +31,10 @@ What twenty applications needed and the format could not say, and an answer to e
 - **`POST /caller`** answers what this caller can ever use, and yes or no for each command it is asked about, with the inputs known so far. A screen can then leave out what the service would refuse. It never says why, and never that a hidden row exists.
 - **Each item in `errors` has a `rule`,** with `limit` and `item` when they apply, so that a client can say it in its own words.
 
+### New in the docs
+
+- **[Rules about status and time](docs/patterns.md):** which status may follow which (issue 8), and two bookings that may not overlap (issue 9), as full documents that `npm test` runs. The page also says what the format cannot say: neither rule can belong to an entity, and two bookings at once are only kept apart when every command that stores one has the room as its target and changes it.
+
 ### New in the tests and the package
 
 - **A third test app, `planner`, with 105 HTTP tests,** and one new test in each of the old apps: 242 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.

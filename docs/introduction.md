@@ -139,5 +139,6 @@ Every document also needs a `User`:
 ## Next
 
 - Writing this by hand is slow. [vard-spec](https://github.com/davidtoska/vard-spec) is a TypeScript language that gives the same document.
+- Two rules that many applications need: [which status may follow which, and no overlap in time](patterns.md).
 - To make a server from it, see [implementing](implementing.md).
 - Larger examples: [`staff`](../conformance/apps/staff/app.json), with fields that only some may read, [`casework`](../conformance/apps/casework/app.json), with files, options and anonymous callers, and [`planner`](../conformance/apps/planner/app.json), with counts and sums, errors with a condition, and today.

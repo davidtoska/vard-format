@@ -38,6 +38,7 @@ Everyone who is signed in sees the name. Only the employee and HR see the salary
 | understand the format | [Introduction](docs/introduction.md) |
 | look up a rule | [The standard](spec/1-format.md) |
 | make a generator or a server | [Implementing](docs/implementing.md) |
+| say which status may follow which, or that bookings may not overlap | [Rules about status and time](docs/patterns.md) |
 | report what was in the way, as a person or an AI | [When the standard is in the way](docs/implementing.md#when-the-standard-is-in-the-way) |
 | check documents from JavaScript | [The JavaScript package](docs/validator.md) |
 | write documents in TypeScript | [vard-spec](https://github.com/davidtoska/vard-spec) |
