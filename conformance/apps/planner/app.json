@@ -170,7 +170,8 @@
           "forbid": []
         },
         "open": [
-          "name"
+          "name",
+          "created_by_id"
         ]
       }
     },
@@ -545,6 +546,29 @@
         }
       }
     },
+    "project.byCreator": {
+      "description": "A caller without credentials sees the id of a creator, but not the User.",
+      "from": "Project",
+      "clients": [
+        "web",
+        "public"
+      ],
+      "fields": [
+        "created_by_id"
+      ],
+      "totals": {
+        "projects": {
+          "op": "count"
+        }
+      },
+      "include": {
+        "created_by": {
+          "fields": [
+            "name"
+          ]
+        }
+      }
+    },
     "project.tasks": {
       "from": "Project",
       "clients": [
@@ -699,6 +723,28 @@
         "total_cost"
       ],
       "count": true
+    },
+    "task.byCategory": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "category_id"
+      ],
+      "totals": {
+        "tasks": {
+          "op": "count"
+        }
+      },
+      "include": {
+        "category": {
+          "fields": [
+            "key",
+            "label"
+          ]
+        }
+      }
     },
     "task.byOwner": {
       "from": "Task",

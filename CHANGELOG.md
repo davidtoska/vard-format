@@ -29,11 +29,11 @@ What twenty applications needed and the format could not say, and an answer to e
 
 ### New in the tests and the package
 
-- **A third test app, `planner`, with 97 HTTP tests,** and one new test in `staff`: 233 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
+- **A third test app, `planner`, with 103 HTTP tests,** and one new test in each of the old apps: 240 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
 - **A new test hook, `POST /_conformance/now`,** that moves the clock. `reset` also adds the options that choice sets start with.
 - **The test files** can say `errors`, `at` and `$repeat`. A runner of your own must know them.
 - `planner` has a `forbid` that can be unknown, and three warnings because of that. Until now an implementation that let an unknown `forbid` through passed every test.
-- 205 documents for testing validators, up from 122.
+- 206 documents for testing validators, up from 122.
 - **New export `totalFields`.** `parseValue` gives `rule`, `limit` and `item` beside `message`. The type `FieldLike` names `default`, `references` and `choice_set`.
 - Messages for words an author may guess: `group_by` and `aggregate` (`totals`), `timezone` (`time_zone`) and `seed` (`options`).
 

@@ -3881,6 +3881,43 @@
     ]
   },
   {
+    "name": "groups with an include of a row and of an option",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "owner_id",
+            "kind_id"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          },
+          "include": {
+            "owner": {
+              "fields": [
+                "name"
+              ]
+            },
+            "kind": {
+              "fields": [
+                "label"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "a view without fields",
     "expect": {
       "severity": "error",

@@ -36,6 +36,11 @@
       "id": "{{cw}}",
       "role": "caseworker",
       "client": "assistant"
+    },
+    "ghost": {
+      "id": "{{missing}}",
+      "role": "member",
+      "client": "web"
     }
   },
   "seed": {
@@ -1254,6 +1259,20 @@
       "spec": "spec/3-execution.md#files",
       "steps": [
         {
+          "get": "/files/CasePhoto/{{p_public}}/image",
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.download-not-a-stored-user",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "as": "ghost",
           "get": "/files/CasePhoto/{{p_public}}/image",
           "expect": {
             "status": 401,

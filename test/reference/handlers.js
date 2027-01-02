@@ -95,4 +95,5 @@ export const planner = {
     tx.Task.update(target.id, { priority: "high" });
   },
   "probe.values": ({ input }) => input,
+  "probe.adminsOnly": ({ fail }) => fail("NotForMembers"),
 };

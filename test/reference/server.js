@@ -117,6 +117,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       const { kind, target, foreign_key: key } = relations[name];
       if (kind !== "many" && row.hidden.has(key)) continue;
       if (kind === "choice") {
+        if (node.totals && fault.has("groups-lose-their-option")) continue;
         const o = state.options[row[key]];
         item[name] = o ? Object.fromEntries(inc.fields.map((f) => [f, o[f] ?? null])) : null;
         continue;
@@ -124,7 +125,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       const candidates = kind === "one" ? [store.rows(target).get(row[key])] : [...store.rows(target).values()];
       const rows = candidates
         .filter(Boolean)
-        .map((r) => (countsAll(inc) ? asStored(r) : readable(caller, target, r)))
+        .map((r) => (countsAll(inc) || (node.totals && fault.has("groups-show-hidden-rows")) ? asStored(r) : readable(caller, target, r)))
         .filter((r) => r && (kind === "one" || reference(inc, target, r, key) === row.id))
         .filter((r) => (inc.totals && fault.has("include-counts-before-where")) || passes(inc.where, caller, target, r, params));
       if (kind === "one") item[name] = rows[0] ? project(caller, target, rows[0], inc, params) : null;
@@ -227,7 +228,8 @@ export function createReference({ doc, handlers, faults = [] }) {
     }
     const { id, role, client } = JSON.parse(header);
     const def = doc.clients[client];
-    const stored = store.rows("User").has(id) || fault.has("accept-unknown-user");
+    const area = req.url.split("/")[1];
+    const stored = store.rows("User").has(id) || fault.has("accept-unknown-user") || fault.has(`accept-unknown-user-at-${area}`);
     if (!def || !doc.roles.includes(role) || !stored) throw new Problem(401, "Unauthorized", "Unknown caller.");
     if (!clients.includes(client)) throw new Problem(403, "ClientNotAllowed", "This client cannot use this.");
     return { actor: { id, role, kind: def.actor_kind }, client, now: state.now };
@@ -378,7 +380,9 @@ export function createReference({ doc, handlers, faults = [] }) {
     const remember = key !== undefined && command.idempotency !== "none" && !fault.has("no-replay");
     const slot = JSON.stringify([caller.client, caller.actor.id, name, key]);
     // A default that is the day or the time counts as left out. A retry after midnight is still the same.
-    const same = Object.entries(input).filter(([f]) => sent.has(f) || !isVariable(fields[f]) || fault.has("hash-after-defaults"));
+    const same = Object.entries(input).filter(
+      ([f]) => (sent.has(f) && !fault.has("hash-without-variable-defaults")) || !isVariable(fields[f]) || fault.has("hash-after-defaults"),
+    );
     const hash = createHash("sha256").update(canonicalJson(Object.fromEntries(same))).digest("hex");
     const known = () => {
       const target = loadTarget(caller, command, input);
@@ -441,7 +445,15 @@ export function createReference({ doc, handlers, faults = [] }) {
       .map(([code]) => code);
     if (!fault.has("when-in-written-order")) codes.sort(byCodePoint);
     if (fault.has("when-ignored") || codes.length === 0) return;
-    throw new Problem(command.errors[codes[0]].status, codes[0], "The command cannot be run now.");
+    const { status, when } = command.errors[codes[0]];
+    const compared = JSON.stringify(when);
+    const inputs = Object.keys(scope.input.value).filter((f) => compared.includes(`"input.${f}"`));
+    throw new Problem(
+      status,
+      codes[0],
+      fault.has("when-tells-the-condition") ? compared : "The command cannot be run now.",
+      fault.has("when-names-the-inputs") && inputs.length > 0 ? inputs.map((f) => wrong(f, "value", "Is not possible now.")) : undefined,
+    );
   }
   // A fault: an exists that only sees the rows the caller can read.
   const seesAll = (when, scope) => evaluate(when, scope, fault.has("when-sees-visible-rows") ? visibleTo(scope) : undefined);
@@ -551,7 +563,8 @@ export function createReference({ doc, handlers, faults = [] }) {
       },
       fail(code) {
         const error = command.errors[code];
-        const status = isObject(error) ? error.status : error;
+        const status = isObject(error) && !fault.has("handler-cannot-use-a-when-code") ? error.status : error;
+        if (isObject(status)) throw new Error(`${code} has no status.`);
         if (status === undefined) throw new Error(`${name} has no error ${code}.`);
         throw new Problem(status, code, "The command stopped.");
       },
@@ -761,6 +774,8 @@ export function createReference({ doc, handlers, faults = [] }) {
       if (!r.ok && !fault.has("caller-skips-wrong-input")) return false;
       if (r.ok) value[f] = r.value;
     }
+    if (fault.has("caller-looks-at-options") && Object.entries(fields).some(([f, d]) => d.choice_set && value[f] && !state.options[value[f]]?.active)) return false;
+    if (fault.has("caller-looks-at-files") && Object.entries(fields).some(([f, d]) => d.type === "file" && value[f] && !state.files[value[f]])) return false;
     if (fault.has("caller-fills-defaults")) {
       for (const [f, def] of Object.entries(fields)) value[f] ??= defaultOf(def);
       for (const f of Object.keys(value)) if (value[f] === undefined) delete value[f];
@@ -804,7 +819,7 @@ export function createReference({ doc, handlers, faults = [] }) {
     const scope = scopeFor(caller);
     const names = (items, can) =>
       Object.keys(items ?? {})
-        .filter((n) => (fault.has("caller-ignores-clients") || items[n].clients.some((c) => clients.includes(c))) && can(items[n]))
+        .filter((n) => (fault.has("caller-ignores-clients") || items[n].clients.some((c) => clients.includes(c)) || (items === doc.choice_sets && fault.has("caller-lists-sets-of-other-clients"))) && can(items[n]))
         .sort(byCodePoint);
     const canRead = (v) =>
       canEverAllow(doc.entities[v.from].visibility.row, scope) &&

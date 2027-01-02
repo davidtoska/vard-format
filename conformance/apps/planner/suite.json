@@ -50,6 +50,11 @@
       "id": "{{missing}}",
       "role": "member",
       "client": "web"
+    },
+    "admin_agent": {
+      "id": "{{ada}}",
+      "role": "admin",
+      "client": "assistant"
     }
   },
   "seed": {
@@ -145,7 +150,7 @@
           "created_by_id": null,
           "project_id": "{{north}}",
           "owner_id": "{{kari}}",
-          "category_id": null,
+          "category_id": "{{road}}",
           "title": "paint",
           "status": "open",
           "priority": "high",
@@ -196,7 +201,7 @@
           "created_by_id": null,
           "project_id": "{{north}}",
           "owner_id": "{{ola}}",
-          "category_id": null,
+          "category_id": "{{air}}",
           "title": "lift",
           "status": "open",
           "priority": "low",
@@ -438,8 +443,10 @@
                 "invoice.total",
                 "invoice.units",
                 "project.board",
+                "project.byCreator",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -486,8 +493,10 @@
               "now": "2026-06-15T10:00:00.000Z",
               "views": [
                 "project.board",
+                "project.byCreator",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -559,6 +568,7 @@
               },
               "now": "2026-06-15T10:00:00.000Z",
               "views": [
+                "project.byCreator",
                 "project.list"
               ],
               "commands": [
@@ -625,8 +635,10 @@
               "now": "2026-06-15T10:00:00.000Z",
               "views": [
                 "project.board",
+                "project.byCreator",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -730,6 +742,19 @@
               "choice_sets": []
             }
           }
+        },
+        {
+          "as": "admin_agent",
+          "post": "/caller",
+          "json": {
+            "checks": []
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "choice_sets": []
+            }
+          }
         }
       ]
     },
@@ -781,6 +806,28 @@
           "as": "ghost",
           "post": "/caller",
           "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "ghost",
+          "post": "/options/category",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "ghost",
+          "post": "/files/task.attach/attachment",
+          "headers": {
+            "Content-Type": "text/plain",
+            "Vard-Filename": "note.txt"
+          },
+          "base64": "aGVsbG8=",
           "expect": {
             "status": 401,
             "code": "Unauthorized"
@@ -882,6 +929,51 @@
               "checks": [
                 true,
                 false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.options-and-files-not-looked-at",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "category_id": "{{missing}}"
+                }
+              },
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "category_id": "{{air}}"
+                }
+              },
+              {
+                "command": "task.attach",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "attachment": "{{missing}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                true,
+                true
               ]
             }
           }
@@ -1508,6 +1600,7 @@
                 "project.board",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -1561,6 +1654,7 @@
                 "project.board",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -1815,6 +1909,93 @@
       }
     },
     {
+      "id": "when.does-not-say-what-was-compared",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{dig}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "AlreadyUrgent",
+            "not_in_body": "priority"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{dig}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "AlreadyUrgent",
+            "not_in_body": "normal"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/commands/project.close",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "HasOpenTasks",
+            "not_in_body": "done"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "starts_on": "2026-06-20",
+            "due_on": "2026-06-19"
+          },
+          "expect": {
+            "status": 422,
+            "code": "BadPeriod",
+            "not_in_body": "starts_on"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "starts_on": "2026-06-20",
+            "due_on": "2026-06-19"
+          },
+          "expect": {
+            "status": 422,
+            "code": "BadPeriod",
+            "not_in_body": "due_on"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.handler-stops-with-the-same-code",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/probe.adminsOnly",
+          "json": {},
+          "expect": {
+            "status": 409,
+            "code": "NotForMembers"
+          }
+        }
+      ]
+    },
+    {
       "id": "when.replayed",
       "spec": "spec/3-execution.md#idempotency",
       "steps": [
@@ -1838,6 +2019,7 @@
                 "project.board",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -1869,6 +2051,7 @@
                 "project.board",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -2472,6 +2655,97 @@
             "headers": {
               "Idempotent-Replayed": "true"
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "idempotency.sent-value-with-a-variable-default",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "first"
+          },
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-15",
+              "later": "2026-06-22",
+              "before": "2026-06-08",
+              "at": "2026-06-15T10:00:00.000Z"
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "first"
+          },
+          "json": {
+            "project_id": "{{north}}",
+            "day": "2026-06-20"
+          },
+          "expect": {
+            "status": 422,
+            "code": "IdempotencyKeyReused"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "second"
+          },
+          "json": {
+            "project_id": "{{north}}",
+            "day": "2026-06-20"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-20",
+              "later": "2026-06-22",
+              "before": "2026-06-08",
+              "at": "2026-06-15T10:00:00.000Z"
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "second"
+          },
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "IdempotencyKeyReused"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "second"
+          },
+          "json": {
+            "project_id": "{{north}}",
+            "day": "2026-06-21"
+          },
+          "expect": {
+            "status": 422,
+            "code": "IdempotencyKeyReused"
           }
         }
       ]
@@ -3512,6 +3786,106 @@
       ]
     },
     {
+      "id": "totals.option-of-a-group",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.byCategory",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "category_id": "{{road}}",
+                "tasks": 1,
+                "category": {
+                  "key": "road",
+                  "label": "Highway"
+                }
+              },
+              {
+                "category_id": "{{air}}",
+                "tasks": 1,
+                "category": {
+                  "key": "air",
+                  "label": "Sky"
+                }
+              },
+              {
+                "category_id": null,
+                "tasks": 4,
+                "category": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.hidden-row-of-a-group",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.create",
+          "json": {
+            "name": "West",
+            "code": "W1"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": {
+                "$is": "uuid"
+              }
+            }
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/project.byCreator",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "created_by_id": "{{ada}}",
+                "projects": 1,
+                "created_by": {
+                  "name": "Ada"
+                }
+              },
+              {
+                "created_by_id": null,
+                "projects": 4,
+                "created_by": null
+              }
+            ]
+          }
+        },
+        {
+          "post": "/views/project.byCreator",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "created_by_id": "{{ada}}",
+                "projects": 1,
+                "created_by": null
+              },
+              {
+                "created_by_id": null,
+                "projects": 4,
+                "created_by": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "totals.include-one-object",
       "spec": "spec/3-execution.md#totals",
       "steps": [
@@ -4423,6 +4797,7 @@
                 "project.board",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
@@ -4603,6 +4978,7 @@
                 "project.board",
                 "project.list",
                 "project.tasks",
+                "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
                 "task.dueSoon",
