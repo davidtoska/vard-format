@@ -14,6 +14,13 @@ What a second round of twenty applications showed. There is one new key, and eve
 
 - **`unit` on a field that is an `int`, a `float` or a `decimal`:** what the number is counted in, such as `"NOK"`, `"%"` or `"kg"`. It is for those who read the number, and is never part of the value. `INVALID_TYPE_OPTIONS` is given for a `unit` on another type, and for one with white space at its ends or characters that are not seen.
 
+### Messages
+
+The codes and paths are the same.
+
+- `INVALID_TARGET` for `check_version` on a command that does not write to the entity says why, and what to do.
+- `TYPE_MISMATCH` for two enums says that two enums are never the same type, also with values in common.
+
 ### New in the tests and the package
 
 - `totalFields` gives a sum the `unit` of its field, and the type `FieldLike` names it.

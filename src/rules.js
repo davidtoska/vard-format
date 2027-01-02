@@ -404,11 +404,12 @@ export function checkRules(doc) {
     }
     if (lv && rv) {
       if (kind(lv) !== kind(rv)) {
+        const enums = has(types, lv.type) && has(types, rv.type);
         const pair = [lv.type, rv.type].includes("date") && [node.left.var, node.right.var].includes("request.now");
         err(
           "TYPE_MISMATCH",
           path,
-          `Compares ${lv.type} with ${rv.type}. Both sides must have the same type.${pair ? ' The day of the request is "request.today".' : ""}`,
+          `Compares ${lv.type} with ${rv.type}. Both sides must have the same type${enums ? ", and two enums are never the same, also with values in common" : ""}.${pair ? ' The day of the request is "request.today".' : ""}`,
         );
       }
       return;
@@ -1041,7 +1042,11 @@ export function checkRules(doc) {
           }
         }
         if (check_version && !command.writes[entity]) {
-          err("INVALID_TARGET", pointer(at, "check_version"), `The command does not write to ${entity}.`);
+          err(
+            "INVALID_TARGET",
+            pointer(at, "check_version"),
+            `The command does not write to ${entity}, so there is no version to check. Leave check_version out, or let the command write to ${entity}.`,
+          );
         }
       }
     }
