@@ -119,6 +119,7 @@ const FAULTS = {
   "when-after-options": ["when.before-options"],
   "when-after-handler": ["when.nothing-stored"],
   "when-in-written-order": ["when.first-by-name"],
+  "when-true-before-unknown": ["when.unknown-and-true-are-one-order"],
   "when-ignored": ["when.stops-with-code", "when.exists", "when.input-without-target", "today.in-when"],
   "when-tells-the-condition": ["when.does-not-say-what-was-compared"],
   "when-tells-what-exists": ["when.does-not-say-what-was-compared"],

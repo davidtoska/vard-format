@@ -11,8 +11,8 @@
     "conformance/apps/casework/app.json": "8dbdc3f755876550ebcfe8c69803acc235e51d4d586f3fddad5d557d21d1a545",
     "conformance/apps/casework/handlers.md": "d2476ec57c4786d7d7c5ddbd84b5f8c5234f14ae9bb6ad8cc13dc6319f54879d",
     "conformance/apps/casework/suite.json": "f9af62d410d71235d577e1d732db2e8fccf8b3a4035cbfd3aa1591ed470330f6",
-    "conformance/apps/planner/app.json": "e7b7d92089719ddd294b21bb804af0902eb9b3c72a9a2259f23a4a350c535a1a",
+    "conformance/apps/planner/app.json": "10f49c08ae7c64772c24c15c9213265c7e51dac721087b8534d5577b73925d67",
     "conformance/apps/planner/handlers.md": "43bbbd374ae8a31c7d474a203ccea49ad260cda988760143cce7046c7ac946fc",
-    "conformance/apps/planner/suite.json": "448903b8db8d4ef2f0c6a83857b7b7a211d603f328c0c3949d6c104271dfd8b4"
+    "conformance/apps/planner/suite.json": "4b1f1c22625e40e41a9f8b4b9a260d74846115a7dcf231e0edc7ed8f935f8f63"
   }
 }

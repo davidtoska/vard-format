@@ -1857,6 +1857,36 @@
       ]
     },
     {
+      "id": "when.unknown-and-true-are-one-order",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{wire}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "AlreadyUrgent"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{wire}}",
+              "priority": null,
+              "version": 1,
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        },
+        "events": []
+      }
+    },
+    {
       "id": "when.after-version",
       "spec": "spec/3-execution.md#errors-with-a-condition",
       "steps": [

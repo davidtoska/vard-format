@@ -1544,6 +1544,18 @@
               }
             }
           }
+        },
+        "InProgress": {
+          "status": 409,
+          "when": {
+            "op": "eq",
+            "left": {
+              "var": "target.status"
+            },
+            "right": {
+              "lit": "doing"
+            }
+          }
         }
       },
       "target": {

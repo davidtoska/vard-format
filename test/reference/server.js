@@ -464,10 +464,14 @@ export function createReference({ doc, handlers, faults = [] }) {
   /** Step 8: the errors that say when they apply. Unknown stops too. */
   function checkErrors(command, scope) {
     const stops = (v) => fault.has("when-always-stops") || v === true || (v === null && !fault.has("unknown-when-passes"));
-    const codes = Object.entries(command.errors)
-      .filter(([, e]) => isObject(e) && stops(seesAll(e.when, scope)))
-      .map(([code]) => code);
-    if (!fault.has("when-in-written-order")) codes.sort(byCodePoint);
+    const found = Object.entries(command.errors)
+      .filter(([, e]) => isObject(e))
+      .map(([code, e]) => ({ code, outcome: seesAll(e.when, scope) }))
+      .filter(({ outcome }) => stops(outcome));
+    if (!fault.has("when-in-written-order")) found.sort((a, b) => byCodePoint(a.code, b.code));
+    // A fault: one that is known to be true goes before one that is unknown.
+    if (fault.has("when-true-before-unknown")) found.sort((a, b) => Number(b.outcome === true) - Number(a.outcome === true));
+    const codes = found.map(({ code }) => code);
     if (fault.has("when-ignored") || codes.length === 0) return;
     const { status, when } = command.errors[codes[0]];
     const compared = JSON.stringify(when);

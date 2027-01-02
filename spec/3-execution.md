@@ -98,13 +98,14 @@ The target **must** be protected against changes from other commands until the t
 
 ### Errors with a condition
 
-An error can say when it applies, with a `when`. The command stops when a `when` is true or unknown, and the answer has that code and its status. When several stop it, the code that comes first by Unicode code point is given. The order of keys in a JSON object means nothing, so the order of writing cannot decide.
+An error can say when it applies, with a `when`. Every `when` of the command is evaluated, and the command stops when one of them is true or unknown. The answer has that code and its status. When several stop it, **the code that comes first by Unicode code point is given**, and a condition that is unknown counts as one that is true. The order of keys in a JSON object means nothing, so the order of writing cannot decide.
 
 - A `when` reads what `access` reads: the input with its defaults, the target, the caller and the time. Its `exists` sees stored rows.
 - Unknown stops, as for a `forbid`. A `when` that reads a value that can be `null` usually needs an `is_null` check, and the validator warns about it.
 - The answer **must not** say what was compared. `detail` is a general text.
 - The code tells a caller whom `access` allows that the condition is true, also when it reads what they may not read.
 - A handler may still stop with the same code.
+- To let one error go before another, name it so that it comes first, or write in the second that the first does not apply.
 
 ### Writes
 
