@@ -55,6 +55,11 @@
       "id": "{{ada}}",
       "role": "admin",
       "client": "assistant"
+    },
+    "signed_in_as_public": {
+      "id": "{{kari}}",
+      "role": "member",
+      "client": "public"
     }
   },
   "seed": {
@@ -839,6 +844,50 @@
       ]
     },
     {
+      "id": "caller.credentials-for-an-anonymous-client",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "as": "signed_in_as_public",
+          "post": "/views/project.list",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "signed_in_as_public",
+          "post": "/commands/message.send",
+          "json": {
+            "text": "x"
+          },
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "signed_in_as_public",
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "signed_in_as_public",
+          "post": "/options/category",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
       "id": "can.owner-only",
       "spec": "spec/4-http.md#what-the-caller-can-use",
       "steps": [
@@ -1526,6 +1575,52 @@
       ]
     },
     {
+      "id": "can.too-many-of-the-wrong-form",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": {
+              "$repeat": 1001,
+              "value": {}
+            }
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "checks",
+                "rule": "max_items",
+                "limit": 1000
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {}
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "checks",
+                "rule": "type"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "can.changes-nothing",
       "spec": "spec/4-http.md#what-the-caller-can-use",
       "steps": [
@@ -1948,7 +2043,31 @@
           "expect": {
             "status": 409,
             "code": "HasOpenTasks",
-            "not_in_body": "done"
+            "not_in_body": "t.status"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/commands/project.close",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "HasOpenTasks",
+            "not_in_body": "neq"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/commands/project.close",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "HasOpenTasks",
+            "not_in_body": "\"done"
           }
         },
         {
@@ -2628,6 +2747,66 @@
               "before": "2026-01-09",
               "at": "2026-02-01T00:00:00.000Z"
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.name-that-every-object-has",
+      "spec": "spec/1-format.md#names",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-15",
+              "later": "2026-06-22",
+              "before": "2026-06-08",
+              "at": "2026-06-15T10:00:00.000Z"
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}",
+            "constructor": "Ada"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-15",
+              "later": "2026-06-22",
+              "before": "2026-06-08",
+              "at": "2026-06-15T10:00:00.000Z",
+              "constructor": "Ada"
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/constructor",
+          "json": {},
+          "expect": {
+            "status": 404,
+            "code": "UnknownOperation"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/files/constructor/constructor",
+          "text": "x",
+          "expect": {
+            "status": 404,
+            "code": "UnknownOperation"
           }
         }
       ]

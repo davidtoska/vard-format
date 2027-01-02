@@ -420,7 +420,7 @@ export function checkRules(doc) {
       err("INVARIANT_EXISTS", path, "An invariant only sees its own row, so it cannot use exists.");
       return;
     }
-    let entity = scope.entities[node.root];
+    let entity = has(scope.entities, node.root) ? scope.entities[node.root] : null;
     if (!entity) {
       err(
         "UNKNOWN_VARIABLE",
@@ -522,7 +522,7 @@ export function checkRules(doc) {
   function nullableRead(node, scope, path, message) {
     for (const [v, sub] of readVariables(node)) {
       const [root, name] = v.split(".");
-      const field = scope.fields[root]?.[name];
+      const field = has(scope.fields, root) && has(scope.fields[root], name) ? scope.fields[root][name] : null;
       // An input with a default is filled in before access is checked, so it is never missing.
       const missing = field?.optional && field.default === undefined;
       if (root !== "actor" && (field?.nullable || missing)) warn("NULLABLE_IN_FORBID", path + sub, message(v));
@@ -969,7 +969,7 @@ export function checkRules(doc) {
       );
     }
     for (const [f, def] of Object.entries(command.input)) {
-      const anonymous = command.clients.some((c) => doc.clients[c]?.auth === "none");
+      const anonymous = command.clients.some((c) => has(doc.clients, c) && doc.clients[c].auth === "none");
       if (def.type === "file" && anonymous) {
         err(
           "ANONYMOUS_FILE",

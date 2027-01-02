@@ -92,6 +92,8 @@ const FAULTS = {
   "no-start-options": ["options.start-values", "options.start-value-can-be-used"],
   "start-options-overwrite": ["options.start-value-not-changed"],
   "accept-unknown-user": ["caller.not-a-stored-user", "file.download-not-a-stored-user"],
+  "accept-credentials-for-an-anonymous-client": ["caller.credentials-for-an-anonymous-client"],
+  "names-from-the-prototype": ["value.name-that-every-object-has"],
   "accept-unknown-user-at-options": ["caller.not-a-stored-user"],
   "accept-unknown-user-at-files": ["caller.not-a-stored-user", "file.download-not-a-stored-user"],
   "accept-bad-utf8": ["body.bad-utf8"],
@@ -117,6 +119,7 @@ const FAULTS = {
   "when-in-written-order": ["when.first-by-name"],
   "when-ignored": ["when.stops-with-code", "when.exists", "when.input-without-target", "today.in-when"],
   "when-tells-the-condition": ["when.does-not-say-what-was-compared"],
+  "when-tells-what-exists": ["when.does-not-say-what-was-compared"],
   "when-names-the-inputs": ["when.does-not-say-what-was-compared"],
   "handler-cannot-use-a-when-code": ["when.handler-stops-with-the-same-code"],
   "when-always-stops": ["when.passes"],
@@ -153,6 +156,7 @@ const FAULTS = {
   "caller-reads-hidden-row": ["can.allow-hidden-tells-nothing"],
   "caller-takes-any-form": ["can.wrong-form-is-422"],
   "caller-without-limit": ["can.too-many-is-422"],
+  "caller-reads-checks-before-the-limit": ["can.too-many-of-the-wrong-form"],
   "caller-changes-rows": ["can.changes-nothing"],
 };
 for (const [fault, ids] of Object.entries(FAULTS)) {

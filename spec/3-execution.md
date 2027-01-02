@@ -136,7 +136,12 @@ An invariant is broken when it is false. An unknown outcome does not break it.
 
 What the answer may say about the row is in [chapter 4](4-http.md#errors).
 
-A service **must not** run with stored rows that hold a value its enum does not have. Another rule that has become stricter is checked the next time a row is stored.
+A service **must not** run with stored rows that hold a value its enum does not have. When another rule has become stricter, rows that are already stored may break it. They are checked the next time they are stored:
+
+- The first rule in the table is about one value. An update checks it on the fields that the handler sets, also when it sets the value that is already there. An update **must not** fail because a field it does not set breaks it.
+- The other rules are about the whole row. They are checked for all of it every time it is stored, whatever the update sets, and also when a deletion sets one of its fields to `null`.
+
+A service may instead refuse to run until such rows are put right.
 
 ### Deleting
 

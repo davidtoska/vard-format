@@ -76,7 +76,7 @@ export function createEvaluator(doc, store, faults = new Set()) {
     if (Object.hasOwn(node, "lit")) return { value: node.lit, type: null };
     const [root, name] = node.var.split(".");
     if (node.var === "request.today") return { value: today(scope.request.value.now, node.days), type: "date" };
-    return { value: scope[root].value[name] ?? null, type: scope[root].fields[name].type };
+    return { value: (Object.hasOwn(scope[root].value, name) ? scope[root].value[name] : null) ?? null, type: scope[root].fields[name].type };
   }
 
   /** `read` decides how a related row looks to the caller. Policies see rows as they are. */

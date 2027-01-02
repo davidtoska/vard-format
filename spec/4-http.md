@@ -24,6 +24,7 @@ An address that does not exist gives `404 UnknownOperation`. The wrong method gi
 How a caller signs in is outside the format. The result is a client, a `User` id and a role.
 
 - A role that is not in `roles`, an `id` that is no stored `User`, or credentials that are not valid, give `401 Unauthorized`, at every address.
+- Credentials that name a client with `auth: "none"` are not valid, also when they have the `id` of a stored `User`. Only a caller without credentials is anonymous.
 - Without credentials the caller is anonymous if the operation lists an anonymous client. Otherwise the answer is `401 Unauthorized`.
 - A client that the operation does not list gets `403 ClientNotAllowed`.
 
@@ -76,7 +77,7 @@ The body is the input. The key, if any, is in the header `Idempotency-Key`.
 { "checks": [{ "command": "task.finish", "input": { "task_id": "..." } }] }
 ```
 
-`checks` is optional, with at most 1000 of them, and so is `input`. Any other form of the body is `422 ValidationError` at `checks`, or at the key that is not known.
+`checks` is optional, with at most 1000 of them, and so is `input`. Any other form of the body is `422 ValidationError` at `checks`, or at the key that is not known. The `rule` is `max_items` when `checks` is a list with too many, whatever is in it: a service does not need to read a list that is too long. When `checks` is wrong in another way, it is `type`.
 
 ```json
 {

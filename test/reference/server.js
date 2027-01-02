@@ -35,6 +35,8 @@ const SIGNATURES = [
 
 export function createReference({ doc, handlers, faults = [] }) {
   const fault = new Set(faults);
+  /** A value that was given under this name. Every object has a `constructor`, and that is a valid name. */
+  const own = (o, name) => (fault.has("names-from-the-prototype") || Object.hasOwn(o ?? {}, name) ? o?.[name] : undefined);
   let state;
   const reset = (seed = {}) => {
     state = { now: seed.now ?? "2026-01-01T00:00:00.000Z", rows: {}, options: {}, files: {}, events: [], replies: {} };
@@ -43,7 +45,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       for (const given of seed.rows?.[entity] ?? []) {
         const row = {};
         for (const name of Object.keys(entityFields(doc, entity))) {
-          const v = given[name] ?? null;
+          const v = own(given, name) ?? null;
           row[name] = isObject(v) && v.content_base64 !== undefined ? seedFile(v) : v;
         }
         state.rows[entity].set(row.id, row);
@@ -83,7 +85,7 @@ export function createReference({ doc, handlers, faults = [] }) {
   function canSeeField(caller, entity, row, field) {
     const v = doc.entities[entity].visibility;
     if (field === "id" || v.open.includes(field)) return true;
-    const policy = v.fields?.[field];
+    const policy = own(v.fields, field);
     return Boolean(policy) && allows(policy, scopeFor(caller, { row: rowEntry(entity, row) }));
   }
 
@@ -133,7 +135,7 @@ export function createReference({ doc, handlers, faults = [] }) {
         item[name] = project(caller, target, groups(target, rows, inc)[0], inc, params);
       } else {
         if (inc.totals) rows.splice(0, rows.length, ...groups(target, rows, inc));
-        const by = (inc.sort_by ?? []).filter((s) => !fault.has("include-sorts-by-fields-only") || !inc.totals?.[s.field]);
+        const by = (inc.sort_by ?? []).filter((s) => !fault.has("include-sorts-by-fields-only") || !own(inc.totals, s.field));
         rows.sort(order(target, by, inc));
         item[name] = rows.slice(0, inc.limit ?? 50).map((r) => project(caller, target, r, inc, params));
       }
@@ -227,10 +229,12 @@ export function createReference({ doc, handlers, faults = [] }) {
       return { actor: { id: null, role: null, kind: "anonymous" }, client: anonymous, now: state.now };
     }
     const { id, role, client } = JSON.parse(header);
-    const def = doc.clients[client];
+    const def = own(doc.clients, client);
     const area = req.url.split("/")[1];
     const stored = store.rows("User").has(id) || fault.has("accept-unknown-user") || fault.has(`accept-unknown-user-at-${area}`);
-    if (!def || !doc.roles.includes(role) || !stored) throw new Problem(401, "Unauthorized", "Unknown caller.");
+    // Who signs in is not anonymous, so no credentials can name such a client.
+    const signsIn = def?.auth !== "none" || fault.has("accept-credentials-for-an-anonymous-client");
+    if (!def || !signsIn || !doc.roles.includes(role) || !stored) throw new Problem(401, "Unauthorized", "Unknown caller.");
     if (!clients.includes(client)) throw new Problem(403, "ClientNotAllowed", "This client cannot use this.");
     return { actor: { id, role, kind: def.actor_kind }, client, now: state.now };
   }
@@ -249,9 +253,10 @@ export function createReference({ doc, handlers, faults = [] }) {
     const errors = Object.keys(given)
       .filter((k) => !Object.hasOwn(fields, k))
       .map((k) => unknownKey(prefix + k));
-    const values = {};
+    // Without a prototype, also for the handler: an input that was left out is then not there.
+    const values = Object.create(null);
     for (const [name, def] of Object.entries(fields)) {
-      let v = given[name];
+      let v = own(given, name);
       if (v === undefined) v = defaultOf(def);
       if (v === undefined && def.optional) continue;
       const r = parseValue(def, v, doc.types);
@@ -355,7 +360,7 @@ export function createReference({ doc, handlers, faults = [] }) {
   function readCursor(cursor, name, sort, last) {
     try {
       const c = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
-      if (c.name === name && JSON.stringify(c.sort) === JSON.stringify(sort) && last.every((f) => c.after[f] !== undefined)) return c.after;
+      if (c.name === name && JSON.stringify(c.sort) === JSON.stringify(sort) && last.every((f) => own(c.after, f) !== undefined)) return c.after;
     } catch {}
     throw new Problem(422, "InvalidCursor", "The cursor does not belong to this view and sort order.");
   }
@@ -421,12 +426,13 @@ export function createReference({ doc, handlers, faults = [] }) {
       checkOptions(command.input, input);
       if (fault.has("when-after-options")) checkErrors(command, scope);
       checkFiles(caller, name, command.input, input);
-      const result = (await handlers[name]?.(handlerContext(caller, name, input, sent, target))) ?? {};
+      const result = (await own(handlers, name)?.(handlerContext(caller, name, input, sent, target))) ?? {};
       if (fault.has("when-after-handler")) checkErrors(command, scope);
       const data = {};
       for (const [f, def] of Object.entries(command.output)) {
-        if (result[f] === undefined && def.optional) continue;
-        const r = parseValue(def, result[f], doc.types);
+        const v = own(result, f);
+        if (v === undefined && def.optional) continue;
+        const r = parseValue(def, v, doc.types);
         if (!r.ok) throw new Error(`Output ${f}: ${r.message}`);
         data[f] = r.value;
       }
@@ -450,11 +456,12 @@ export function createReference({ doc, handlers, faults = [] }) {
     if (fault.has("when-ignored") || codes.length === 0) return;
     const { status, when } = command.errors[codes[0]];
     const compared = JSON.stringify(when);
+    const tells = fault.has("when-tells-the-condition") || (fault.has("when-tells-what-exists") && when.op === "exists");
     const inputs = Object.keys(scope.input.value).filter((f) => compared.includes(`"input.${f}"`));
     throw new Problem(
       status,
       codes[0],
-      fault.has("when-tells-the-condition") ? compared : "The command cannot be run now.",
+      tells ? compared : "This cannot be done now.",
       fault.has("when-names-the-inputs") && inputs.length > 0 ? inputs.map((f) => wrong(f, "value", "Is not possible now.")) : undefined,
     );
   }
@@ -521,9 +528,9 @@ export function createReference({ doc, handlers, faults = [] }) {
           mayWrite("create", Object.keys(values));
           const row = { id: randomUUID(), created_at: state.now, updated_at: state.now, version: 1 };
           for (const [f, def] of Object.entries(entityFields(doc, entity))) {
-            if (f in row) continue;
+            if (own(row, f) !== undefined) continue;
             if (f === "created_by_id") row[f] = caller.actor.id;
-            else row[f] = storable(f, def, values[f] === undefined ? startOf(def) : values[f], mine);
+            else row[f] = storable(f, def, own(values, f) === undefined ? startOf(def) : values[f], mine);
           }
           save(entity, row, mine);
           return row.id;
@@ -565,7 +572,7 @@ export function createReference({ doc, handlers, faults = [] }) {
         state.events.push({ name: event, payload: checked });
       },
       fail(code) {
-        const error = command.errors[code];
+        const error = own(command.errors, code);
         const status = isObject(error) && !fault.has("handler-cannot-use-a-when-code") ? error.status : error;
         if (isObject(status)) throw new Error(`${code} has no status.`);
         if (status === undefined) throw new Error(`${name} has no error ${code}.`);
@@ -772,7 +779,7 @@ export function createReference({ doc, handlers, faults = [] }) {
     if (!command) return fault.has("caller-takes-unknown-commands");
     if (!fault.has("caller-ignores-clients") && !command.clients.some((c) => clients.includes(c))) return false;
     const fields = commandInput(doc, name);
-    const value = {};
+    const value = Object.create(null);
     for (const [f, v] of Object.entries(given)) {
       const r = Object.hasOwn(fields, f) ? parseValue(fields[f], v, doc.types) : { ok: false };
       if (!r.ok && !fault.has("caller-skips-wrong-input")) return false;
@@ -810,12 +817,14 @@ export function createReference({ doc, handlers, faults = [] }) {
       typeof c.command === "string" &&
       (c.input === undefined || isObject(c.input)) &&
       Object.keys(c).every((k) => ["command", "input"].includes(k));
+    // The number comes first, so that a list of any length is never read.
+    const first = () => !fault.has("caller-reads-checks-before-the-limit") || checks.every(well);
+    if (Array.isArray(checks) && checks.length > MAX_CHECKS && first() && !fault.has("caller-without-limit")) {
+      throw invalid([wrong("checks", "max_items", `Must have at most ${MAX_CHECKS} checks.`, { limit: MAX_CHECKS })]);
+    }
     if (!Array.isArray(checks) || !checks.every(well)) {
       if (!fault.has("caller-takes-any-form")) throw invalid([wrong("checks", "type", "Must be a list of { command, input }.")]);
       return { status: 200, json: {} };
-    }
-    if (checks.length > MAX_CHECKS && !fault.has("caller-without-limit")) {
-      throw invalid([wrong("checks", "max_items", `Must have at most ${MAX_CHECKS} checks.`, { limit: MAX_CHECKS })]);
     }
     // Without credentials, a caller is from any client that is anonymous.
     const anonymous = caller.actor.kind === "anonymous";
@@ -878,10 +887,10 @@ export function createReference({ doc, handlers, faults = [] }) {
     if (area === "options" && Object.hasOwn(doc.choice_sets ?? {}, rest[0] ?? "")) {
       if (one || (rest.length === 2 && ["create", "update"].includes(rest[1]))) return post(() => options(req, body, ...rest));
     }
-    if (area === "files" && rest.length === 2 && doc.commands[rest[0]]?.input[rest[1]]?.type === "file") {
+    if (area === "files" && rest.length === 2 && own(own(doc.commands, rest[0])?.input, rest[1])?.type === "file") {
       return post(() => upload(req, body, ...rest));
     }
-    if (area === "files" && rest.length === 3 && doc.entities[rest[0]]?.fields[rest[2]]?.type === "file") {
+    if (area === "files" && rest.length === 3 && own(own(doc.entities, rest[0])?.fields, rest[2])?.type === "file") {
       if (req.method !== "GET") throw new Problem(405, "MethodNotAllowed", "Use GET.");
       return download(req, ...rest);
     }

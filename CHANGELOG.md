@@ -37,11 +37,11 @@ What twenty applications needed and the format could not say, and an answer to e
 
 ### New in the tests and the package
 
-- **A third test app, `planner`, with 105 HTTP tests,** and one new test in each of the old apps: 242 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
+- **A third test app, `planner`, with 108 HTTP tests,** and one new test in each of the old apps: 245 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
 - **A new test hook, `POST /_conformance/now`,** that moves the clock. `reset` also adds the options that choice sets start with.
 - **The test files** can say `errors`, `at` and `$repeat`. A runner of your own must know them.
 - `planner` has a `forbid` that can be unknown, and three warnings because of that. Until now an implementation that let an unknown `forbid` through passed every test.
-- 210 documents for testing validators, up from 122.
+- 212 documents for testing validators, up from 122.
 - **New export `totalFields`.** `parseValue` gives `rule`, `limit` and `item` beside `message`. The type `FieldLike` names `default`, `references` and `choice_set`.
 - Messages for words an author may guess: `group_by` and `aggregate` (`totals`), `timezone` (`time_zone`) and `seed` (`options`).
 
@@ -66,6 +66,14 @@ What twenty applications needed and the format could not say, and an answer to e
 - Every export in `src/index.d.ts` has a comment, so an editor shows what it does.
 - Eight of the old documents for testing validators replaced the `where` of the base view and left its param unread. They now remove the param too, and give the one finding they did before.
 
+### After the first application on this version
+
+- **Names that every JavaScript object has,** such as `constructor` and `toString`, are valid, and chapter 1 now says so. The validator threw an error on an `exists` with `"root": "constructor"`, and now gives `UNKNOWN_VARIABLE`. The server in `test/reference` took them for something that was sent or declared. `probe.values` in `planner` has such an input and output, which its handler returns like the others.
+- **A rule that has become stricter:** an update never fails because a field it does not set breaks a limit on one value. Uniqueness, references and invariants are checked for the whole row. A service may instead refuse to run until the rows are put right.
+- **Credentials that name a client with `auth: "none"`** give `401 Unauthorized` at every address, also with the `id` of a stored `User`. Before, the text did not say it.
+- **Too many `checks` in `POST /caller`** is `max_items`, whatever is in the list.
+- **`when.does-not-say-what-was-compared`** no longer refuses a harmless answer such as "This cannot be done now." It looks for the path, the operator and the quoted value of the condition.
+
 ### The open questions, answered
 
 These are all the questions under 0.1.0, 0.2.0, 0.3.0 and the issues 4 to 7.
@@ -73,7 +81,7 @@ These are all the questions under 0.1.0, 0.2.0, 0.3.0 and the issues 4 to 7.
 **Settled:**
 
 - **`null in []`** is unknown.
-- **Limits on stored data** hold for what is stored from now on. A rule that has become stricter is checked the next time a row is stored. The exception is an enum: a service must not run with rows that hold a value its enum does not have.
+- **Limits on stored data** hold for what is stored from now on. A rule that has become stricter is checked the next time a row is stored: a limit on one value only for the fields that the handler sets, and a rule about the row, such as an invariant, for all of it. The exception is an enum: a service must not run with rows that hold a value its enum does not have.
 - **The upload address** stays, and `create` still lists fields.
 - **Names of extensions** have no hyphen.
 - **The same caller of a file** is the same client and `actor.id`, as for an idempotency key.

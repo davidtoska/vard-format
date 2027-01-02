@@ -95,7 +95,8 @@ function check(node, value, path, out) {
           `"${value}" is a path to a related row. A variable names one field of one row, such as row.owner_id. A field of a related row is read with "exists".`,
         );
       }
-      const form = FORMS[path.slice(path.lastIndexOf("/") + 1)];
+      const key = path.slice(path.lastIndexOf("/") + 1);
+      const form = Object.hasOwn(FORMS, key) ? FORMS[key] : null;
       report(`"${value}" does not have the right form${form ? `. ${form}` : ` (${node.pattern}).`}`);
     }
   } else if (typeof value === "number") {

@@ -124,7 +124,7 @@ function parseScalar(field, value, types) {
     case "json":
       return good(value);
     default: {
-      const values = types?.[type]?.values ?? [];
+      const values = (Object.hasOwn(types ?? {}, type) && types[type].values) || [];
       return text && values.includes(value)
         ? good(value)
         : bad(`Must be one of: ${values.join(", ")}.`);

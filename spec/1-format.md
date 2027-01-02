@@ -39,7 +39,7 @@ The JSON Schema in [`schema/vard-1.schema.json`](../schema/vard-1.schema.json) d
 | Port methods | `camelCase` | `sendMail` |
 | Enum values | letters, digits and `_`, starting with a letter | `in_progress`, `NOK` |
 
-Names have at most 60 characters. Groups are recommended because they sort everything about tasks together, but they have no meaning of their own. How names become tables, columns and types is up to the implementation. Two operations whose names differ only by the dot or by upper and lower case are not allowed, since they would become the same name in code.
+Names have at most 60 characters. Groups are recommended because they sort everything about tasks together, but they have no meaning of their own. Every name with the right form can be used, also one that means something in a programming language or a database, such as `constructor` or `order`. How names become tables, columns and types is up to the implementation. Two operations whose names differ only by the dot or by upper and lower case are not allowed, since they would become the same name in code.
 
 ## Clients
 

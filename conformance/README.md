@@ -91,4 +91,4 @@ Each case in `validation/cases.json` changes `validation/base.json` with a JSON 
 
 ## Not covered
 
-The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover several copies of a service that start at once with the same start options, or a time zone that the service does not know. The standard still applies to these, and an implementation must test them itself.
+The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover several copies of a service that start at once with the same start options, a time zone that the service does not know, or rows that were stored before a rule became stricter, which a service may refuse to run with. The standard still applies to these, and an implementation must test them itself.

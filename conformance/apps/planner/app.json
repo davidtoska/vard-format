@@ -1811,6 +1811,10 @@
           "default": {
             "var": "request.now"
           }
+        },
+        "constructor": {
+          "type": "string",
+          "optional": true
         }
       },
       "output": {
@@ -1829,6 +1833,10 @@
         },
         "at": {
           "type": "timestamp"
+        },
+        "constructor": {
+          "type": "string",
+          "optional": true
         }
       },
       "errors": {},

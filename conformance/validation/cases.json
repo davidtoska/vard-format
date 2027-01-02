@@ -4767,5 +4767,236 @@
         }
       }
     ]
+  },
+  {
+    "name": "names that every JavaScript object has",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/clients/constructor",
+        "value": {
+          "label": "Other",
+          "auth": "bearer",
+          "actor_kind": "service"
+        }
+      },
+      {
+        "op": "add",
+        "path": "/roles/-",
+        "value": "constructor"
+      },
+      {
+        "op": "add",
+        "path": "/choice_sets/constructor",
+        "value": {
+          "clients": [
+            "constructor"
+          ],
+          "managed_by_roles": [
+            "constructor"
+          ],
+          "options": [
+            {
+              "key": "constructor",
+              "label": "Constructor"
+            }
+          ]
+        }
+      },
+      {
+        "op": "add",
+        "path": "/types/TaskStatus/values/-",
+        "value": "toString"
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/constructor_id",
+        "value": {
+          "type": "uuid",
+          "nullable": true,
+          "references": "User"
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/User/fields/constructor",
+        "value": {
+          "type": "string"
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/User/visibility/fields",
+        "value": {
+          "constructor": {
+            "permit": [
+              {
+                "lit": true
+              }
+            ],
+            "forbid": []
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/User/invariants",
+        "value": {
+          "constructor": {
+            "op": "neq",
+            "left": {
+              "var": "row.constructor"
+            },
+            "right": {
+              "lit": "-"
+            }
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "constructor_id"
+      },
+      {
+        "op": "add",
+        "path": "/views/toString",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "constructor"
+          ],
+          "params": {
+            "constructor": {
+              "type": "string"
+            }
+          },
+          "where": {
+            "op": "exists",
+            "root": "row",
+            "relation": "constructor",
+            "alias": "constructor",
+            "where": {
+              "op": "eq",
+              "left": {
+                "var": "constructor.constructor"
+              },
+              "right": {
+                "var": "param.constructor"
+              }
+            }
+          },
+          "fields": [
+            "id"
+          ],
+          "include": {
+            "constructor": {
+              "fields": [
+                "constructor"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/views/valueOf",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "status"
+          ],
+          "totals": {
+            "constructor": {
+              "op": "count"
+            }
+          },
+          "sort_by": [
+            "constructor"
+          ]
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/constructor",
+        "value": {
+          "access": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "input.constructor"
+                },
+                "right": {
+                  "lit": "x"
+                }
+              }
+            ],
+            "forbid": []
+          },
+          "clients": [
+            "constructor"
+          ],
+          "idempotency": "none",
+          "input": {
+            "constructor": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "constructor": {
+              "type": "string"
+            }
+          },
+          "errors": {},
+          "reads": [],
+          "writes": {},
+          "emits": []
+        }
+      },
+      {
+        "op": "add",
+        "path": "/ports/Mailer/methods/toString",
+        "value": {
+          "input": {
+            "constructor": {
+              "type": "string"
+            }
+          },
+          "output": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "an exists from a row that only has the name of something every object has",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/views/task.list/where/root"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "exists",
+          "root": "constructor",
+          "relation": "owner",
+          "alias": "o",
+          "where": {
+            "lit": true
+          }
+        }
+      }
+    ]
   }
 ]
