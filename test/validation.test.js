@@ -353,3 +353,34 @@ test("null in an empty list is unknown, so a rule on it denies an anonymous clie
   ]);
   assert.deepEqual(Object.keys(found), ["CLIENT_ALWAYS_DENIED /commands/task.create/clients/1"]);
 });
+
+test("the messages about a unit say where it can be, and what it can have", () => {
+  const unit = (field, value) => messages([{ op: "add", path: `/entities/Task/fields/${field}/unit`, value }])[`INVALID_TYPE_OPTIONS /entities/Task/fields/${field}/unit`];
+  assert.equal(unit("title", "NOK"), 'Only a number can have "unit": an int, a float or a decimal.');
+  const bad = "A unit is a short text on one line, with no space at its ends and no characters that are not seen.";
+  for (const value of [" kr", "kr ", "\u00a0kr", "kr\n", "\n", "k\nr", "k\u0000r", "N\u202eOK", "k\u200br", "k\u2028r", "k\u2029r", "\ud800"]) assert.equal(unit("hours", value), bad, JSON.stringify(value));
+  for (const value of ["NOK", "%", "km/h", "m²", "per day", "per\u00a0day"]) assert.equal(unit("hours", value), undefined, value);
+});
+
+test("check_version on a command that does not write to the entity says why it cannot be there", () => {
+  const found = messages([{ op: "replace", path: "/commands/task.finish/writes", value: {} }]);
+  assert.deepEqual(found, {
+    "INVALID_TARGET /commands/task.finish/target/check_version":
+      "The command does not write to Task, so there is no version to check. Leave check_version out, or let the command write to Task.",
+  });
+});
+
+test("two enums are never the same type, and the message says so", () => {
+  const at = "/commands/task.finish/access/permit/0";
+  const compare = (type) => messages([
+    { op: "add", path: "/types/FinalStatus", value: { values: ["done"] } },
+    { op: "add", path: "/commands/task.finish/input/status", value: { type } },
+    { op: "replace", path: at, value: { op: "eq", left: { var: "input.status" }, right: { var: "target.status" } } },
+  ]);
+  assert.deepEqual(compare("FinalStatus"), {
+    [`TYPE_MISMATCH ${at}`]: "Compares FinalStatus with TaskStatus. Both sides must have the same type, and two enums are never the same, also with values in common.",
+  });
+  // One enum and something else gets no word about enums.
+  assert.deepEqual(compare("string"), { [`TYPE_MISMATCH ${at}`]: "Compares string with TaskStatus. Both sides must have the same type." });
+  assert.deepEqual(compare("TaskStatus"), {});
+});

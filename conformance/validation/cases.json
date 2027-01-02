@@ -4998,5 +4998,211 @@
         }
       }
     ]
+  },
+  {
+    "name": "a unit on a decimal",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "NOK"
+      }
+    ]
+  },
+  {
+    "name": "a unit on an int that is an input",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/share",
+        "value": {
+          "type": "int",
+          "unit": "%"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a unit on a float that is an output",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/output/distance",
+        "value": {
+          "type": "float",
+          "unit": "kg"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a unit with a sign in it",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "km/h"
+      }
+    ]
+  },
+  {
+    "name": "a unit with a raised digit",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "m²"
+      }
+    ]
+  },
+  {
+    "name": "a unit with a space inside it",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "per day"
+      }
+    ]
+  },
+  {
+    "name": "a unit of 20 characters outside the first plane of Unicode",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀𝛀"
+      }
+    ]
+  },
+  {
+    "name": "a unit on a string",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/title/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/title/unit",
+        "value": "NOK"
+      }
+    ]
+  },
+  {
+    "name": "a unit on an input that is a date",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/commands/task.create/input/share/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/share",
+        "value": {
+          "type": "date",
+          "unit": "days"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a unit that starts with a space",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/hours/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": " kr"
+      }
+    ]
+  },
+  {
+    "name": "a unit that ends with a space",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/hours/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "kr "
+      }
+    ]
+  },
+  {
+    "name": "a unit that is a line break",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/hours/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "\n"
+      }
+    ]
+  },
+  {
+    "name": "a unit with a character that turns the text around it",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/hours/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "N\u202eOK"
+      }
+    ]
+  },
+  {
+    "name": "a unit that is empty",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/entities/Task/fields/hours/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "a unit of 21 characters",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/entities/Task/fields/hours/unit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/hours/unit",
+        "value": "xxxxxxxxxxxxxxxxxxxxx"
+      }
+    ]
   }
 ]

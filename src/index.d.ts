@@ -46,6 +46,8 @@ export interface FieldLike {
   choice_set?: string;
   /** The number of decimals of a `decimal`. */
   scale?: number;
+  /** What a number is counted in, such as "NOK", "%" or "kg". It is shown beside the number, and is not part of it. */
+  unit?: string;
   constraints?: {
     min_len?: number;
     max_len?: number;
@@ -85,8 +87,8 @@ export function entityFields(doc: VardDocument, entity: string): Record<string, 
 /** All relations of an entity by name: from its references, its options, and `relations`. */
 export function entityRelations(doc: VardDocument, entity: string): Record<string, Relation>;
 /**
- * The totals of a view or an include as fields, by name: `int` for a count, and the type and `scale`
- * of the field for a sum. `entity` is the one the rows come from, and `node` the view or the include.
+ * The totals of a view or an include as fields, by name: `int` for a count, and the type, `scale`
+ * and `unit` of the field for a sum. `entity` is the one the rows come from, and `node` the view or the include.
  */
 export function totalFields(doc: VardDocument, entity: string, node: Record<string, any>): Record<string, FieldLike>;
 /** The input of a command, with `expected_version` when the target has `check_version`. */

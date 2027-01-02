@@ -14,7 +14,7 @@ For those who make a generator or a server, in any language. The [standard](../s
 In JavaScript, install the package. In other languages, fetch the files from a version tag, so that they never change under you:
 
 ```text
-https://raw.githubusercontent.com/davidtoska/vard-format/v0.4.0/schema/vard-1.schema.json
+https://raw.githubusercontent.com/davidtoska/vard-format/v0.5.0/schema/vard-1.schema.json
 ```
 
 The HTTP tests need Node.js where they run, but not where your server runs. The [test files](../conformance/README.md#the-test-files) are JSON, so you can also write a runner in your own language.
@@ -45,7 +45,7 @@ The apps `staff` and `casework` cover steps 1 to 7, and `planner` the rest.
 ## Easy to get wrong
 
 - **Filtering on hidden fields.** A filter must see a field the caller cannot read as `null`. Otherwise a salary can be found by trying `min_salary` until the row disappears. The same goes for sorting and cursors.
-- **Unknown is not false.** `row.owner_id != actor.id` is unknown when the owner is `null`, and an unknown `forbid` forbids. Languages without three outcomes need their own evaluation. SQL has it, but remember that `WHERE NOT (unknown)` also drops the row. An unknown `when` of an error stops the command too. A mistake here gives more access, not less.
+- **Unknown is not false.** `row.owner_id != actor.id` is unknown when the owner is `null`, and an unknown `forbid` forbids. Languages without three outcomes need their own evaluation. SQL has it, but remember that `WHERE NOT (unknown)` also drops the row. An unknown `when` of an error stops the command too, and takes its place in the order of the codes as one that is true: evaluate every `when` before you choose the code. A mistake here gives more access, not less.
 - **The order of the checks.** If the version is checked before access, `409` tells a stranger that the row exists.
 - **A missing row and a hidden row** must give exactly the same answer, down to the text. With `allow_hidden` they do not: a caller that `access` refuses gets `403` for a row that exists and `404` for one that does not.
 - **Not known is not `null`.** In `/caller`, an input that was not sent can be anything. Taking it as `null` makes its comparisons unknown, and the button is gone from the screen. One way is to compile each condition to two questions, *can it be true* and *can it be false*. A comparison that reads something not known answers yes to both. An `and` can be true when all its parts can, and false when one of them can. An `or` is the opposite, and `not` swaps the two questions.
@@ -58,7 +58,7 @@ The apps `staff` and `casework` cover steps 1 to 7, and `planner` the rest.
 - **A default that is today, and a repeated request.** Compare the inputs before such a default is filled in. Otherwise a retry after midnight is refused, and the client sends the command once more with a new key.
 - **Decimals.** Never pass them through a float. A sum can have more than 18 digits, also when it is sorted by and in a cursor.
 - **`null` in a cursor.** A sum that is left out sorts as `null`, and so does a group without a value. In SQL a comparison with `null` is unknown, so the groups after such a cursor are easily lost.
-- **Totals.** Visibility comes before counting, also for the row that a group includes: when the caller cannot see it, the include is `null`. A row whose reference the caller cannot read is not counted in an include. A sum with one value that cannot be read is left out, and not given for the rest. When the database sorts `a` and `A` as equal, groups need a last order by code point, or a page can lose one.
+- **Totals.** Visibility comes before counting, also for the row that a group includes: when the caller cannot see it, the include is `null`. A row whose reference the caller cannot read is not counted in an include. A sum with one value that cannot be read is left out, and not given for the rest. It is also left out when the rule of the field can never let the caller through, before looking at any row: zero would be a wrong answer. A rule that reads the row can let them through for some row, and then the sum of nothing is zero. When the database sorts `a` and `A` as equal, groups need a last order by code point, or a page can lose one.
 - **The order of an enum** is the order of its `values`, also in an include, in groups and in a cursor.
 - **A failure that is remembered.** Store the answer for an idempotency key in the transaction of the command, or only after it has succeeded. If a 503 for an outside service is given again for the same key, the client can never get through.
 - **An include and a hidden reference.** A row whose reference the caller cannot read is left out of the list, also when the caller can see the row itself. Otherwise its place in the list tells what the reference is.

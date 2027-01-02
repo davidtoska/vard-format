@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.0 (2027-01-02)
+
+What a second round of twenty applications showed. There is one new key, and every valid document is still valid. **One answer is another: a sum of a field that the caller can never read is left out, also when there are no rows.**
+
+### Changed
+
+- **A sum is never zero for a caller who can never read the field.** It was left out when there was a row behind it, and `0` or `0.00` when there was none. Zero says that the value is zero, and a sum that goes away when the first row comes tells that it came. *Never* is decided as for `403`, from the rule and the caller. Who can read the field on some row still gets zero when there are no rows. No published test gets another answer.
+- **The text says what a row that is never seen does to a sum:** nothing. It is not counted and not summed, so the count is `0` and the sum zero.
+- **The text says that the order of errors with a `when` is one for those that are true and those that are unknown:** the code that comes first by Unicode code point. It could be read as if one that is true goes first. A test now holds it.
+
+### New in the format
+
+- **`unit` on a field that is an `int`, a `float` or a `decimal`:** what the number is counted in, such as `"NOK"`, `"%"` or `"kg"`. It is for those who read the number, and is never part of the value. `INVALID_TYPE_OPTIONS` is given for a `unit` on another type, and for one with white space at its ends or characters that are not seen.
+
+### Messages
+
+The codes and paths are the same.
+
+- `INVALID_TARGET` for `check_version` on a command that does not write to the entity says why, and what to do.
+- `TYPE_MISMATCH` for two enums says that two enums are never the same type, also with values in common.
+
+### New in the tests and the package
+
+- `totalFields` gives a sum the `unit` of its field, and the type `FieldLike` names it.
+- Documents for testing validators with a `unit`.
+- **New HTTP tests, without a new handler.** In `planner`, `task.escalate` has a second error, `InProgress`, and the test is `when.unknown-and-true-are-one-order`. There, `Task` has the field `budget`, which only an admin can read, and there are the views `task.budget` and `project.budget`. The tests are `totals.never-readable-sum-left-out` and `totals.never-readable-sum-in-an-include`. In `staff`, `Employee` has the relation `payslips`, and there is the view `employee.pay`. The test is `totals.rows-never-seen-are-none`. Older tests that list every view now list these too.
+
 ## 0.4.0 (2027-01-02)
 
 What twenty applications needed and the format could not say, and an answer to every open question. The format has new keys, and the HTTP protocol a new address. Every valid document is still valid, and **one thing means something else: rows sorted by an enum come in another order.**

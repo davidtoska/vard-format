@@ -550,6 +550,81 @@
       ]
     },
     {
+      "id": "totals.rows-never-seen-are-none",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "bo",
+          "post": "/views/employee.pay",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "anna",
+                "payslips": {
+                  "count": 0,
+                  "total": "0.00"
+                }
+              },
+              {
+                "name": "bo",
+                "payslips": {
+                  "count": 0,
+                  "total": "0.00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "as": "hr",
+          "post": "/views/employee.pay",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "anna",
+                "payslips": {
+                  "count": 2,
+                  "total": "8333.41"
+                }
+              },
+              {
+                "name": "bo",
+                "payslips": {
+                  "count": 0,
+                  "total": "0.00"
+                }
+              },
+              {
+                "name": "hanne",
+                "payslips": {
+                  "count": 0,
+                  "total": "0.00"
+                }
+              },
+              {
+                "name": "carl",
+                "payslips": {
+                  "count": 0,
+                  "total": "0.00"
+                }
+              },
+              {
+                "name": "dina",
+                "payslips": {
+                  "count": 0,
+                  "total": "0.00"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "filter.unset-params-are-skipped",
       "spec": "spec/3-execution.md#filters",
       "steps": [
@@ -1487,6 +1562,7 @@
                 "employee.list",
                 "employee.me",
                 "employee.notTitled",
+                "employee.pay",
                 "employee.wellPaidPeers"
               ]
             }

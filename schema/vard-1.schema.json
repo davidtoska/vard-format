@@ -74,6 +74,7 @@
     },
     "EnumValue": { "type": "string", "maxLength": 60, "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
     "Text": { "type": "string", "minLength": 1 },
+    "Unit": { "description": "What the number is counted in, such as NOK, % or kg.", "type": "string", "minLength": 1, "maxLength": 20 },
     "FieldNames": {
       "type": "array",
       "uniqueItems": true,
@@ -327,6 +328,7 @@
         "default": { "$ref": "#/$defs/Default" },
         "constraints": { "$ref": "#/$defs/Constraints" },
         "scale": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "unit": { "$ref": "#/$defs/Unit" },
         "file": { "$ref": "#/$defs/FileRule" },
         "references": { "$ref": "#/$defs/PascalName" },
         "on_delete": { "enum": ["restrict", "cascade", "set_null"] },
@@ -346,6 +348,7 @@
         "default": { "$ref": "#/$defs/Default" },
         "constraints": { "$ref": "#/$defs/Constraints" },
         "scale": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "unit": { "$ref": "#/$defs/Unit" },
         "file": { "$ref": "#/$defs/FileRule" },
         "references": { "$ref": "#/$defs/PascalName" },
         "choice_set": { "$ref": "#/$defs/SnakeName" }

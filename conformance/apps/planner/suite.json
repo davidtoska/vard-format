@@ -171,6 +171,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": 60,
           "cost": "0.10",
+          "budget": "7.00",
           "shared": false,
           "level": "normal",
           "attachment": null
@@ -194,6 +195,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": null,
           "cost": "0.20",
+          "budget": null,
           "shared": false,
           "level": "normal",
           "attachment": null
@@ -219,6 +221,7 @@
           "noted_at": "2026-06-15T12:00:00.000Z",
           "estimate": 10,
           "cost": "5.00",
+          "budget": null,
           "shared": true,
           "level": "normal",
           "attachment": null
@@ -244,6 +247,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": null,
           "cost": null,
+          "budget": null,
           "shared": true,
           "level": "normal",
           "attachment": null
@@ -267,6 +271,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": 5,
           "cost": "1.00",
+          "budget": null,
           "shared": false,
           "level": "normal",
           "attachment": null
@@ -290,6 +295,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": 1000,
           "cost": "100.00",
+          "budget": null,
           "shared": true,
           "level": "secret",
           "attachment": null
@@ -313,6 +319,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": 1000,
           "cost": "100.00",
+          "budget": null,
           "shared": true,
           "level": null,
           "attachment": null
@@ -338,6 +345,7 @@
           "noted_at": "2026-06-01T08:00:00.000Z",
           "estimate": 7,
           "cost": null,
+          "budget": null,
           "shared": true,
           "level": "normal",
           "attachment": null
@@ -448,9 +456,11 @@
                 "invoice.total",
                 "invoice.units",
                 "project.board",
+                "project.budget",
                 "project.byCreator",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -499,9 +509,11 @@
               "now": "2026-06-15T10:00:00.000Z",
               "views": [
                 "project.board",
+                "project.budget",
                 "project.byCreator",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -642,9 +654,11 @@
               "now": "2026-06-15T10:00:00.000Z",
               "views": [
                 "project.board",
+                "project.budget",
                 "project.byCreator",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -1696,8 +1710,10 @@
               },
               "invalidates": [
                 "project.board",
+                "project.budget",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -1750,8 +1766,10 @@
               },
               "invalidates": [
                 "project.board",
+                "project.budget",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -1837,6 +1855,36 @@
           }
         }
       ]
+    },
+    {
+      "id": "when.unknown-and-true-are-one-order",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{wire}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "AlreadyUrgent"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{wire}}",
+              "priority": null,
+              "version": 1,
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        },
+        "events": []
+      }
     },
     {
       "id": "when.after-version",
@@ -2139,8 +2187,10 @@
               },
               "invalidates": [
                 "project.board",
+                "project.budget",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -2171,8 +2221,10 @@
               },
               "invalidates": [
                 "project.board",
+                "project.budget",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -4478,6 +4530,133 @@
       ]
     },
     {
+      "id": "totals.never-readable-sum-left-out",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/task.budget",
+          "json": {
+            "params": {
+              "tag": "nothing"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "tasks": 0,
+                "total_cost": "0.00"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.budget",
+          "json": {
+            "params": {
+              "tag": "road"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "tasks": 1,
+                "total_cost": "0.10"
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.budget",
+          "json": {
+            "params": {
+              "tag": "nothing"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "tasks": 0,
+                "total_budget": "0.00",
+                "total_cost": "0.00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.never-readable-sum-in-an-include",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/project.budget",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": {}
+              },
+              {
+                "name": "South",
+                "tasks": {}
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": {}
+              },
+              {
+                "name": "İzmir",
+                "tasks": {}
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/project.budget",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": {
+                  "total_budget": "7.00"
+                }
+              },
+              {
+                "name": "South",
+                "tasks": {
+                  "total_budget": "0.00"
+                }
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": {
+                  "total_budget": "0.00"
+                }
+              },
+              {
+                "name": "İzmir",
+                "tasks": {
+                  "total_budget": "0.00"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "totals.never-allowed-is-403",
       "spec": "spec/3-execution.md#totals",
       "steps": [
@@ -5139,8 +5318,10 @@
               "data": {},
               "invalidates": [
                 "project.board",
+                "project.budget",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",
@@ -5320,8 +5501,10 @@
               },
               "invalidates": [
                 "project.board",
+                "project.budget",
                 "project.list",
                 "project.tasks",
+                "task.budget",
                 "task.byCategory",
                 "task.byOwner",
                 "task.byStatus",

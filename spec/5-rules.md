@@ -54,7 +54,7 @@ These follow from the JSON Schema. The other rules need a document with the righ
 | `INVALID_PATTERN` | `pattern` is not an I-Regexp |
 | `INVALID_REFERENCE` | `references` or `choice_set` on a field that is not a `uuid`, on an entity field whose name does not end in `_id`, or both on one field |
 | `INVALID_RELATION` | The `foreign_key` does not refer to this entity |
-| `INVALID_TYPE_OPTIONS` | `scale` or `file` is missing or on the wrong type, a list of `json` or `file`, a `file` as a view param, or a stored list with `nullable`, `unique`, `references` or `choice_set` |
+| `INVALID_TYPE_OPTIONS` | `scale` or `file` is missing or on the wrong type, `unit` is on something else than a number or has characters it cannot have, a list of `json` or `file`, a `file` as a view param, or a stored list with `nullable`, `unique`, `references` or `choice_set` |
 | `REFERENCE_CYCLE` | Rows need each other before any of them can be created |
 | `UNSORTABLE_FIELD` | A `json` or `file` field is unique, in an index or used for sorting, or a list is in an index or used for sorting |
 | `VISIBILITY_CONFLICT` | A field is both in `open` and `fields`, or `id` is in one of them |

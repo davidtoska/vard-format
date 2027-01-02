@@ -142,9 +142,9 @@ export function createReference({ doc, handlers, faults = [] }) {
         .filter((r) => (inc.totals && fault.has("include-counts-before-where")) || passes(inc.where, caller, target, r, params));
       if (kind === "one") item[name] = rows[0] ? project(caller, target, rows[0], inc, params) : null;
       else if (inc.totals && inc.fields.length === 0) {
-        item[name] = project(caller, target, groups(target, rows, inc)[0], inc, params);
+        item[name] = project(caller, target, groups(caller, target, rows, inc)[0], inc, params);
       } else {
-        if (inc.totals) rows.splice(0, rows.length, ...groups(target, rows, inc));
+        if (inc.totals) rows.splice(0, rows.length, ...groups(caller, target, rows, inc));
         const by = (inc.sort_by ?? []).filter((s) => !fault.has("include-sorts-by-fields-only") || !own(inc.totals, s.field));
         rows.sort(order(target, by, inc));
         item[name] = rows.slice(0, inc.limit ?? 50).map((r) => project(caller, target, r, inc, params));
@@ -160,7 +160,12 @@ export function createReference({ doc, handlers, faults = [] }) {
     fault.has(node.totals ? "count-hidden-reference" : "list-hidden-reference") ? store.rows(entity).get(row.id)[key] : row[key];
 
   /** One row for each combination of values in `fields`, with the totals of the rows behind it. */
-  function groups(entity, rows, node) {
+  function groups(caller, entity, rows, node) {
+    const { row: rowPolicy, fields: policies } = doc.entities[entity].visibility;
+    const never = (policy) => Boolean(policy) && !canEverAllow(policy, scopeFor(caller));
+    // A field without a policy is open. Two faults: zero for who can never read it, and nothing for who can never see a row.
+    const neverReads = (field) =>
+      (never(own(policies, field)) && !fault.has("sum-of-nothing-for-everyone")) || (fault.has("sum-of-rows-never-seen") && never(rowPolicy));
     const found = new Map(node.fields.length === 0 && !fault.has("no-rows-no-totals") ? [["[]", []]] : []);
     for (const r of rows) {
       const key = JSON.stringify(node.fields.map((f) => r[f]));
@@ -175,8 +180,8 @@ export function createReference({ doc, handlers, faults = [] }) {
       const hidden = new Set();
       for (const [name, { op, field }] of Object.entries(node.totals)) {
         if (op === "count") row[name] = members.length;
-        else if (members.some((r) => isHidden(r, field)) && !fault.has("partial-sum")) {
-          // A sum of some of the values would look like the whole sum.
+        else if (neverReads(field) || (members.some((r) => isHidden(r, field)) && !fault.has("partial-sum"))) {
+          // A sum of some of the values would look like the whole sum, and zero like the value.
           row[name] = null;
           hidden.add(name);
         } else row[name] = sum(types[name], members.map((r) => r[field]).filter((v) => v !== null));
@@ -335,7 +340,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       .map((r) => (countsAll(view) ? asStored(r) : readable(caller, view.from, r)))
       .filter((r) => r && passes(view.where, caller, view.from, r, params));
     const listed = rows.length;
-    if (view.totals) rows = groups(view.from, rows, view);
+    if (view.totals) rows = groups(caller, view.from, rows, view);
     rows.sort(compare);
     const total = fault.has("count-rows-not-groups") ? listed : rows.length;
     const last = view.totals ? view.fields : ["id"];
@@ -459,10 +464,14 @@ export function createReference({ doc, handlers, faults = [] }) {
   /** Step 8: the errors that say when they apply. Unknown stops too. */
   function checkErrors(command, scope) {
     const stops = (v) => fault.has("when-always-stops") || v === true || (v === null && !fault.has("unknown-when-passes"));
-    const codes = Object.entries(command.errors)
-      .filter(([, e]) => isObject(e) && stops(seesAll(e.when, scope)))
-      .map(([code]) => code);
-    if (!fault.has("when-in-written-order")) codes.sort(byCodePoint);
+    const found = Object.entries(command.errors)
+      .filter(([, e]) => isObject(e))
+      .map(([code, e]) => ({ code, outcome: seesAll(e.when, scope) }))
+      .filter(({ outcome }) => stops(outcome));
+    if (!fault.has("when-in-written-order")) found.sort((a, b) => byCodePoint(a.code, b.code));
+    // A fault: one that is known to be true goes before one that is unknown.
+    if (fault.has("when-true-before-unknown")) found.sort((a, b) => Number(b.outcome === true) - Number(a.outcome === true));
+    const codes = found.map(({ code }) => code);
     if (fault.has("when-ignored") || codes.length === 0) return;
     const { status, when } = command.errors[codes[0]];
     const compared = JSON.stringify(when);

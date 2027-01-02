@@ -203,6 +203,12 @@
           ]
         }
       ],
+      "relations": {
+        "payslips": {
+          "target": "Payslip",
+          "foreign_key": "employee_id"
+        }
+      },
       "visibility": {
         "row": {
           "permit": [
@@ -734,6 +740,29 @@
       "sort_by": [
         "period"
       ]
+    },
+    "employee.pay": {
+      "from": "Employee",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "name"
+      ],
+      "include": {
+        "payslips": {
+          "fields": [],
+          "totals": {
+            "count": {
+              "op": "count"
+            },
+            "total": {
+              "op": "sum",
+              "field": "amount"
+            }
+          }
+        }
+      }
     }
   },
   "commands": {

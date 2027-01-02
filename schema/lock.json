@@ -1,18 +1,18 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "files": {
-    "schema/vard-1.schema.json": "069d6691d5c1a5414844b5913d55856a2c66506ffaedb767bb64ef2c6b148e75",
-    "src/index.d.ts": "d1d594c360ba4dbc6bf627586c6f7363219bbf9fdc0861efaa5b8d4a9f8cfeb3",
+    "schema/vard-1.schema.json": "cebc9df4b9d729898ba9b51e8bae1764fe9d2805975e459f9a8fa35d3ee1ad1c",
+    "src/index.d.ts": "a1f0cd90d38a4a0a3801ce8f01a657c836113cc40365379a04d69322a4d795b3",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
-    "conformance/validation/cases.json": "5ad78cfe698b92829301cdc0902a35ad4e79c0181add3ee2e062d36ab1a50375",
-    "conformance/apps/staff/app.json": "1470a04b27d5307989bfdc66242d9c3fff61ac356ee2e6d5a3de1c55901ee200",
+    "conformance/validation/cases.json": "97dba01234c2214a2c02b2297a1cf2687ce5647c3d140324cc537758d32c10a7",
+    "conformance/apps/staff/app.json": "c84a2254d86522fe0c9654f3f342144e48ed585d40071e6d2f524ec619e53434",
     "conformance/apps/staff/handlers.md": "72bcf99766317eabb4e4642aabb65acd99ae2300b25a8289d7e7ba6afdff83de",
-    "conformance/apps/staff/suite.json": "83519ff99365dc3042732740d15b297735bfe103daf221bbb16ed0aaa7eebcd6",
+    "conformance/apps/staff/suite.json": "da418959f4d3cdc0a6e0adbe8b00c944c30b3572bfeaa32b38f3a1c2312187d8",
     "conformance/apps/casework/app.json": "8dbdc3f755876550ebcfe8c69803acc235e51d4d586f3fddad5d557d21d1a545",
     "conformance/apps/casework/handlers.md": "d2476ec57c4786d7d7c5ddbd84b5f8c5234f14ae9bb6ad8cc13dc6319f54879d",
     "conformance/apps/casework/suite.json": "f9af62d410d71235d577e1d732db2e8fccf8b3a4035cbfd3aa1591ed470330f6",
-    "conformance/apps/planner/app.json": "0dc071635ae27ed996f7956ed9c4ef7cf09b8adb4436f7e734b36418ce6a0ab4",
+    "conformance/apps/planner/app.json": "10f49c08ae7c64772c24c15c9213265c7e51dac721087b8534d5577b73925d67",
     "conformance/apps/planner/handlers.md": "43bbbd374ae8a31c7d474a203ccea49ad260cda988760143cce7046c7ac946fc",
-    "conformance/apps/planner/suite.json": "206b272176d16fabdbedb53b73df433d1b6841966a18dfad12b72f80bc4d824b"
+    "conformance/apps/planner/suite.json": "4b1f1c22625e40e41a9f8b4b9a260d74846115a7dcf231e0edc7ed8f935f8f63"
   }
 }

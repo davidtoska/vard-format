@@ -3,7 +3,7 @@
 `vard-format` has a validator and the calculations that a generator needs. It has no dependencies, and works in Node.js 22 and later and in browsers that can import JSON modules.
 
 ```sh
-npm install --save-exact github:davidtoska/vard-format#v0.4.0
+npm install --save-exact github:davidtoska/vard-format#v0.5.0
 ```
 
 ## Validating
@@ -33,7 +33,7 @@ A document leaves out what follows from the rest of it. These functions give it 
 |---|---|
 | `entityFields(doc, entity)` | All fields, with the system fields |
 | `entityRelations(doc, entity)` | All relations. `kind` is `one`, `many` or `choice`. A `choice` has a `choice_set` and no `target` |
-| `totalFields(doc, entity, node)` | The totals of a view or an include, as fields: an `int` for a count, and the type and `scale` of the field for a sum. `entity` is where the rows come from |
+| `totalFields(doc, entity, node)` | The totals of a view or an include, as fields: an `int` for a count, and the type, `scale` and `unit` of the field for a sum. `entity` is where the rows come from |
 | `commandInput(doc, command)` | The input, with `expected_version` when it is needed |
 | `viewDependencies(doc, view)` | The entities that can change what a view returns |
 | `commandChanges(doc, command)` | The entities a command can change, also through deletion |
