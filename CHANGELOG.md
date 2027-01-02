@@ -43,6 +43,7 @@ What twenty applications needed and the format could not say, and an answer to e
 - `planner` has a `forbid` that can be unknown, and three warnings because of that. Until now an implementation that let an unknown `forbid` through passed every test.
 - 212 documents for testing validators, up from 122.
 - **New export `totalFields`.** `parseValue` gives `rule`, `limit` and `item` beside `message`. The type `FieldLike` names `default`, `references` and `choice_set`.
+- **A name that every JavaScript object has,** such as `constructor` or `toString`, is a name like any other everywhere in the package. `entityFields` and the other functions that take a name now throw for such a name when the document does not have it, as they do for any name it does not have.
 - Messages for words an author may guess: `group_by` and `aggregate` (`totals`), `timezone` (`time_zone`) and `seed` (`options`).
 
 ### After 0.3.0, from issues 4 to 7

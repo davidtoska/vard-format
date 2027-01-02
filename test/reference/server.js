@@ -44,9 +44,9 @@ export function createReference({ doc, handlers, faults = [] }) {
       state.rows[entity] = new Map();
       for (const given of seed.rows?.[entity] ?? []) {
         const row = {};
-        for (const name of Object.keys(entityFields(doc, entity))) {
+        for (const [name, { type }] of Object.entries(entityFields(doc, entity))) {
           const v = own(given, name) ?? null;
-          row[name] = isObject(v) && v.content_base64 !== undefined ? seedFile(v) : v;
+          row[name] = type === "file" && v !== null ? seedFile(v) : v;
         }
         state.rows[entity].set(row.id, row);
       }
@@ -89,6 +89,17 @@ export function createReference({ doc, handlers, faults = [] }) {
     return Boolean(policy) && allows(policy, scopeFor(caller, { row: rowEntry(entity, row) }));
   }
 
+  /**
+   * The names that the caller cannot read, for each row that is made for a caller. They are kept beside
+   * the row and not on it, where every name can be that of a field or a total.
+   */
+  const unread = new WeakMap();
+  const withUnread = (row, names) => {
+    unread.set(row, names);
+    return row;
+  };
+  const isHidden = (row, name) => unread.get(row).has(name);
+
   /** The row as the caller sees it: null when hidden, and hidden fields are null and listed. */
   function readable(caller, entity, row) {
     if (!canSeeRow(caller, entity, row)) return null;
@@ -99,8 +110,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       hidden.add(f);
       out[f] = null;
     }
-    Object.defineProperty(out, "hidden", { value: hidden });
-    return out;
+    return withUnread(out, hidden);
   }
 
   const showFile = (f) => f && { filename: f.filename, content_type: f.content_type, size: f.size };
@@ -110,14 +120,14 @@ export function createReference({ doc, handlers, faults = [] }) {
   function project(caller, entity, row, node, params) {
     const item = {};
     for (const f of node.fields) {
-      if (!row.hidden.has(f) || fault.has("null-instead-of-omitted")) item[f] = present(entity, f, row[f]);
-      if (fault.has("show-hidden-fields") && row.hidden.has(f)) item[f] = store.rows(entity).get(row.id)[f];
+      if (!isHidden(row, f) || fault.has("null-instead-of-omitted")) item[f] = present(entity, f, row[f]);
+      if (fault.has("show-hidden-fields") && isHidden(row, f)) item[f] = store.rows(entity).get(row.id)[f];
     }
-    for (const name of Object.keys(node.totals ?? {})) if (!row.hidden.has(name)) item[name] = row[name];
+    for (const name of Object.keys(node.totals ?? {})) if (!isHidden(row, name)) item[name] = row[name];
     const relations = entityRelations(doc, entity);
     for (const [name, inc] of Object.entries(node.include ?? {})) {
       const { kind, target, foreign_key: key } = relations[name];
-      if (kind !== "many" && row.hidden.has(key)) continue;
+      if (kind !== "many" && isHidden(row, key)) continue;
       if (kind === "choice") {
         if (node.totals && fault.has("groups-lose-their-option")) continue;
         const o = state.options[row[key]];
@@ -145,7 +155,7 @@ export function createReference({ doc, handlers, faults = [] }) {
 
   // Three faults: counting rows the caller cannot see, and counting or listing rows whose reference they cannot read.
   const countsAll = (node) => node.totals !== undefined && fault.has("count-before-visibility");
-  const asStored = (row) => Object.defineProperty({ ...row }, "hidden", { value: new Set() });
+  const asStored = (row) => withUnread({ ...row }, new Set());
   const reference = (node, entity, row, key) =>
     fault.has(node.totals ? "count-hidden-reference" : "list-hidden-reference") ? store.rows(entity).get(row.id)[key] : row[key];
 
@@ -165,13 +175,13 @@ export function createReference({ doc, handlers, faults = [] }) {
       const hidden = new Set();
       for (const [name, { op, field }] of Object.entries(node.totals)) {
         if (op === "count") row[name] = members.length;
-        else if (members.some((r) => r.hidden.has(field)) && !fault.has("partial-sum")) {
+        else if (members.some((r) => isHidden(r, field)) && !fault.has("partial-sum")) {
           // A sum of some of the values would look like the whole sum.
           row[name] = null;
           hidden.add(name);
         } else row[name] = sum(types[name], members.map((r) => r[field]).filter((v) => v !== null));
       }
-      return Object.defineProperty(row, "hidden", { value: hidden });
+      return withUnread(row, hidden);
     });
   }
 

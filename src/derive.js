@@ -21,9 +21,12 @@ export const CHOICE_FIELDS = {
   active: { type: "bool" },
 };
 
+/** What the document has under this name. Every object has a `constructor`, and a view can be named `toString`. */
+const named = (o, name) => (Object.hasOwn(o, name) ? o[name] : undefined);
+
 /** All fields of an entity: the system fields first, then the declared ones. */
 export function entityFields(doc, name) {
-  const entity = doc.entities[name];
+  const entity = named(doc.entities, name);
   return {
     ...SYSTEM_FIELDS,
     ...(entity.track_creator === false ? {} : CREATOR_FIELD),
@@ -65,7 +68,7 @@ export function totalFields(doc, entity, node) {
 
 /** The input of a command, with expected_version when the target checks it. */
 export function commandInput(doc, name) {
-  const command = doc.commands[name];
+  const command = named(doc.commands, name);
   return command.target?.check_version
     ? { ...command.input, expected_version: { type: "int" } }
     : command.input;
@@ -106,7 +109,8 @@ export function viewDependencies(doc, viewName) {
       if (relations[name].kind !== "choice") level(relations[name].target, inner);
     }
   };
-  level(doc.views[viewName].from, doc.views[viewName]);
+  const view = named(doc.views, viewName);
+  level(view.from, view);
   for (const entity of withPolicies) {
     const { row, fields = {} } = doc.entities[entity].visibility;
     for (const policy of [row, ...Object.values(fields)]) {
@@ -120,7 +124,7 @@ export function viewDependencies(doc, viewName) {
 export function commandChanges(doc, commandName) {
   const changed = new Set();
   const deleted = [];
-  for (const [entity, write] of Object.entries(doc.commands[commandName].writes)) {
+  for (const [entity, write] of Object.entries(named(doc.commands, commandName).writes)) {
     changed.add(entity);
     if (write.delete) deleted.push(entity);
   }
