@@ -90,6 +90,7 @@ These are all the questions under 0.1.0, 0.2.0, 0.3.0 and the issues 4 to 7.
 **Declined, with what to do instead:**
 
 - **Arithmetic in an invariant:** work it out in the handler.
+- **Arithmetic in a view** (issue 11), such as a field that is `quota - sold`: return both fields, and let the client work it out. Each then keeps its own access rule. Or store the value in a field of its own, which the handler of every command that changes one of them also writes.
 - **A default order of a view:** the client sends `sort_by`.
 - **`invalidates` for options:** the client asks for its views and options again after it has changed an option.
 - **A sign that an include was cut at its `limit`:** an include with as many rows as its `limit` may have more. Count them with an include with `totals`.
