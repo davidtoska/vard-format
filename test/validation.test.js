@@ -152,6 +152,19 @@ test("a path to a related row that was written as a value is named as one", () =
   assert.match(compare({ var: "Target.title" }, { lit: "x" })[`SCHEMA ${at}/left/var`], /does not have the right form/);
 });
 
+test("a fixed text is only called a variable where that variable can be used", () => {
+  const plain = 'Both sides are fixed values. Use { "lit": true } or { "lit": false }.';
+  const compare = (at, lit, op = "replace") => messages([{ op, path: at, value: { op: "eq", left: { lit }, right: { lit: "x" } } }])[`CONSTANT_COMPARISON ${at}`];
+  // A command has no "row", so the advice to write it would only give the next error.
+  const access = "/commands/task.finish/access/permit/0";
+  assert.equal(compare(access, "row.title"), plain);
+  assert.equal(compare(access, "row.owner.name"), plain);
+  // An invariant has only "row".
+  const invariant = "/entities/Task/invariants/probe";
+  for (const text of ["actor.id", "param.status", "input.title", "target.title"]) assert.equal(compare(invariant, text, "add"), plain);
+  assert.match(compare(invariant, "row.title", "add"), /looks like a variable\. A variable is written \{ "var": "row\.title" \}\.$/);
+});
+
 test("a wrong value in a list is named by its place", () => {
   assert.deepEqual(parseValue({ type: "email", array: true }, ["a@example.com", "bad"]), { ok: false, message: "Value 2 in the list: Must be an email address." });
   assert.deepEqual(parseValue({ type: "int", array: true }, [1, 2]), { ok: true, value: [1, 2] });

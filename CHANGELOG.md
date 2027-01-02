@@ -12,7 +12,7 @@ What users reported after building on 0.3.0, in issues 4 to 7, and what was left
 - **Messages** (the codes and paths are the same):
   - `INVALID_CONSTRAINT` for `min` or `max` on a decimal field says what is wrong: more decimals than `scale`, too many digits, or not a decimal in a text.
   - `INVALID_OPERATOR` for a list where one value belongs says that the right side is a list, and what to write. Before, it named an operator that the author may not have written, as when a list of roles is given where one role goes.
-  - `CONSTANT_COMPARISON` and `INVALID_LITERAL` say so when a fixed text looks like a variable or a path to a related row, such as `target.owner.name`: a field of a related row is read with `exists`. `CONSTANT_COMPARISON` then no longer advises a fixed answer, which would make the rule always yes or always no.
+  - `CONSTANT_COMPARISON` and `INVALID_LITERAL` say so when a fixed text looks like a variable that can be used at that place, or a path to a related row, such as `target.owner.name`: a field of a related row is read with `exists`. `CONSTANT_COMPARISON` then no longer advises a fixed answer, which would make the rule always yes or always no.
   - `SCHEMA` for a variable with such a path says the same, and no longer shows a regular expression.
   - `parseValue` names the place of a wrong value in a list: `Value 2 in the list: Must be an email address.`
 - **Clearer text**, without new rules:

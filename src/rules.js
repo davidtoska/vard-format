@@ -257,7 +257,8 @@ export function checkRules(doc) {
   function pathHint(value, scope) {
     if (typeof value !== "string" || !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(value)) return "";
     const parts = value.split(".");
-    const root = VARIABLE_ROOTS.includes(parts[0]) || has(scope.fields, parts[0]);
+    // Only a variable that can be used at this place. Advice to write another would give the next error.
+    const root = has(scope.fields, parts[0]);
     const relation = Object.values(scope.entities).some((e) => has(relationsOf[e], parts[0]));
     if (root && parts.length === 2) {
       return ` "${value}" looks like a variable. A variable is written { "var": "${value}" }.`;
