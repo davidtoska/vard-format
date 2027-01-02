@@ -1,6 +1,6 @@
 {
   "name": "vard-format",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The vard/1 format for backends: the standard, its JSON Schema, a validator and conformance tests.",
   "license": "MIT",
   "author": "David Toska",

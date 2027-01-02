@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2027-01-02)
 
 What a second round of twenty applications showed. There is one new key, and every valid document is still valid. **One answer is another: a sum of a field that the caller can never read is left out, also when there are no rows.**
 
