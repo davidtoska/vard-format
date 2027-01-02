@@ -928,6 +928,41 @@
       ]
     },
     {
+      "id": "can.exists-sees-stored-rows",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "project.close",
+                "input": {
+                  "project_id": "{{izmir}}"
+                }
+              },
+              {
+                "command": "project.close",
+                "input": {
+                  "project_id": "{{odos}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                false,
+                true
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "can.unknown-forbid-is-false",
       "spec": "spec/4-http.md#what-the-caller-can-use",
       "steps": [
@@ -4061,6 +4096,303 @@
                   "customer": "c",
                   "invoices": 2,
                   "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.left-out-across-pages",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "done",
+                  "tasks": 1,
+                  "total_cost": "0.20",
+                  "total_estimate": 0
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "open",
+                  "tasks": 2,
+                  "total_estimate": 70
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "doing",
+                  "tasks": 2,
+                  "total_estimate": 7
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "done",
+                  "tasks": 1,
+                  "total_cost": "0.20",
+                  "total_estimate": 0
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "open",
+                  "tasks": 2,
+                  "total_estimate": 70
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "doing",
+                  "tasks": 2,
+                  "total_estimate": 7
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.null-group-across-pages",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.byOwner",
+          "json": {
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "owner_id": "{{kari}}",
+                  "tasks": 2,
+                  "owner": {
+                    "name": "Kari"
+                  }
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.byOwner",
+          "json": {
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "owner_id": "{{ola}}",
+                  "tasks": 3,
+                  "owner": {
+                    "name": "Ola"
+                  }
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.byOwner",
+          "json": {
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "owner_id": null,
+                  "tasks": 1,
+                  "owner": null
                 }
               ],
               "page_info": {

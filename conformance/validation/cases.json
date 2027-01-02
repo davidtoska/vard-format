@@ -4225,6 +4225,87 @@
     ]
   },
   {
+    "name": "a sum of a list of ints",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/totals/x/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/scores",
+        "value": {
+          "type": "int",
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "scores"
+      },
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum",
+              "field": "scores"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sum of a list of decimals",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/totals/x/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/prices",
+        "value": {
+          "type": "decimal",
+          "scale": 2,
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "prices"
+      },
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum",
+              "field": "prices"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "a sum of a field that does not exist",
     "expect": {
       "severity": "error",

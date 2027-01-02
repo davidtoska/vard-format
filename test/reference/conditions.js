@@ -155,18 +155,18 @@ export function createEvaluator(doc, store, faults = new Set()) {
     return [node.left, node.right].some((s) => readsUnknown(s, scope, bound));
   }
 
-  /** The outcomes a condition can have when only what is in the scope is known. */
-  function outcomes(node, scope) {
+  /** The outcomes a condition can have when only what is in the scope is known. `read` is as in `evaluate`. */
+  function outcomes(node, scope, read) {
     const all = new Set([true, false, null]);
     if (Object.hasOwn(node, "lit")) return new Set([node.lit]);
     if (node.args) {
       const join = node.op === "and" ? and : or;
       return node.args
-        .map((a) => outcomes(a, scope))
+        .map((a) => outcomes(a, scope, read))
         .reduce((x, y) => new Set([...x].flatMap((a) => [...y].map((b) => join([a, b])))));
     }
-    if (node.op === "not") return new Set([...outcomes(node.arg, scope)].map(not));
-    return readsUnknown(node, scope) ? all : new Set([evaluate(node, scope)]);
+    if (node.op === "not") return new Set([...outcomes(node.arg, scope, read)].map(not));
+    return readsUnknown(node, scope) ? all : new Set([evaluate(node, scope, read)]);
   }
 
   /** True when some permit can be true and every forbid can be false, with what is known. */

@@ -57,6 +57,7 @@ The apps `staff` and `casework` cover steps 1 to 7, and `planner` the rest.
 - **Days after today.** Add them to the date, never as hours to the time: a day has 23 or 25 hours twice a year.
 - **A default that is today, and a repeated request.** Compare the inputs before such a default is filled in. Otherwise a retry after midnight is refused, and the client sends the command once more with a new key.
 - **Decimals.** Never pass them through a float. A sum can have more than 18 digits, also when it is sorted by and in a cursor.
+- **`null` in a cursor.** A sum that is left out sorts as `null`, and so does a group without a value. In SQL a comparison with `null` is unknown, so the groups after such a cursor are easily lost.
 - **Totals.** Visibility comes before counting, and a row whose reference the caller cannot read is not counted in an include. A sum with one value that cannot be read is left out, and not given for the rest. When the database sorts `a` and `A` as equal, groups need a last order by code point, or a page can lose one.
 - **The order of an enum** is the order of its `values`, also in an include, in groups and in a cursor.
 - **Lower case.** Many languages have only the full mapping: in JavaScript, `"ΟΔΟΣ".toLowerCase()` ends in `ς`, and `"İ"` becomes two code points. The standard uses the simple one.

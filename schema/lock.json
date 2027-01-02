@@ -4,7 +4,7 @@
     "schema/vard-1.schema.json": "b6b289893034d4eae55df5cc4b603c9bc2d36e60aff72606697b45c101f694bd",
     "src/index.d.ts": "d1d594c360ba4dbc6bf627586c6f7363219bbf9fdc0861efaa5b8d4a9f8cfeb3",
     "conformance/validation/base.json": "59ee5e693cbbd76bb0d688a4d61b78222dea632d4bddcabeb97d53702e251d67",
-    "conformance/validation/cases.json": "4d1808ab23ed1d47c1a532828751f85edc90ea72a90b1c5d1e21cbc279020c8f",
+    "conformance/validation/cases.json": "41002374bde1bc3c4f1cf742e3041ac2cfb6635d75c86f8b8fbb04228c091903",
     "conformance/apps/staff/app.json": "1470a04b27d5307989bfdc66242d9c3fff61ac356ee2e6d5a3de1c55901ee200",
     "conformance/apps/staff/handlers.md": "72bcf99766317eabb4e4642aabb65acd99ae2300b25a8289d7e7ba6afdff83de",
     "conformance/apps/staff/suite.json": "83519ff99365dc3042732740d15b297735bfe103daf221bbb16ed0aaa7eebcd6",
@@ -13,6 +13,6 @@
     "conformance/apps/casework/suite.json": "ddd28cbb12ac4a119fbb655a43c65d686cf282167177531e6fb555dfd0c89ab3",
     "conformance/apps/planner/app.json": "6c4a4bf6bf73548c1ec772bf7c2cbe295d6404b5529d93a189bc5c4bdd398cbc",
     "conformance/apps/planner/handlers.md": "2112c420aedf913ea77ffafcb2a8249b7e678ce7d05c8fa98cbe8a5fab37e323",
-    "conformance/apps/planner/suite.json": "de707b6065c2626bd41468b663bef93fd7d3f8c8f5797ed3f0d31122bda92d77"
+    "conformance/apps/planner/suite.json": "0cb834771d1f3e3fa66600dc327f26f90448afd6170456c208e21b3def0d0a9d"
   }
 }

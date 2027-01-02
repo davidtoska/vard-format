@@ -324,7 +324,7 @@ export function createReference({ doc, handlers, faults = [] }) {
     const last = view.totals ? view.fields : ["id"];
     if (cursor !== undefined) {
       const after = readCursor(cursor, name, sort, last);
-      rows = rows.filter((r) => compare(r, after) > 0);
+      rows = rows.filter((r) => compare(r, after) > 0 && !losesNull(r, after, [...sort.map((s) => s.field), ...last]));
     }
     const page = rows.slice(0, limit);
     const more = rows.length > limit;
@@ -339,6 +339,15 @@ export function createReference({ doc, handlers, faults = [] }) {
         page_info: { has_more: more, next_cursor: next, ...(count ? { total } : {}) },
       },
     };
+  }
+
+  // Two faults: as in SQL, comparing with null is unknown, and the row is then not on the next page.
+  function losesNull(row, after, fields) {
+    const field = fields.find((f) => row[f] !== after[f]);
+    return (
+      (fault.has("cursor-loses-rows-after-null") && fields.some((f) => after[f] === null)) ||
+      (fault.has("cursor-never-reaches-null") && row[field] === null)
+    );
   }
 
   function readCursor(cursor, name, sort, last) {
@@ -435,10 +444,8 @@ export function createReference({ doc, handlers, faults = [] }) {
     throw new Problem(command.errors[codes[0]].status, codes[0], "The command cannot be run now.");
   }
   // A fault: an exists that only sees the rows the caller can read.
-  const seesAll = (when, scope) => {
-    if (!fault.has("when-sees-visible-rows")) return evaluate(when, scope);
-    return evaluate(when, scope, (e, r) => readable({ actor: scope.actor.value, now: state.now }, e, r));
-  };
+  const seesAll = (when, scope) => evaluate(when, scope, fault.has("when-sees-visible-rows") ? visibleTo(scope) : undefined);
+  const visibleTo = (scope) => (e, r) => readable({ actor: scope.actor.value, now: state.now }, e, r);
 
   function loadTarget(caller, command, input) {
     if (!command.target) return null;
@@ -741,7 +748,7 @@ export function createReference({ doc, handlers, faults = [] }) {
 
   /** True when every error with a condition can be false, with what is known. */
   const canPass = (command, scope) =>
-    Object.values(command.errors).every((e) => !isObject(e) || outcomes(e.when, scope).has(false));
+    Object.values(command.errors).every((e) => !isObject(e) || outcomes(e.when, scope, fault.has("caller-when-sees-visible-rows") ? visibleTo(scope) : undefined).has(false));
 
   function checkOne(caller, clients, { command: name, input: given = {} }) {
     const command = Object.hasOwn(doc.commands, name) ? doc.commands[name] : null;
