@@ -9,25 +9,32 @@ These tests answer one question: does an implementation follow the standard? The
 
 ## Testing a generator
 
-There are two small apps:
+There are three small apps:
 
 - **`staff`**: employees see their own salary, and only HR can change it. Tests reading, filters, pages, writes, versions, idempotency and types.
 - **`casework`**: anyone can report a case, and photos are for those who work on it. Tests files, choice sets, anonymous callers, AI agents, invariants and deletion.
+- **`planner`**: projects with tasks. Tests what a caller is told they can use, errors with a condition, counts and sums, today in a time zone, the order of enums, stored lists, options that a set starts with, and what an error says.
+
+`planner` has three warnings on purpose. They are the places where a condition can be unknown, and the service must then stop the caller:
+
+- `/entities/Task/visibility/row/forbid/0/left`
+- `/commands/task.plan/access/forbid/0/left`
+- `/commands/task.escalate/errors/AlreadyUrgent/when/arg/left`
 
 For each app:
 
 1. Generate it from `apps/<app>/app.json`.
 2. Write the handlers described in `apps/<app>/handlers.md`. Some of them do something wrong on purpose, to check that they are stopped.
-3. Add the three test hooks below.
+3. Add the four test hooks below.
 4. Start it, and run:
 
 ```sh
 node conformance/run.js --url http://localhost:3000/{app}
 ```
 
-`{app}` is replaced with `staff` and `casework`. If they run at different addresses, test them one at a time with `--app staff --url http://localhost:3001`. The exit code is 0 when everything passes, 1 when something fails or no test matched, and 2 when the command line is wrong. `--only file.` runs only the tests whose id contains the text, and `--json` prints every result.
+`{app}` is replaced with `staff`, `casework` and `planner`. If they run at different addresses, test them one at a time with `--app staff --url http://localhost:3001`. The exit code is 0 when everything passes, 1 when something fails or no test matched, and 2 when the command line is wrong. `--only file.` runs only the tests whose id contains the text, and `--json` prints every result.
 
-An implementation can say that it *conforms to vard/1 as of version x.y.z* when every test in that version passes, for both apps. Say which database it was tested on.
+An implementation can say that it *conforms to vard/1 as of version x.y.z* when every test in that version passes, for all three apps. Say which database it was tested on.
 
 ### Test hooks
 
@@ -43,7 +50,9 @@ Vard-Conformance-Actor: {"id":"00000000-0000-7000-8000-000000000001","role":"hr"
 
 - `now` is the time the service must use as `request.now` until the next reset.
 - `rows` has all fields of all rows by entity, system fields included. A file is `{ "filename", "content_type", "content_base64" }`. Store the rows as they are, in an order that satisfies the references.
-- `options` has the options, with `set` as the name of the choice set.
+- `options` has the options, with `set` as the name of the choice set. After them, the service adds the options that its choice sets start with and that are missing, as it does when it starts.
+
+**`POST /_conformance/now`** with `{ "now": timestamp }` moves the clock, and answers `204`. It deletes nothing, and the time stands still until the next move or reset.
 
 **`GET /_conformance/state`** answers with everything that is stored, without policies:
 
@@ -68,11 +77,13 @@ A step sends `json`, `text` or `base64` (filled with zero bytes up to `pad_to`) 
 |---|---|
 | `json`, `items`, `data` | The whole body, or that key in it. Must match **exactly**: a key that is not expected is an error |
 | `code` | The body is an error with this code |
+| `at` | Values at a place in the body, such as `page_info.total`. Each must match exactly, and nothing is said about the rest |
 | `fields` | The `field` of each entry in `errors`, in any order |
+| `errors` | Each entry in `errors`, in any order, with exactly `field` and `rule`, and `limit` and `item` when they apply. Every entry must also have a `message`, which is not compared. `null` means that `errors` must not be there |
 | `not_in_body` | A text that must not be in the answer |
 | `headers`, `base64` | Headers, and the content of a file |
 
-`{ "$is": "uuid" }` matches any UUID, `text` any text that is not empty, and `any` everything. In `state`, `rows` lists only the fields to check, `count` the number of rows, and `events` all events.
+`{ "$is": "uuid" }` matches any UUID, `text` any text that is not empty, and `any` everything. `{ "$repeat": 1001, "value": 1 }` stands for a list with the value that many times, in what is sent and in what is expected. In `state`, `rows` lists only the fields to check, `count` the number of rows, and `events` all events.
 
 ## Testing a validator
 
@@ -80,4 +91,4 @@ Each case in `validation/cases.json` changes `validation/base.json` with a JSON 
 
 ## Not covered
 
-The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover a `forbid` that is unknown: no `forbid` in the two apps reads a value that can be `null`, so an implementation that lets an unknown `forbid` through passes every test. The standard still applies to these, and an implementation must test them itself.
+The tests do not cover ports, delivery of events after the transaction, two requests at the same time, how long idempotency keys are remembered, or how a service signs users in. They also do not cover several copies of a service that start at once with the same start options, or a time zone that the service does not know. The standard still applies to these, and an implementation must test them itself.

@@ -8,6 +8,7 @@ All implementations speak the same protocol, so a client made for one works with
 |---|---|---|
 | `/views/{view}` | `POST` | Runs a view |
 | `/commands/{command}` | `POST` | Runs a command |
+| `/caller` | `POST` | Says what the caller can use |
 | `/options/{choice_set}` | `POST` | Lists options |
 | `/options/{choice_set}/create` | `POST` | Adds an option |
 | `/options/{choice_set}/update` | `POST` | Changes or archives an option |
@@ -22,7 +23,7 @@ An address that does not exist gives `404 UnknownOperation`. The wrong method gi
 
 How a caller signs in is outside the format. The result is a client, a `User` id and a role.
 
-- A role that is not in `roles`, or credentials that are not valid, give `401 Unauthorized`.
+- A role that is not in `roles`, an `id` that is no stored `User`, or credentials that are not valid, give `401 Unauthorized`, at every address.
 - Without credentials the caller is anonymous if the operation lists an anonymous client. Otherwise the answer is `401 Unauthorized`.
 - A client that the operation does not list gets `403 ClientNotAllowed`.
 
@@ -30,7 +31,7 @@ A service that uses cookies **must** protect itself against requests from other 
 
 ## Requests
 
-Except for uploads, the body is a JSON object, with `Content-Type: application/json`. Another type gives `415 UnsupportedMediaType`, and a body that is not a JSON object gives `400 BadRequest`.
+Except for uploads, the body is a JSON object, with `Content-Type: application/json`. Another type gives `415 UnsupportedMediaType`, and a body that is not a JSON object, or is not valid UTF-8, gives `400 BadRequest`. When an object has the same key twice, the last one counts.
 
 Keys that are not known give `422 ValidationError`. They are never ignored, since that would hide mistakes.
 
@@ -46,7 +47,7 @@ Keys that are not known give `422 ValidationError`. They are never ignored, sinc
 }
 ```
 
-All keys are optional. `limit` is from 1 to the view's `max_limit`. `count` can only be `true` when the view allows it.
+All keys are optional. `limit` is from 1 to the view's `max_limit`. `count` can only be `true` when the view allows it. Each item in `sort_by` needs both `field` and `dir`.
 
 ```json
 {
@@ -67,6 +68,62 @@ The body is the input. The key, if any, is in the header `Idempotency-Key`.
 
 `data` is the output, and `invalidates` the [views that may have changed](3-execution.md#what-a-command-makes-out-of-date).
 
+## What the caller can use
+
+`POST /caller` tells a client what this caller can ever use, and answers yes or no for each command it asks about. A screen can then leave out what the service would refuse.
+
+```json
+{ "checks": [{ "command": "task.finish", "input": { "task_id": "..." } }] }
+```
+
+`checks` is optional, with at most 1000 of them, and so is `input`. Any other form of the body is `422 ValidationError` at `checks`, or at the key that is not known.
+
+```json
+{
+  "actor": { "id": "..." },
+  "now": "2027-01-02T09:00:00.000Z",
+  "views": ["task.list"],
+  "commands": ["task.create", "task.finish"],
+  "choice_sets": [],
+  "checks": [true]
+}
+```
+
+The answer always has these keys, and names are sorted by Unicode code point. A client **must** pass over keys it does not know.
+
+- `actor`: the `id` of the caller, or `null` when anonymous.
+- `now`: `request.now`.
+- `views`: those that list the client, where `visibility.row` of `from` does not [never allow](2-expressions.md#never-allowed) the caller, and `where` can be true when only `actor` and `request` are known.
+- `commands`: those that list the client, where `access` does not never allow the caller, and every `when` of the errors can be false when only `actor` and `request` are known.
+- `choice_sets`: those the caller can manage. The set lists the client, and the role is in `managed_by_roles`.
+- `checks`: one boolean for each check, in order.
+
+**A check is `false`** when
+
+- there is no such command, or it does not list the client,
+- an input that is sent is unknown or not valid,
+- the input named by `by` of the target is sent, the command does not have `allow_hidden`, and the row is missing or hidden,
+- `access` cannot [say yes](2-expressions.md#what-can-still-be-yes), or
+- a `when` of an error cannot be false.
+
+Otherwise it is `true`.
+
+**What is known:**
+
+- An input that is not sent is not known, also when it is required or has a default.
+- Nothing about the target is known when `by` is not sent.
+- With `allow_hidden`, nothing about the target is known when the row is missing or the caller cannot see it. The answer **must not** tell which of the two it is.
+- The version, options, files, invariants and the handler are not looked at.
+
+**What the answer is worth:**
+
+- `true` is no promise. A command is checked in full whatever was answered.
+- The answer **must not** say why, and is sent with `Cache-Control: no-store`.
+- All checks of one request see the same stored rows, and change nothing.
+- A caller can try many inputs. An `access` or a `when` that compares an input with a field the caller may not read lets them find that field. Do such a comparison in the handler.
+
+A caller without credentials gets what lists an anonymous client, or `401 Unauthorized` when the service has none.
+
 ## Errors
 
 Errors follow [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), with `Content-Type: application/problem+json`:
@@ -78,15 +135,34 @@ Errors follow [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), with `Content-
   "status": 422,
   "code": "ValidationError",
   "detail": "The request has invalid values.",
-  "errors": [{ "field": "title", "message": "Must have at most 80 characters." }]
+  "errors": [{ "field": "title", "message": "Must have at most 80 characters.", "rule": "max_len", "limit": 80 }]
 }
 ```
 
 `status` and `code` are required, and clients should act on `code`. The other texts are for people. A `ValidationError` **must** list every invalid field at once in `errors`. `field` is the name of the input. For a view it is `params.<name>` or the key in the request.
 
+Each item in `errors` has a `field`, a `message` and the `rule` that was broken, so that a client can say it in its own words. It has `limit` when the rule has one, and `item`, from 1, for a value in a list. A client that does not know a rule shows `message`.
+
+| `rule` | When | `limit` |
+|---|---|---|
+| `required` | Missing, or `null` where it may not be | |
+| `type` | Not a valid value of the type | |
+| `min_len`, `max_len`, `min`, `max`, `max_items` | Outside the limit | The limit |
+| `pattern` | Does not match | |
+| `unknown` | The key is not known | |
+| `value` | Anything else, such as an order the view does not offer | |
+| `unique`, `reference` | See below | |
+
+**When a stored row breaks a rule,** the command may have changed fields that the caller knows nothing about. So:
+
+- `UniqueConflict`, `ReferenceViolation` and `ConstraintViolation` **must** list, in `errors`, the inputs of the command that were sent and have the same name as a field that broke the rule on the row the handler stored. The `rule` is `unique`, `reference`, or the one in the table that the value broke.
+- Other fields **must not** be named anywhere in the answer, also not in `detail`. When no input fits, `errors` is left out.
+- A deletion that is stopped names nothing.
+- `InvariantViolation` **must not** say which invariant it was, since it may be about a field the caller cannot read.
+
 | Code | Status | When |
 |---|---|---|
-| `BadRequest` | 400 | The body is not a JSON object |
+| `BadRequest` | 400 | The body is not a JSON object in UTF-8 |
 | `MissingIdempotencyKey` | 400 | The command requires a key |
 | `InvalidIdempotencyKey` | 400 | The key has the wrong form |
 | `Unauthorized` | 401 | The caller must sign in |
@@ -126,6 +202,8 @@ Only the `clients` of the choice set may use these. Changing options and seeing 
 ```json
 { "id": "...", "key": "road", "label": "Road", "color": null, "sort_order": 0, "active": true }
 ```
+
+A client **must not** use a `color` in a style unless it is `#` and six hexadecimal digits. The service stores any text there.
 
 `key` is `snake_case`, unique in the set, and cannot be changed. `label` has 1 to 200 characters. A `key` in use gives `409 UniqueConflict`, and an unknown `id` gives `404 NotFound`.
 

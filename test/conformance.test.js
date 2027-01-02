@@ -1,60 +1,156 @@
 // The reference server passes the suite, and every deliberate fault makes it fail.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { APPS, loadApp, runSuite } from "../conformance/runner.js";
 import { validate } from "../src/index.js";
 import { start } from "./reference/start.js";
 
-async function failures(faults) {
+const inApp = Object.fromEntries(APPS.map((app) => [app, loadApp(app, "suite").tests.map((t) => t.id)]));
+
+/** The problems found by the tests with these ids, or by every test. */
+async function problems(faults, ids) {
   const server = await start({ faults });
   try {
     const results = [];
-    for (const app of APPS) results.push(...(await runSuite({ app, url: server.url })));
+    for (const app of APPS) {
+      if (!ids) results.push(...(await runSuite({ app, url: server.url })));
+      for (const id of ids ?? []) {
+        if (!inApp[app].includes(id)) continue;
+        const found = await runSuite({ app, url: server.url, only: id });
+        results.push(...found.filter((r) => r.id === id));
+      }
+    }
     return results.filter((r) => r.problem);
   } finally {
     server.close();
   }
 }
 
+/** `planner` has these on purpose: an unknown forbid, and an unknown condition of an error, must stop the caller. */
+const WARNINGS = {
+  planner: [
+    "NULLABLE_IN_FORBID /entities/Task/visibility/row/forbid/0/left",
+    "NULLABLE_IN_FORBID /commands/task.escalate/errors/AlreadyUrgent/when/arg/left",
+    "NULLABLE_IN_FORBID /commands/task.plan/access/forbid/0/left",
+  ],
+};
 for (const app of APPS) {
-  test(`${app} is a valid document without warnings`, () => {
+  test(`${app} is a valid document, and has no warnings but those the README lists`, () => {
     const { errors, warnings } = validate(loadApp(app, "app"));
-    assert.deepEqual([...errors, ...warnings], []);
+    assert.deepEqual(errors, []);
+    const expected = WARNINGS[app] ?? [];
+    assert.deepEqual(warnings.map((w) => `${w.code} ${w.path}`), expected);
+    const readme = readFileSync(new URL("../conformance/README.md", import.meta.url), "utf8");
+    for (const w of expected) assert.ok(readme.includes(`\`${w.split(" ")[1]}\``), w);
   });
 }
 
 test("the reference server passes every test", async () => {
-  assert.deepEqual(await failures([]), []);
+  assert.deepEqual(await problems([]), []);
 });
 
-/** Each fault, and one test that must notice it. */
+/** Each fault, and the tests that must notice it. */
 const FAULTS = {
-  "show-hidden-fields": "read.own-salary-only",
-  "null-instead-of-omitted": "read.own-salary-only",
-  "ignore-forbid": "read.field-forbid-for-agents",
-  "empty-instead-of-forbidden": "read.never-allowed-is-forbidden",
-  "filter-sees-hidden": "filter.cannot-probe-hidden-field",
-  "two-valued-logic": "filter.null-is-unknown",
-  "ignore-writes": "write.handler-cannot-write-unlisted-field",
-  "limits-only-on-input": "write.field-limits-hold-for-handlers",
-  "no-rollback": "error.declared-rolls-back",
-  "payload-error-is-the-callers": "error.wrong-event-payload-is-internal",
-  "set-null-keeps-version": "delete.set-null",
-  "version-before-access": "version.access-comes-first",
-  "reveal-hidden-target": "target.hidden-looks-missing",
-  "no-replay": "idempotency.replay",
-  "download-ignores-field-policy": "file.hidden-field-cannot-be-downloaded",
-  "steal-files": "file.cannot-use-someone-elses-upload",
-  "trust-content-type": "file.content-must-match-type",
+  "show-hidden-fields": ["read.own-salary-only"],
+  "null-instead-of-omitted": ["read.own-salary-only"],
+  "ignore-forbid": ["read.field-forbid-for-agents"],
+  "empty-instead-of-forbidden": ["read.never-allowed-is-forbidden", "totals.never-allowed-is-403"],
+  "filter-sees-hidden": ["filter.cannot-probe-hidden-field", "list.hidden-in-filter"],
+  "two-valued-logic": ["filter.null-is-unknown"],
+  "ignore-writes": ["write.handler-cannot-write-unlisted-field"],
+  "limits-only-on-input": ["write.field-limits-hold-for-handlers"],
+  "no-rollback": ["error.declared-rolls-back"],
+  "payload-error-is-the-callers": ["error.wrong-event-payload-is-internal"],
+  "set-null-keeps-version": ["delete.set-null"],
+  "version-before-access": ["version.access-comes-first"],
+  "reveal-hidden-target": ["target.hidden-looks-missing"],
+  "no-replay": ["idempotency.replay"],
+  "download-ignores-field-policy": ["file.hidden-field-cannot-be-downloaded"],
+  "steal-files": ["file.cannot-use-someone-elses-upload"],
+  "trust-content-type": ["file.content-must-match-type"],
+  "count-before-visibility": ["totals.hidden-rows-not-counted", "totals.groups", "totals.reference-name"],
+  "count-hidden-reference": ["totals.hidden-reference-not-counted"],
+  "include-counts-before-where": ["totals.two-relations-one-key"],
+  "include-sorts-by-fields-only": ["totals.include-groups"],
+  "no-rows-no-totals": ["totals.no-rows", "totals.include-one-object"],
+  "skip-null-groups": ["totals.null-group"],
+  "partial-sum": ["totals.partial-sum-left-out", "totals.left-out-sorts-last"],
+  "sum-through-float": ["totals.decimal-exact", "totals.int-out-of-range"],
+  "groups-tie-without-case": ["totals.case-across-pages", "totals.sort-by-sum-across-pages"],
+  "count-rows-not-groups": ["totals.count-of-groups"],
+  "totals-are-not-invalidated": ["totals.invalidates"],
+  "enum-sorts-as-text": ["sort.enum-declared", "page.enum-across-pages", "sort.enum-in-an-include"],
+  "dir-is-optional": ["sort.dir-missing"],
+  "no-start-options": ["options.start-values", "options.start-value-can-be-used"],
+  "start-options-overwrite": ["options.start-value-not-changed"],
+  "accept-unknown-user": ["caller.not-a-stored-user"],
+  "accept-bad-utf8": ["body.bad-utf8"],
+  "same-key-twice-is-bad": ["body.same-key-twice"],
+  "full-lower-case": ["filter.lower-case-sigma"],
+  "files-across-clients": ["file.other-client-same-user"],
+  "input-references-are-looked-up": ["value.reference-is-not-looked-up"],
+  "no-rules": ["error.rules", "error.rule-in-a-list", "error.rules-of-a-view", "list.item-constraint"],
+  "conflict-names-nothing": ["unique.names-the-input", "reference.names-the-input"],
+  "conflict-names-every-field": ["unique.does-not-name-another-field", "constraint.does-not-name-another-field"],
+  "deletion-names-the-reference": ["reference.stopped-deletion-names-nothing"],
+  "invariant-is-named": ["invariant.is-not-named"],
+  "hash-after-defaults": ["idempotency.default-past-midnight"],
+  "access-before-replay": ["idempotency.replayed-after-access-is-lost"],
+  "when-before-replay": ["when.replayed"],
+  "when-before-access": ["when.after-access"],
+  "when-before-version": ["when.after-version"],
+  "when-after-options": ["when.before-options"],
+  "when-after-handler": ["when.nothing-stored"],
+  "when-in-written-order": ["when.first-by-name"],
+  "when-ignored": ["when.stops-with-code", "when.exists", "when.input-without-target", "today.in-when"],
+  "when-always-stops": ["when.passes"],
+  "unknown-when-passes": ["when.unknown-stops"],
+  "when-sees-visible-rows": ["when.exists-sees-stored-rows"],
+  "unknown-forbid-passes": ["forbid.unknown-hides-the-row", "forbid.unknown-stops-the-command"],
+  "lists-start-as-null": ["list.default-empty"],
+  "lists-are-sets": ["list.order-kept"],
+  "lists-grow": ["list.replaced"],
+  "list-read-as-text": ["list.in-is-exact"],
+  "list-read-to-its-first-value": ["list.in"],
+  "null-in-empty-is-false": ["list.null-in-empty-is-unknown"],
+  "today-in-utc": ["today.winter", "today.summer", "today.in-where", "today.in-access", "default.input"],
+  "days-of-24-hours": ["today.days-over-summer-time", "today.days-back"],
+  "no-variable-default-when-stored": ["default.stored-row"],
+  "params-have-no-variable-default": ["default.param"],
+  "caller-never-asks-to-sign-in": ["caller.no-anonymous-client"],
+  "caller-tells-the-role": ["caller.each-role"],
+  "caller-ignores-clients": ["caller.no-other-client", "caller.no-credentials"],
+  "caller-ignores-where": ["caller.view-closed-by-where"],
+  "caller-lists-every-set": ["caller.choice-sets"],
+  "caller-can-be-stored": ["caller.no-store"],
+  "caller-ignores-when": ["can.state", "can.related-rows"],
+  "caller-ignores-access": ["can.owner-only", "can.input-sent-is-exact", "can.unknown-forbid-is-false"],
+  "caller-takes-unknown-commands": ["can.unknown-command-is-false"],
+  "caller-takes-missing-as-null": ["can.input-not-sent-is-any"],
+  "caller-fills-defaults": ["can.default-is-not-known"],
+  "caller-skips-wrong-input": ["can.wrong-input-is-false"],
+  "caller-takes-missing-row-as-unknown": ["can.hidden-and-missing-are-false"],
+  "caller-reads-hidden-row": ["can.allow-hidden-tells-nothing"],
+  "caller-takes-any-form": ["can.wrong-form-is-422"],
+  "caller-without-limit": ["can.too-many-is-422"],
+  "caller-changes-rows": ["can.changes-nothing"],
 };
-for (const [fault, id] of Object.entries(FAULTS)) {
+for (const [fault, ids] of Object.entries(FAULTS)) {
   test(`the suite notices ${fault}`, async () => {
-    const failed = (await failures([fault])).map((r) => r.id);
-    assert.ok(failed.includes(id), `expected ${id} to fail, but only these did: ${failed.join(", ")}`);
+    const failed = (await problems([fault], ids)).map((r) => r.id);
+    assert.deepEqual(failed.sort(), [...ids].sort(), "these tests must fail");
   });
 }
+
+test("every test of planner is known to notice a wrong implementation", () => {
+  const noticed = new Set(Object.values(FAULTS).flat());
+  const known = Object.values(inApp).flat();
+  assert.deepEqual([...noticed].filter((id) => !known.includes(id)), []);
+  assert.deepEqual(inApp.planner.filter((id) => !noticed.has(id)), []);
+});
 
 test("the command line reports failures with exit code 1", async () => {
   const server = await start({ faults: ["steal-files"] });

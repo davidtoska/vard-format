@@ -27,13 +27,23 @@ export interface ValidationResult {
  */
 export function validate(doc: unknown): ValidationResult;
 
+/** The day or the time of the request, as the default of a field. `days` moves the day. */
+export type DefaultVariable = { var: "request.today"; days?: number } | { var: "request.now" };
+
 /** A field as it is written in a document: on an entity, or in a param, an input, an output or a payload. */
 export interface FieldLike {
   /** A scalar type, see `SCALAR_TYPES`, or the name of an enum under `types`. */
   type: string;
   nullable?: boolean;
   optional?: boolean;
+  /** A list of values. An entity field can also be one. */
   array?: boolean;
+  /** A fixed value, or a variable that is filled in when a fixed value would be. */
+  default?: string | number | boolean | DefaultVariable;
+  /** The entity a `uuid` is the id of. */
+  references?: string;
+  /** The choice set a `uuid` is an option from. */
+  choice_set?: string;
   /** The number of decimals of a `decimal`. */
   scale?: number;
   constraints?: {
@@ -74,6 +84,11 @@ export const SCALAR_TYPES: readonly string[];
 export function entityFields(doc: VardDocument, entity: string): Record<string, FieldLike>;
 /** All relations of an entity by name: from its references, its options, and `relations`. */
 export function entityRelations(doc: VardDocument, entity: string): Record<string, Relation>;
+/**
+ * The totals of a view or an include as fields, by name: `int` for a count, and the type and `scale`
+ * of the field for a sum. `entity` is the one the rows come from, and `node` the view or the include.
+ */
+export function totalFields(doc: VardDocument, entity: string, node: Record<string, any>): Record<string, FieldLike>;
 /** The input of a command, with `expected_version` when the target has `check_version`. */
 export function commandInput(doc: VardDocument, command: string): Record<string, FieldLike>;
 /** The entities that can change what a view returns. */
@@ -83,18 +98,23 @@ export function commandChanges(doc: VardDocument, command: string): Set<string>;
 /** The views in `invalidates` of every answer from a command, sorted by name. */
 export function invalidatedViews(doc: VardDocument, command: string): string[];
 
+/** The rule that a value broke, as in `errors` of an answer. See "Errors" in spec/4-http.md. */
+export type ValueRule = "required" | "type" | "min_len" | "max_len" | "min" | "max" | "max_items" | "pattern";
+
 /**
  * Checks one JSON value against a field, and gives its canonical form.
  * It does not use `default` or `optional`: a missing value (`undefined`) is always an error, so the
  * caller fills in the default or skips the field first. For a `file` field it accepts a UUID, the id
  * from the upload, and does not look at `accept` or `max_bytes`.
  * `types` is `types` of the document, and is needed for enums.
+ * When the value is wrong, `rule` says which rule it broke, `limit` is there when the rule has one,
+ * and `item`, from 1, is the place in a list.
  */
 export function parseValue(
   field: FieldLike,
   value: unknown,
   types?: Record<string, { values: string[] }>,
-): { ok: true; value: unknown } | { ok: false; message: string };
+): { ok: true; value: unknown } | { ok: false; message: string; rule: ValueRule; limit?: number | string; item?: number };
 /** Orders two decimal texts by value, without floats. */
 export function compareDecimals(a: string, b: string): -1 | 0 | 1;
 /** A `RegExp` that matches the whole value, from an I-Regexp (RFC 9485). Throws when it is not one. */

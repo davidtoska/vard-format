@@ -58,7 +58,7 @@ Everyone who is signed in sees the name. Only the employee and HR see the salary
 5. [Rules for a valid document](spec/5-rules.md)
 6. [Versions](spec/6-versioning.md)
 
-The two test apps are also complete examples: [`staff`](conformance/apps/staff/app.json) and [`casework`](conformance/apps/casework/app.json).
+The three test apps are also complete examples: [`staff`](conformance/apps/staff/app.json), [`casework`](conformance/apps/casework/app.json) and [`planner`](conformance/apps/planner/app.json).
 
 This repository does not contain a language for writing vard files by hand, a generator or a command line tool. They have their own repositories and versions, and build on this one.
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
-import { invalidatedViews, parseValue, suggestName, validate } from "../src/index.js";
+import { invalidatedViews, parseValue, suggestName, totalFields, validate } from "../src/index.js";
 import { applyPatch } from "./json-patch.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../conformance/validation/${p}`, import.meta.url), "utf8"));
@@ -166,7 +166,12 @@ test("a fixed text is only called a variable where that variable can be used", (
 });
 
 test("a wrong value in a list is named by its place", () => {
-  assert.deepEqual(parseValue({ type: "email", array: true }, ["a@example.com", "bad"]), { ok: false, message: "Value 2 in the list: Must be an email address." });
+  assert.deepEqual(parseValue({ type: "email", array: true }, ["a@example.com", "bad"]), {
+    ok: false,
+    message: "Value 2 in the list: Must be an email address.",
+    rule: "type",
+    item: 2,
+  });
   assert.deepEqual(parseValue({ type: "int", array: true }, [1, 2]), { ok: true, value: [1, 2] });
 });
 
@@ -256,4 +261,72 @@ test("a param that no condition reads is named, with what to do", () => {
   // The param is still input: the text must not say that every value gives the same answer.
   const text = readFileSync(new URL("../spec/5-rules.md", import.meta.url), "utf8").split("\n").find((l) => l.startsWith("| `UNUSED_PARAM`"));
   assert.match(text, /A value of the wrong type is still refused/);
+});
+
+test("a wrong value says which rule it broke, with the limit and the place in a list", () => {
+  const rule = (field, value) => {
+    const { ok, message, ...rest } = parseValue(field, value);
+    assert.equal(ok, false);
+    assert.ok(message.length > 0);
+    return rest;
+  };
+  assert.deepEqual(rule({ type: "string" }, undefined), { rule: "required" });
+  assert.deepEqual(rule({ type: "string" }, null), { rule: "required" });
+  assert.deepEqual(rule({ type: "string" }, 1), { rule: "type" });
+  assert.deepEqual(rule({ type: "string", array: true }, "a"), { rule: "type" });
+  assert.deepEqual(rule({ type: "decimal", scale: 2 }, "0.001"), { rule: "type" });
+  assert.deepEqual(rule({ type: "string", constraints: { min_len: 2 } }, "a"), { rule: "min_len", limit: 2 });
+  assert.deepEqual(rule({ type: "string", constraints: { max_len: 2 } }, "abc"), { rule: "max_len", limit: 2 });
+  assert.deepEqual(rule({ type: "string", constraints: { pattern: "[a-z]" } }, "A"), { rule: "pattern" });
+  assert.deepEqual(rule({ type: "int", constraints: { min: 0 } }, -1), { rule: "min", limit: 0 });
+  assert.deepEqual(rule({ type: "decimal", scale: 1, constraints: { max: "9.5" } }, "9.6"), { rule: "max", limit: "9.5" });
+  assert.deepEqual(rule({ type: "int", array: true }, Array(1001).fill(1)), { rule: "max_items", limit: 1000 });
+  assert.deepEqual(rule({ type: "int", array: true, constraints: { min: 1 } }, [1, 0]), { rule: "min", limit: 1, item: 2 });
+});
+
+test("a word from another language is answered with the key that does it", () => {
+  const unknown = (path, value) => messages([{ op: "add", path, value }])[`UNKNOWN_KEY ${path}`];
+  for (const key of ["group_by", "groupBy", "aggregate"]) assert.match(unknown(`/views/task.list/${key}`, []), /Use "totals"\.$/);
+  for (const key of ["timezone", "timeZone"]) assert.match(unknown(`/service/${key}`, "UTC"), /Use "time_zone"\.$/);
+  assert.match(unknown("/choice_sets/task_kind/seed", []), /Use "options"\.$/);
+  // Only where that key can be used.
+  assert.doesNotMatch(unknown("/commands/task.create/group_by", []), /totals/);
+});
+
+test("the messages about today say what to add or to write", () => {
+  const where = (right, more = []) => messages([
+    { op: "remove", path: "/views/task.list/params" },
+    { op: "replace", path: "/views/task.list/where", value: { op: "lt", left: { var: "row.due_on" }, right } },
+    ...more,
+  ]);
+  assert.match(where({ var: "request.today" })["UNKNOWN_VARIABLE /views/task.list/where/right/var"], /Add "time_zone" to "service", such as "Europe\/Oslo"\.$/);
+  assert.match(where({ var: "request.now" })["TYPE_MISMATCH /views/task.list/where"], /The day of the request is "request\.today"\.$/);
+  assert.equal(where({ var: "row.due_on", days: 2 })["SCHEMA /views/task.list/where/right/var"], 'Only "request.today" can have "days".');
+  const zone = (value) => messages([{ op: "add", path: "/service/time_zone", value }])["SCHEMA /service/time_zone"];
+  assert.match(zone("europe/oslo"), /Use a name from the IANA time zone database/);
+});
+
+test("the warning about an error with a condition says what happens and what to write", () => {
+  const when = { op: "not", arg: { op: "eq", left: { var: "input.note" }, right: { lit: "x" } } };
+  const found = messages([{ op: "add", path: "/commands/task.finish/errors/BadNote", value: { status: 422, when } }]);
+  assert.match(
+    found["NULLABLE_IN_FORBID /commands/task.finish/errors/BadNote/when/arg/left"],
+    /^"input\.note" can be null\. The comparison is then unknown, and the command stops with BadNote\. .*"is_null", "arg": \{ "var": "input\.note" \}/,
+  );
+});
+
+test("the totals of a view are fields of their own", () => {
+  const node = { fields: [], totals: { tasks: { op: "count" }, all_hours: { op: "sum", field: "hours" }, versions: { op: "sum", field: "version" } } };
+  assert.deepEqual(totalFields(base, "Task", node), { tasks: { type: "int" }, all_hours: { type: "decimal", scale: 2 }, versions: { type: "int" } });
+  assert.deepEqual(totalFields(base, "Task", { fields: ["title"] }), {});
+});
+
+test("null in an empty list is unknown, so a rule on it denies an anonymous client for certain", () => {
+  const permit = [{ op: "not", arg: { op: "in", left: { var: "actor.id" }, right: { var: "input.ids" } } }];
+  const found = messages([
+    { op: "add", path: "/commands/task.create/clients/-", value: "public" },
+    { op: "add", path: "/commands/task.create/input/ids", value: { type: "uuid", array: true } },
+    { op: "replace", path: "/commands/task.create/access/permit", value: permit },
+  ]);
+  assert.deepEqual(Object.keys(found), ["CLIENT_ALWAYS_DENIED /commands/task.create/clients/1"]);
 });

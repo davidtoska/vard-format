@@ -32,21 +32,34 @@ Each step can be tested alone with `--only` and the start of a test id.
 1. **The test hooks** `reset` and `state`. Nothing can be tested without them.
 2. **Tables**, with system fields, defaults, unique fields, references and invariants.
 3. **Views:** rows, then fields, then filters, sorting and pages, then includes.
-4. **Commands:** the ten [steps](../spec/3-execution.md#order-of-checks) in their order, with the transaction around steps 5 to 10.
+4. **Commands:** the eleven [steps](../spec/3-execution.md#order-of-checks) in their order, with the transaction around steps 5 to 11.
 5. **Write protection:** what the handler can touch.
 6. **Idempotency.**
 7. **Options, then files.**
+8. **Today**, in conditions and defaults, with the time zone of the service.
+9. **Errors with a condition, then `/caller`.** Both need the conditions of a command, and `/caller` also needs to know [what can still be yes](../spec/2-expressions.md#what-can-still-be-yes) when some values are not known.
+10. **Totals.**
+
+The apps `staff` and `casework` cover steps 1 to 7, and `planner` the rest.
 
 ## Easy to get wrong
 
 - **Filtering on hidden fields.** A filter must see a field the caller cannot read as `null`. Otherwise a salary can be found by trying `min_salary` until the row disappears. The same goes for sorting and cursors.
-- **Unknown is not false.** `row.owner_id != actor.id` is unknown when the owner is `null`, and an unknown `forbid` forbids. Languages without three outcomes need their own evaluation. SQL has it, but remember that `WHERE NOT (unknown)` also drops the row. The HTTP tests have no `forbid` that can be unknown, so write a test of your own for it: a mistake here gives more access, not less.
+- **Unknown is not false.** `row.owner_id != actor.id` is unknown when the owner is `null`, and an unknown `forbid` forbids. Languages without three outcomes need their own evaluation. SQL has it, but remember that `WHERE NOT (unknown)` also drops the row. An unknown `when` of an error stops the command too. A mistake here gives more access, not less.
 - **The order of the checks.** If the version is checked before access, `409` tells a stranger that the row exists.
 - **A missing row and a hidden row** must give exactly the same answer, down to the text. With `allow_hidden` they do not: a caller that `access` refuses gets `403` for a row that exists and `404` for one that does not.
+- **Not known is not `null`.** In `/caller`, an input that was not sent can be anything. Taking it as `null` makes its comparisons unknown, and the button is gone from the screen. One way is to compile each condition to two questions, *can it be true* and *can it be false*. A comparison that reads something not known answers yes to both. An `and` can be true when all its parts can, and false when one of them can. An `or` is the opposite, and `not` swaps the two questions.
+- **`/caller` and `allow_hidden`.** A hidden row and a missing one must give the same answer, and the answer must not come from reading the hidden row.
+- **Names in errors.** A database says which column broke a unique index. Only an input that the caller sent may be named, and the name of an invariant never. When a deletion is stopped, the field that stops it can have the name of the input, and must still not be named.
 - **Left out and `null` are different** in answers. A field the caller cannot read has no key at all.
 - **Comparing text.** `lt` and `gt` use code points, but many databases sort by language. `contains` must treat `%` and `_` as ordinary characters.
 - **Dates.** A `date` that passes through a time zone can end up on the wrong day.
-- **Decimals.** Never pass them through a float.
+- **Days after today.** Add them to the date, never as hours to the time: a day has 23 or 25 hours twice a year.
+- **A default that is today, and a repeated request.** Compare the inputs before such a default is filled in. Otherwise a retry after midnight is refused, and the client sends the command once more with a new key.
+- **Decimals.** Never pass them through a float. A sum can have more than 18 digits, also when it is sorted by and in a cursor.
+- **Totals.** Visibility comes before counting, and a row whose reference the caller cannot read is not counted in an include. A sum with one value that cannot be read is left out, and not given for the rest. When the database sorts `a` and `A` as equal, groups need a last order by code point, or a page can lose one.
+- **The order of an enum** is the order of its `values`, also in an include, in groups and in a cursor.
+- **Lower case.** Many languages have only the full mapping: in JavaScript, `"ΟΔΟΣ".toLowerCase()` ends in `ς`, and `"İ"` becomes two code points. The standard uses the simple one.
 - **`exists` in a policy** reads stored rows without the policies of the related entity. Only in a view's `where` does it see what the caller may read.
 - **`set_null` is a change.** The row that loses its reference gets a new `version` and `updated_at`, once.
 - **Mistakes by the handler are `500`.** A wrong output or event payload is not the caller's fault, so it is never `422`.
@@ -78,6 +91,6 @@ Nothing is changed in the standard because of one issue. They are gathered, and 
 
 ## Saying that you conform
 
-When every HTTP test in a version passes, for both apps, you can say that your implementation *conforms to vard/1 as of version x.y.z*. Name the database. Some rules are [not covered](../conformance/README.md#not-covered) by the tests and must be checked in other ways.
+When every HTTP test in a version passes, for all three apps, you can say that your implementation *conforms to vard/1 as of version x.y.z*. Name the database. Some rules are [not covered](../conformance/README.md#not-covered) by the tests and must be checked in other ways.
 
 If a test seems to disagree with the text, the text is right. Please report it.

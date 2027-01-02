@@ -2984,6 +2984,20 @@
           }
         }
       ]
+    },
+    {
+      "id": "caller.no-anonymous-client",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
     }
   ]
 }

@@ -2,10 +2,45 @@
 
 ## Unreleased
 
-What users reported after building on 0.3.0, in issues 4 to 7, and what was left of issue 1. The format, the schema and the HTTP protocol are the same. A valid document is still valid, and means the same.
+What twenty applications needed and the format could not say, and an answer to every open question. The format has new keys, and the HTTP protocol a new address. Every valid document is still valid, and **one thing means something else: rows sorted by an enum come in another order.**
+
+### Changed
+
+- **An enum sorts in the order its `values` are declared,** and no longer as text, in views, includes and groups. The old order was alphabetical in code words that no user sees: urgent, normal, low, high. Only the order of rows changes. Which rows, which fields and who sees them stay the same. No view in the two old test apps sorts by an enum, so no published test changes. This can only be done before 1.0.0.
+- **The answer for a row that breaks a rule no longer names other fields.** `UniqueConflict`, `ReferenceViolation` and `ConstraintViolation` name the inputs that were sent, in `errors`, and nothing else anywhere, also not in `detail`. `InvariantViolation` does not say which invariant it was.
+- **A caller whose `id` is no stored `User`** gets `401 Unauthorized` everywhere.
+- **`null` in an empty list is unknown.** The text said both. `CLIENT_ALWAYS_DENIED` counts on it, so it can be given for a few more documents with `not` around such an `in`.
+- **Commands have eleven steps.** The errors with a condition are step 8, and the later steps have moved down by one.
+
+### New in the format
+
+- **`when` on an error of a command:** `{ "status": 409, "when": condition }`. The service stops the command with that code itself, before the handler, when the condition is true or unknown.
+- **`totals` on a view and on an include:** `count` and `sum`. The rows with the same values in `fields` become one. Only what the caller may see is counted, and a sum is left out when one of its values cannot be read. New error `INVALID_TOTAL`.
+- **`service.time_zone`, and the variable `request.today`,** also with a number of `days` added: `{ "var": "request.today", "days": 14 }`.
+- **A `default` can be a variable:** `request.today` in either form, or `request.now`, on an entity field, a param or an input.
+- **`array` on an entity field:** a stored list. It is never `null`, and starts empty. A filter uses `in` with the list on the right. The published case "a list on an entity" was an error, and is now a valid document.
+- **`options` on a choice set:** the options it starts with. They are added when they are missing, and never changed.
+- **`references` on params, inputs, outputs, payloads and port values:** which entity an id belongs to. The service does not look the row up because of it. `INVALID_TARGET` is given when `by` refers to another entity than the target. Three inputs in `staff` now have the key.
+
+### New in the HTTP protocol
+
+- **`POST /caller`** answers what this caller can ever use, and yes or no for each command it is asked about, with the inputs known so far. A screen can then leave out what the service would refuse. It never says why, and never that a hidden row exists.
+- **Each item in `errors` has a `rule`,** with `limit` and `item` when they apply, so that a client can say it in its own words.
+
+### New in the tests and the package
+
+- **A third test app, `planner`, with 94 HTTP tests,** and one new test in `staff`: 230 in all. Each of them is known to fail for a server with a mistake in what it tests. An implementation must generate `planner` and write its handlers.
+- **A new test hook, `POST /_conformance/now`,** that moves the clock. `reset` also adds the options that choice sets start with.
+- **The test files** can say `errors`, `at` and `$repeat`. A runner of your own must know them.
+- `planner` has a `forbid` that can be unknown, and three warnings because of that. Until now an implementation that let an unknown `forbid` through passed every test.
+- 203 documents for testing validators, up from 122.
+- **New export `totalFields`.** `parseValue` gives `rule`, `limit` and `item` beside `message`. The type `FieldLike` names `default`, `references` and `choice_set`.
+- Messages for words an author may guess: `group_by` and `aggregate` (`totals`), `timezone` (`time_zone`) and `seed` (`options`).
+
+### After 0.3.0, from issues 4 to 7
 
 - **New warning `UNUSED_PARAM`:** a view has a param that no `where` reads, in the view or in its includes. A param has no other use, so a valid value for it changes no answer. A value of the wrong type is still refused.
-- **Two new HTTP tests, 135 in all.** Both check what the text already said, and both need a new command with a handler, so an implementation must write two handlers more:
+- **Two new HTTP tests in the two old apps.** Both check what the text already said, and both need a new command with a handler, so an implementation must write two handlers more:
   - `delete.set-null` in `casework`, with the command `user.delete`: the rows that lose their reference get a new `version` and `updated_at`, once, also when two of their fields become `null`. The test first lets that user report a case, so one row has them as both owner and creator. The seeded rows are the same as in 0.3.0.
   - `error.wrong-event-payload-is-internal` in `staff`, with the command `probe.wrongPayload`: an event with a wrong payload is `500 InternalError`, and nothing is stored.
   - The server in `test/reference` has a fault for each, so the tests are known to notice.
@@ -20,28 +55,46 @@ What users reported after building on 0.3.0, in issues 4 to 7, and what was left
   - `allow_hidden`: a caller that `access` refuses gets `403` for a row that exists and `404` for one that does not, so the command tells whether an id exists.
   - Uploads: the row is not known at the upload, so a caller that `access` could allow for some row may upload. `access` is checked in full when the file is used.
   - An include of an option lists `key`, `label`, `color`, `sort_order` and `active`, and not `id`.
-- Every export in `src/index.d.ts` has a comment, so an editor shows what it does. The types are the same.
-- 125 documents for testing validators, up from 122. Eight of the old ones replaced the `where` of the base view and left its param unread. They now remove the param too, and give the one finding they did before.
-- The lock has changed for the tests, the two apps and the comments in the types.
+- Every export in `src/index.d.ts` has a comment, so an editor shows what it does.
+- Eight of the old documents for testing validators replaced the `where` of the base view and left its param unread. They now remove the param too, and give the one finding they did before.
 
-### Open questions before 1.0.0
+### The open questions, answered
 
-The questions under 0.3.0, 0.2.0 and 0.1.0 are still open. New ones, from issues 4 to 7:
+These are all the questions under 0.1.0, 0.2.0, 0.3.0 and the issues 4 to 7.
 
-- **A `forbid` that is unknown, over HTTP:** should an app have one? The validator warns about every `forbid` that can be unknown, and the two apps must be without warnings, so a test needs an app with a warning, or a `forbid` written to get around it. It is still only tested on the server in `test/reference`.
-- **Which input was wrong:** should `UniqueConflict`, `ReferenceViolation`, `ConstraintViolation` and `InvariantViolation` name the field or the rule in a key of their own, as `ValidationError` does in `errors`? A form cannot mark the field today.
-- **`sort_by` without `dir` in a request:** is it ascending, or an error? The text only shows it with `dir`.
-- **A caller who is no stored user:** what is the answer, for a view and for a command? The text says that `actor.id` is the `id` of a `User` row, and not what happens when it is not.
-- **An include that is cut at its `limit`:** should the answer say that there are more rows?
-- **A number for each row:** should a view be able to return how many rows a relation has, or a sum of a field?
-- **Arithmetic:** should an invariant be able to say that a total is a quantity times a price?
-- **Lists:** should a list have a limit on its number of values, and a rule against the same value twice? Should a stored field be able to be a list of short texts?
-- **Roles as data:** where is the role of a user kept, and can a command refuse a user by their role?
-- **Long texts:** should a field be able to say that its text has several lines?
-- **Choice sets on a screen:** options are changed at addresses that are neither views nor commands, so a client that only knows views and commands cannot manage them.
-- **A removed enum value:** what must a service do with rows that still hold it?
-- **The input that finds the target:** an input cannot say which entity it refers to, so a document cannot show that `by` names an id of another entity than the target.
-- **`conformance/runner.js`:** is it part of what is promised? It can be imported, and it has no types.
+**Settled:**
+
+- **`null in []`** is unknown.
+- **Limits on stored data** hold for what is stored from now on. A rule that has become stricter is checked the next time a row is stored. The exception is an enum: a service must not run with rows that hold a value its enum does not have.
+- **The upload address** stays, and `create` still lists fields.
+- **Names of extensions** have no hyphen.
+- **The same caller of a file** is the same client and `actor.id`, as for an idempotency key.
+- **Lower case** is the simple mapping of Unicode, one code point at a time.
+- **A repeated idempotency key** is answered before the target and `access` are checked again. It only repeats what this caller already got.
+- **A body with invalid UTF-8** is `400 BadRequest`. With the same key twice, the last one counts.
+- **The `color` of an option** can be any text. A client must not use it in a style unless it is `#` and six hexadecimal digits.
+- **A service and an agent have a role.** Only an anonymous caller has none.
+- **A view that never gives a caller a row** still answers with an empty list, and `/caller` does not list it when its `where` shows that.
+- **`sort_by` without `dir`** is `422 ValidationError`.
+- **Dates and now, a caller who is no stored user, which input was wrong, a number for each row, lists of short texts, choice sets on a screen, a removed enum value, the input that finds the target, and a `forbid` that is unknown over HTTP:** see above.
+- **`conformance/runner.js`** is a tool, and not part of what is promised. The form of the test files is.
+
+**Declined, with what to do instead:**
+
+- **Arithmetic in an invariant:** work it out in the handler.
+- **A default order of a view:** the client sends `sort_by`.
+- **`invalidates` for options:** the client asks for its views and options again after it has changed an option.
+- **A sign that an include was cut at its `limit`:** an include with as many rows as its `limit` may have more. Count them with an include with `totals`.
+- **Roles as data:** a field on `User`, which is read where the caller signs in.
+- **A key for long texts:** a client follows `max_len`.
+- **A file in an `<img>`:** signing in is outside the format, so this is for the client to solve.
+
+**Left for 1.x, since a key can be added later and never removed:**
+
+- Several roles for one caller, and `actor_claims`, such as the active organisation. An organisation can be followed today with `exists` from the row to its members.
+- An order that is sent together with its lines.
+- A limit on the number of values in a list, and a rule against the same value twice. Until then the handler decides.
+- The average, the smallest and the largest, a condition on a total, and groups by month.
 
 ## 0.3.0 (2027-01-01)
 
@@ -62,7 +115,7 @@ What users reported after building on 0.2.0, in issues 1, 2 and 3. The format, t
 
 ### Open questions before 1.0.0
 
-The questions under 0.2.0 and 0.1.0 are still open. New ones:
+All of these, and those under 0.2.0 and 0.1.0, have been answered since, see the top of this file. The questions at the time:
 
 - **The same caller of a file:** does it also mean the same client? A file must be "uploaded by the same caller", and the text does not say whether that is `actor.id` alone, or the client and `actor.id` as for an idempotency key.
 - **Lower case in `contains`:** is it the simple or the full Unicode mapping? They differ for a few characters: a `Σ` at the end of a word becomes `ς` in the full mapping and `σ` in the simple one, so two implementations can answer differently.
@@ -90,7 +143,7 @@ vard-spec has the same version, as always.
 
 ### Open questions before 1.0.0
 
-The four questions under 0.1.0 are still open. New ones:
+All of these, and the four under 0.1.0, have been answered since, see the top of this file. The questions at the time:
 
 - **Composite input:** should one typed command be able to take an order together with its lines?
 - **Several roles:** an actor has one role. Should it be able to have more?

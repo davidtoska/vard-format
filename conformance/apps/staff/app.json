@@ -758,7 +758,8 @@
       "idempotency": "none",
       "input": {
         "employee_id": {
-          "type": "uuid"
+          "type": "uuid",
+          "references": "Employee"
         },
         "phone": {
           "type": "string",
@@ -878,10 +879,12 @@
       "idempotency": "optional",
       "input": {
         "user_id": {
-          "type": "uuid"
+          "type": "uuid",
+          "references": "User"
         },
         "department_id": {
-          "type": "uuid"
+          "type": "uuid",
+          "references": "Department"
         },
         "name": {
           "type": "string",

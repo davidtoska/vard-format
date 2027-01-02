@@ -1,0 +1,1914 @@
+{
+  "format": "vard/1",
+  "service": {
+    "id": "planner",
+    "name": "Planner",
+    "version": "1.0.0",
+    "description": "Projects with tasks. Some fields of a task are only for its owner and for admins.",
+    "time_zone": "Europe/Oslo"
+  },
+  "clients": {
+    "web": {
+      "label": "Web",
+      "auth": "session",
+      "actor_kind": "user"
+    },
+    "public": {
+      "label": "Public site",
+      "auth": "none",
+      "actor_kind": "anonymous"
+    },
+    "assistant": {
+      "label": "AI assistant",
+      "auth": "api_key",
+      "actor_kind": "agent"
+    }
+  },
+  "roles": [
+    "member",
+    "admin"
+  ],
+  "types": {
+    "Priority": {
+      "values": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ]
+    },
+    "TaskStatus": {
+      "values": [
+        "open",
+        "doing",
+        "done"
+      ]
+    }
+  },
+  "choice_sets": {
+    "category": {
+      "clients": [
+        "web"
+      ],
+      "managed_by_roles": [
+        "admin"
+      ],
+      "options": [
+        {
+          "key": "road",
+          "label": "Road"
+        },
+        {
+          "key": "water",
+          "label": "Water",
+          "color": "#0a66c2"
+        },
+        {
+          "key": "rail",
+          "label": "Rail"
+        },
+        {
+          "key": "air",
+          "label": "Air"
+        }
+      ]
+    }
+  },
+  "entities": {
+    "User": {
+      "track_creator": false,
+      "fields": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "not",
+              "arg": {
+                "op": "is_null",
+                "arg": {
+                  "var": "actor.id"
+                }
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "name"
+        ]
+      }
+    },
+    "Project": {
+      "fields": {
+        "name": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 60
+          }
+        },
+        "code": {
+          "type": "string",
+          "unique": true,
+          "constraints": {
+            "min_len": 1,
+            "max_len": 10
+          }
+        },
+        "slug": {
+          "type": "string",
+          "unique": true,
+          "constraints": {
+            "max_len": 10
+          }
+        },
+        "closed": {
+          "type": "bool",
+          "default": false
+        },
+        "opened_on": {
+          "type": "date",
+          "default": {
+            "var": "request.today"
+          }
+        },
+        "review_on": {
+          "type": "date",
+          "default": {
+            "var": "request.today",
+            "days": 90
+          }
+        },
+        "opened_at": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        }
+      },
+      "relations": {
+        "tasks": {
+          "target": "Task",
+          "foreign_key": "project_id"
+        },
+        "open_tasks": {
+          "target": "Task",
+          "foreign_key": "project_id"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "lit": true
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "name"
+        ]
+      }
+    },
+    "Task": {
+      "fields": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project",
+          "on_delete": "restrict"
+        },
+        "owner_id": {
+          "type": "uuid",
+          "references": "User",
+          "nullable": true,
+          "on_delete": "set_null"
+        },
+        "category_id": {
+          "type": "uuid",
+          "nullable": true,
+          "choice_set": "category"
+        },
+        "title": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 80
+          }
+        },
+        "status": {
+          "type": "TaskStatus",
+          "default": "open"
+        },
+        "priority": {
+          "type": "Priority",
+          "nullable": true
+        },
+        "tags": {
+          "type": "string",
+          "array": true,
+          "constraints": {
+            "min_len": 1,
+            "max_len": 20
+          }
+        },
+        "watchers": {
+          "type": "string",
+          "array": true
+        },
+        "starts_on": {
+          "type": "date",
+          "default": {
+            "var": "request.today"
+          }
+        },
+        "due_on": {
+          "type": "date",
+          "nullable": true
+        },
+        "noted_at": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        },
+        "estimate": {
+          "type": "int",
+          "nullable": true,
+          "constraints": {
+            "min": 0
+          }
+        },
+        "cost": {
+          "type": "decimal",
+          "scale": 2,
+          "nullable": true
+        },
+        "shared": {
+          "type": "bool",
+          "default": false
+        },
+        "level": {
+          "type": "string",
+          "nullable": true,
+          "default": "normal"
+        },
+        "attachment": {
+          "type": "file",
+          "nullable": true,
+          "file": {
+            "accept": [
+              "text/plain"
+            ],
+            "max_bytes": 1000
+          }
+        }
+      },
+      "invariants": {
+        "due_after_start": {
+          "op": "gte",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "row.starts_on"
+          }
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "admin"
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.owner_id"
+              },
+              "right": {
+                "var": "actor.id"
+              }
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "not",
+                  "arg": {
+                    "op": "is_null",
+                    "arg": {
+                      "var": "actor.id"
+                    }
+                  }
+                },
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "row.shared"
+                  },
+                  "right": {
+                    "lit": true
+                  }
+                }
+              ]
+            }
+          ],
+          "forbid": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "row.level"
+              },
+              "right": {
+                "lit": "secret"
+              }
+            }
+          ]
+        },
+        "open": [
+          "version",
+          "owner_id",
+          "category_id",
+          "title",
+          "status",
+          "priority",
+          "tags",
+          "starts_on",
+          "due_on",
+          "noted_at",
+          "estimate",
+          "attachment"
+        ],
+        "fields": {
+          "project_id": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "admin"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.owner_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              }
+            ],
+            "forbid": []
+          },
+          "cost": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "admin"
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "row.owner_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              }
+            ],
+            "forbid": []
+          },
+          "watchers": {
+            "permit": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "actor.role"
+                },
+                "right": {
+                  "lit": "admin"
+                }
+              }
+            ],
+            "forbid": []
+          }
+        }
+      }
+    },
+    "Invoice": {
+      "fields": {
+        "customer": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "decimal",
+          "scale": 2
+        },
+        "units": {
+          "type": "int"
+        }
+      },
+      "visibility": {
+        "row": {
+          "permit": [
+            {
+              "op": "eq",
+              "left": {
+                "var": "actor.role"
+              },
+              "right": {
+                "lit": "admin"
+              }
+            }
+          ],
+          "forbid": []
+        },
+        "open": [
+          "customer",
+          "amount",
+          "units"
+        ]
+      }
+    }
+  },
+  "views": {
+    "project.list": {
+      "from": "Project",
+      "clients": [
+        "web",
+        "public",
+        "assistant"
+      ],
+      "params": {
+        "q": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "where": {
+        "op": "or",
+        "args": [
+          {
+            "op": "is_null",
+            "arg": {
+              "var": "param.q"
+            }
+          },
+          {
+            "op": "contains",
+            "left": {
+              "var": "row.name"
+            },
+            "right": {
+              "var": "param.q"
+            }
+          }
+        ]
+      },
+      "fields": [
+        "name"
+      ],
+      "include": {
+        "tasks": {
+          "fields": [],
+          "totals": {
+            "count": {
+              "op": "count"
+            },
+            "total_cost": {
+              "op": "sum",
+              "field": "cost"
+            }
+          }
+        },
+        "open_tasks": {
+          "fields": [],
+          "where": {
+            "op": "neq",
+            "left": {
+              "var": "row.status"
+            },
+            "right": {
+              "lit": "done"
+            }
+          },
+          "totals": {
+            "count": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    },
+    "project.board": {
+      "from": "Project",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "name"
+      ],
+      "include": {
+        "tasks": {
+          "fields": [
+            "status"
+          ],
+          "totals": {
+            "count": {
+              "op": "count"
+            }
+          },
+          "sort_by": [
+            {
+              "field": "count",
+              "dir": "desc"
+            }
+          ]
+        }
+      }
+    },
+    "project.tasks": {
+      "from": "Project",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "name"
+      ],
+      "include": {
+        "tasks": {
+          "fields": [
+            "title",
+            "priority"
+          ],
+          "sort_by": [
+            {
+              "field": "priority",
+              "dir": "desc"
+            }
+          ]
+        }
+      }
+    },
+    "task.list": {
+      "from": "Task",
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "params": {
+        "tag": {
+          "type": "string",
+          "optional": true
+        },
+        "not_watched_by": {
+          "type": "string",
+          "optional": true
+        },
+        "not_priorities": {
+          "type": "Priority",
+          "array": true,
+          "optional": true
+        }
+      },
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.tag"
+                }
+              },
+              {
+                "op": "in",
+                "left": {
+                  "var": "param.tag"
+                },
+                "right": {
+                  "var": "row.tags"
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.not_watched_by"
+                }
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "in",
+                  "left": {
+                    "var": "param.not_watched_by"
+                  },
+                  "right": {
+                    "var": "row.watchers"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "is_null",
+                "arg": {
+                  "var": "param.not_priorities"
+                }
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "in",
+                  "left": {
+                    "var": "row.priority"
+                  },
+                  "right": {
+                    "var": "param.not_priorities"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "fields": [
+        "id",
+        "title",
+        "priority",
+        "tags"
+      ],
+      "sort_by": [
+        "priority",
+        "title"
+      ],
+      "count": true
+    },
+    "task.byStatus": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "status"
+      ],
+      "totals": {
+        "tasks": {
+          "op": "count"
+        },
+        "total_cost": {
+          "op": "sum",
+          "field": "cost"
+        },
+        "total_estimate": {
+          "op": "sum",
+          "field": "estimate"
+        }
+      },
+      "sort_by": [
+        "status",
+        "tasks",
+        "total_cost"
+      ],
+      "count": true
+    },
+    "task.byOwner": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "owner_id"
+      ],
+      "totals": {
+        "tasks": {
+          "op": "count"
+        }
+      },
+      "include": {
+        "owner": {
+          "fields": [
+            "name"
+          ]
+        }
+      }
+    },
+    "task.total": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "params": {
+        "tag": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "where": {
+        "op": "or",
+        "args": [
+          {
+            "op": "is_null",
+            "arg": {
+              "var": "param.tag"
+            }
+          },
+          {
+            "op": "in",
+            "left": {
+              "var": "param.tag"
+            },
+            "right": {
+              "var": "row.tags"
+            }
+          }
+        ]
+      },
+      "fields": [],
+      "totals": {
+        "tasks": {
+          "op": "count"
+        },
+        "total_cost": {
+          "op": "sum",
+          "field": "cost"
+        },
+        "total_estimate": {
+          "op": "sum",
+          "field": "estimate"
+        }
+      },
+      "count": true
+    },
+    "task.dueSoon": {
+      "from": "Task",
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "gte",
+            "left": {
+              "var": "row.due_on"
+            },
+            "right": {
+              "var": "request.today"
+            }
+          },
+          {
+            "op": "lte",
+            "left": {
+              "var": "row.due_on"
+            },
+            "right": {
+              "var": "request.today",
+              "days": 14
+            }
+          }
+        ]
+      },
+      "fields": [
+        "id",
+        "due_on"
+      ],
+      "sort_by": [
+        "due_on"
+      ]
+    },
+    "task.planned": {
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "params": {
+        "from": {
+          "type": "date",
+          "default": {
+            "var": "request.today"
+          }
+        },
+        "to": {
+          "type": "date",
+          "default": {
+            "var": "request.today",
+            "days": 14
+          }
+        },
+        "noted_before": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        }
+      },
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "gte",
+            "left": {
+              "var": "row.starts_on"
+            },
+            "right": {
+              "var": "param.from"
+            }
+          },
+          {
+            "op": "lte",
+            "left": {
+              "var": "row.starts_on"
+            },
+            "right": {
+              "var": "param.to"
+            }
+          },
+          {
+            "op": "lte",
+            "left": {
+              "var": "row.noted_at"
+            },
+            "right": {
+              "var": "param.noted_before"
+            }
+          }
+        ]
+      },
+      "fields": [
+        "id"
+      ]
+    },
+    "task.forAdmins": {
+      "description": "The where closes the view for members. They get an empty list.",
+      "from": "Task",
+      "clients": [
+        "web"
+      ],
+      "where": {
+        "op": "in",
+        "left": {
+          "var": "actor.role"
+        },
+        "right": {
+          "lit": [
+            "admin"
+          ]
+        }
+      },
+      "fields": [
+        "id"
+      ]
+    },
+    "invoice.total": {
+      "from": "Invoice",
+      "clients": [
+        "web"
+      ],
+      "fields": [],
+      "totals": {
+        "invoices": {
+          "op": "count"
+        },
+        "total": {
+          "op": "sum",
+          "field": "amount"
+        }
+      }
+    },
+    "invoice.byCustomer": {
+      "from": "Invoice",
+      "clients": [
+        "web"
+      ],
+      "fields": [
+        "customer"
+      ],
+      "totals": {
+        "invoices": {
+          "op": "count"
+        },
+        "total": {
+          "op": "sum",
+          "field": "amount"
+        }
+      },
+      "sort_by": [
+        "total"
+      ]
+    },
+    "invoice.units": {
+      "description": "The sum is larger than an int can be.",
+      "from": "Invoice",
+      "clients": [
+        "web"
+      ],
+      "fields": [],
+      "totals": {
+        "total_units": {
+          "op": "sum",
+          "field": "units"
+        }
+      }
+    }
+  },
+  "commands": {
+    "message.send": {
+      "access": {
+        "permit": [
+          {
+            "lit": true
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "public"
+      ],
+      "idempotency": "none",
+      "input": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "reads": [],
+      "writes": {},
+      "emits": []
+    },
+    "project.create": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "name": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 60
+          }
+        },
+        "code": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 10
+          }
+        }
+      },
+      "output": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project"
+        }
+      },
+      "errors": {},
+      "reads": [],
+      "writes": {
+        "Project": {
+          "create": [
+            "name",
+            "code",
+            "slug"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "project.close": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project"
+        }
+      },
+      "output": {},
+      "errors": {
+        "HasOpenTasks": {
+          "status": 409,
+          "when": {
+            "op": "exists",
+            "root": "target",
+            "relation": "tasks",
+            "alias": "t",
+            "where": {
+              "op": "neq",
+              "left": {
+                "var": "t.status"
+              },
+              "right": {
+                "lit": "done"
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "entity": "Project",
+        "by": "project_id"
+      },
+      "reads": [],
+      "writes": {
+        "Project": {
+          "update": [
+            "closed"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "project.delete": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Project",
+        "by": "project_id"
+      },
+      "reads": [],
+      "writes": {
+        "Project": {
+          "delete": true
+        }
+      },
+      "emits": []
+    },
+    "task.create": {
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project"
+        },
+        "title": {
+          "type": "string",
+          "constraints": {
+            "min_len": 1,
+            "max_len": 80
+          }
+        },
+        "owner_id": {
+          "type": "uuid",
+          "references": "User",
+          "optional": true
+        },
+        "tags": {
+          "type": "string",
+          "array": true,
+          "optional": true,
+          "constraints": {
+            "min_len": 1,
+            "max_len": 20
+          }
+        },
+        "starts_on": {
+          "type": "date",
+          "default": {
+            "var": "request.today"
+          }
+        },
+        "due_on": {
+          "type": "date",
+          "default": {
+            "var": "request.today",
+            "days": 30
+          }
+        }
+      },
+      "output": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        }
+      },
+      "errors": {
+        "InThePast": {
+          "status": 422,
+          "when": {
+            "op": "lt",
+            "left": {
+              "var": "input.starts_on"
+            },
+            "right": {
+              "var": "request.today"
+            }
+          }
+        },
+        "BadPeriod": {
+          "status": 422,
+          "when": {
+            "op": "lt",
+            "left": {
+              "var": "input.due_on"
+            },
+            "right": {
+              "var": "input.starts_on"
+            }
+          }
+        }
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "create": [
+            "project_id",
+            "title",
+            "owner_id",
+            "tags",
+            "starts_on",
+            "due_on"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.start": {
+      "access": {
+        "permit": [
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "eq",
+                "left": {
+                  "var": "target.owner_id"
+                },
+                "right": {
+                  "var": "actor.id"
+                }
+              },
+              {
+                "op": "lte",
+                "left": {
+                  "var": "target.starts_on"
+                },
+                "right": {
+                  "var": "request.today"
+                }
+              }
+            ]
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "status"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.finish": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        },
+        "category_id": {
+          "type": "uuid",
+          "optional": true,
+          "choice_set": "category"
+        }
+      },
+      "output": {
+        "version": {
+          "type": "int"
+        }
+      },
+      "errors": {
+        "Finished": {
+          "status": 409,
+          "when": {
+            "op": "eq",
+            "left": {
+              "var": "target.status"
+            },
+            "right": {
+              "lit": "done"
+            }
+          }
+        },
+        "EstimateMissing": {
+          "status": 409,
+          "when": {
+            "op": "is_null",
+            "arg": {
+              "var": "target.estimate"
+            }
+          }
+        }
+      },
+      "target": {
+        "entity": "Task",
+        "by": "task_id",
+        "check_version": true
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "status"
+          ]
+        }
+      },
+      "emits": [
+        "TaskFinished"
+      ]
+    },
+    "task.escalate": {
+      "description": "A task without a priority stops too: the condition is then unknown.",
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        }
+      },
+      "output": {},
+      "errors": {
+        "AlreadyUrgent": {
+          "status": 409,
+          "when": {
+            "op": "not",
+            "arg": {
+              "op": "in",
+              "left": {
+                "var": "target.priority"
+              },
+              "right": {
+                "lit": [
+                  "low",
+                  "normal",
+                  "high"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "priority"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.assign": {
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "input.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        },
+        "owner_id": {
+          "type": "uuid",
+          "references": "User"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "owner_id"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.plan": {
+      "description": "A task without a priority is refused too: the forbid is then unknown.",
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.priority"
+            },
+            "right": {
+              "lit": "urgent"
+            }
+          }
+        ]
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        },
+        "due_on": {
+          "type": "date",
+          "nullable": true
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "due_on"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.setTags": {
+      "description": "The input has no limits, so only the limits of the entity protect the row.",
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        },
+        "tags": {
+          "type": "string",
+          "array": true
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "tags"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.attach": {
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        },
+        "attachment": {
+          "type": "file",
+          "file": {
+            "accept": [
+              "text/plain"
+            ],
+            "max_bytes": 1000
+          }
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id"
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "attachment"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "task.flag": {
+      "description": "Works on a task that the caller cannot read.",
+      "access": {
+        "permit": [
+          {
+            "op": "eq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "var": "target.owner_id"
+            },
+            "right": {
+              "var": "actor.id"
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web",
+        "assistant"
+      ],
+      "idempotency": "none",
+      "input": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        }
+      },
+      "output": {},
+      "errors": {},
+      "target": {
+        "entity": "Task",
+        "by": "task_id",
+        "allow_hidden": true
+      },
+      "reads": [],
+      "writes": {
+        "Task": {
+          "update": [
+            "priority"
+          ]
+        }
+      },
+      "emits": []
+    },
+    "probe.values": {
+      "description": "Gives the values back, with the defaults that were filled in.",
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "optional",
+      "input": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project"
+        },
+        "day": {
+          "type": "date",
+          "default": {
+            "var": "request.today"
+          }
+        },
+        "later": {
+          "type": "date",
+          "default": {
+            "var": "request.today",
+            "days": 7
+          }
+        },
+        "before": {
+          "type": "date",
+          "default": {
+            "var": "request.today",
+            "days": -7
+          }
+        },
+        "at": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        }
+      },
+      "output": {
+        "project_id": {
+          "type": "uuid",
+          "references": "Project"
+        },
+        "day": {
+          "type": "date"
+        },
+        "later": {
+          "type": "date"
+        },
+        "before": {
+          "type": "date"
+        },
+        "at": {
+          "type": "timestamp"
+        }
+      },
+      "errors": {},
+      "reads": [],
+      "writes": {},
+      "emits": []
+    },
+    "probe.limits": {
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {
+        "needed": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "optional": true,
+          "constraints": {
+            "min_len": 2,
+            "max_len": 4
+          }
+        },
+        "code": {
+          "type": "string",
+          "optional": true,
+          "constraints": {
+            "pattern": "[a-z]+"
+          }
+        },
+        "number": {
+          "type": "int",
+          "optional": true,
+          "constraints": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "price": {
+          "type": "decimal",
+          "scale": 2,
+          "optional": true,
+          "constraints": {
+            "min": "0.50",
+            "max": "9.50"
+          }
+        },
+        "items": {
+          "type": "int",
+          "array": true,
+          "optional": true,
+          "constraints": {
+            "min": 1
+          }
+        }
+      },
+      "output": {},
+      "errors": {},
+      "reads": [],
+      "writes": {},
+      "emits": []
+    },
+    "probe.adminsOnly": {
+      "description": "The condition of the error can only be false for an admin.",
+      "access": {
+        "permit": [
+          {
+            "op": "not",
+            "arg": {
+              "op": "is_null",
+              "arg": {
+                "var": "actor.id"
+              }
+            }
+          }
+        ],
+        "forbid": []
+      },
+      "clients": [
+        "web"
+      ],
+      "idempotency": "none",
+      "input": {},
+      "output": {},
+      "errors": {
+        "NotForMembers": {
+          "status": 409,
+          "when": {
+            "op": "neq",
+            "left": {
+              "var": "actor.role"
+            },
+            "right": {
+              "lit": "admin"
+            }
+          }
+        }
+      },
+      "reads": [],
+      "writes": {},
+      "emits": []
+    }
+  },
+  "events": {
+    "TaskFinished": {
+      "payload": {
+        "task_id": {
+          "type": "uuid",
+          "references": "Task"
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,22 @@ import schema from "../schema/vard-1.schema.json" with { type: "json" };
 import { describeStyle, didYouMean, isNameRule, suggestName } from "./names.js";
 
 const DEFS = schema.$defs;
+
+/** Words an author may guess, and the key that does it. Given only where that key can be used. */
+const MEANT = {
+  group_by: "totals",
+  groupBy: "totals",
+  aggregate: "totals",
+  timezone: "time_zone",
+  timeZone: "time_zone",
+  seed: "options",
+};
+
+/** What to write instead of a text with the wrong form, where a pattern says it badly. */
+const FORMS = {
+  time_zone: "Use a name from the IANA time zone database, such as Europe/Oslo, or UTC.",
+  color: "Use # and six hexadecimal digits, such as #0a66c2.",
+};
 const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v);
 export const pointer = (path, key) =>
   `${path}/${String(key).replaceAll("~", "~0").replaceAll("/", "~1")}`;
@@ -33,7 +49,19 @@ function check(node, value, path, out) {
     out.push(...results[0].errors);
     return;
   }
+  for (const part of node.allOf ?? []) check(part, value, path, out);
+  if (node.anyOf) {
+    const results = node.anyOf.map((option) => {
+      const errors = [];
+      check(option, value, path, errors);
+      return errors;
+    });
+    // The last alternative is the usual one, so its errors are the ones to show.
+    if (results.every((errors) => errors.length > 0)) out.push(...results.at(-1));
+    return;
+  }
   if (node.const !== undefined && value !== node.const) {
+    if (node.const === "request.today") return report('Only "request.today" can have "days".');
     return report(`Must be ${JSON.stringify(node.const)}.`);
   }
   if (node.enum && !node.enum.includes(value)) {
@@ -59,13 +87,20 @@ function check(node, value, path, out) {
           `"${value}" is a path to a related row. A variable names one field of one row, such as row.owner_id. A field of a related row is read with "exists".`,
         );
       }
-      report(`"${value}" does not have the right form (${node.pattern}).`);
+      const form = FORMS[path.slice(path.lastIndexOf("/") + 1)];
+      report(`"${value}" does not have the right form${form ? `. ${form}` : ` (${node.pattern}).`}`);
     }
   } else if (typeof value === "number") {
     if (node.minimum !== undefined && value < node.minimum) report(`Must be at least ${node.minimum}.`);
     if (node.maximum !== undefined && value > node.maximum) report(`Must be at most ${node.maximum}.`);
   } else if (Array.isArray(value)) {
-    if (node.minItems && value.length < node.minItems) report("Must not be empty.");
+    if (node.minItems && value.length < node.minItems) {
+      report(
+        /\/fields$/.test(path) && path.startsWith("/views/")
+          ? 'Must not be empty. Only something with "totals" can leave out every field, and then gives one row.'
+          : "Must not be empty.",
+      );
+    }
     if (node.uniqueItems && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) {
       report("Must not contain the same value twice.");
     }
@@ -89,7 +124,11 @@ function checkObject(node, value, path, out, report) {
       out.push({
         code: "UNKNOWN_KEY",
         path: at,
-        message: `"${key}" is not part of the format here.${didYouMean(key, Object.keys(props))}`,
+        message: `"${key}" is not part of the format here.${
+          Object.hasOwn(MEANT, key) && Object.hasOwn(props, MEANT[key])
+            ? ` Use "${MEANT[key]}".`
+            : didYouMean(key, Object.keys(props))
+        }`,
       });
     } else {
       if (node.propertyNames) check(node.propertyNames, key, at, out);

@@ -1,0 +1,4950 @@
+{
+  "names": {
+    "kari": "00000000-0000-7000-8000-000000000001",
+    "ola": "00000000-0000-7000-8000-000000000002",
+    "ada": "00000000-0000-7000-8000-000000000003",
+    "missing": "00000000-0000-7000-8000-000000000999",
+    "road": "00000000-0000-7000-8000-000000000011",
+    "air": "00000000-0000-7000-8000-000000000014",
+    "north": "00000000-0000-7000-8000-000000000021",
+    "south": "00000000-0000-7000-8000-000000000022",
+    "odos": "00000000-0000-7000-8000-000000000023",
+    "izmir": "00000000-0000-7000-8000-000000000024",
+    "paint": "00000000-0000-7000-8000-000000000031",
+    "dig": "00000000-0000-7000-8000-000000000032",
+    "lift": "00000000-0000-7000-8000-000000000033",
+    "wire": "00000000-0000-7000-8000-000000000034",
+    "hide": "00000000-0000-7000-8000-000000000035",
+    "sealed": "00000000-0000-7000-8000-000000000036",
+    "unknown": "00000000-0000-7000-8000-000000000037",
+    "loose": "00000000-0000-7000-8000-000000000038",
+    "inv1": "00000000-0000-7000-8000-000000000041",
+    "inv2": "00000000-0000-7000-8000-000000000042",
+    "inv3": "00000000-0000-7000-8000-000000000043",
+    "inv4": "00000000-0000-7000-8000-000000000044",
+    "inv5": "00000000-0000-7000-8000-000000000045",
+    "inv6": "00000000-0000-7000-8000-000000000046"
+  },
+  "actors": {
+    "kari": {
+      "id": "{{kari}}",
+      "role": "member",
+      "client": "web"
+    },
+    "ola": {
+      "id": "{{ola}}",
+      "role": "member",
+      "client": "web"
+    },
+    "ada": {
+      "id": "{{ada}}",
+      "role": "admin",
+      "client": "web"
+    },
+    "agent": {
+      "id": "{{kari}}",
+      "role": "member",
+      "client": "assistant"
+    },
+    "ghost": {
+      "id": "{{missing}}",
+      "role": "member",
+      "client": "web"
+    }
+  },
+  "seed": {
+    "now": "2026-06-15T10:00:00.000Z",
+    "rows": {
+      "User": [
+        {
+          "id": "{{kari}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "Kari"
+        },
+        {
+          "id": "{{ola}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "Ola"
+        },
+        {
+          "id": "{{ada}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "name": "Ada"
+        }
+      ],
+      "Project": [
+        {
+          "id": "{{north}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "name": "North",
+          "code": "N1",
+          "slug": "north",
+          "closed": false,
+          "opened_on": "2026-01-01",
+          "review_on": "2026-04-01",
+          "opened_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "{{south}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "name": "South",
+          "code": "S1",
+          "slug": "south",
+          "closed": false,
+          "opened_on": "2026-01-01",
+          "review_on": "2026-04-01",
+          "opened_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "{{odos}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "name": "ΟΔΟΣ",
+          "code": "G1",
+          "slug": "odos",
+          "closed": false,
+          "opened_on": "2026-01-01",
+          "review_on": "2026-04-01",
+          "opened_at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "{{izmir}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "name": "İzmir",
+          "code": "G2",
+          "slug": "izmir",
+          "closed": false,
+          "opened_on": "2026-01-01",
+          "review_on": "2026-04-01",
+          "opened_at": "2026-01-01T00:00:00.000Z"
+        }
+      ],
+      "Task": [
+        {
+          "id": "{{paint}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{north}}",
+          "owner_id": "{{kari}}",
+          "category_id": null,
+          "title": "paint",
+          "status": "open",
+          "priority": "high",
+          "tags": [
+            "road",
+            "sign"
+          ],
+          "watchers": [
+            "kari"
+          ],
+          "starts_on": "2026-06-01",
+          "due_on": "2026-06-20",
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": 60,
+          "cost": "0.10",
+          "shared": false,
+          "level": "normal",
+          "attachment": null
+        },
+        {
+          "id": "{{dig}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{north}}",
+          "owner_id": "{{kari}}",
+          "category_id": null,
+          "title": "dig",
+          "status": "done",
+          "priority": "urgent",
+          "tags": [],
+          "watchers": [],
+          "starts_on": "2026-06-10",
+          "due_on": null,
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": null,
+          "cost": "0.20",
+          "shared": false,
+          "level": "normal",
+          "attachment": null
+        },
+        {
+          "id": "{{lift}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{north}}",
+          "owner_id": "{{ola}}",
+          "category_id": null,
+          "title": "lift",
+          "status": "open",
+          "priority": "low",
+          "tags": [
+            "roads"
+          ],
+          "watchers": [],
+          "starts_on": "2026-06-15",
+          "due_on": "2026-06-29",
+          "noted_at": "2026-06-15T12:00:00.000Z",
+          "estimate": 10,
+          "cost": "5.00",
+          "shared": true,
+          "level": "normal",
+          "attachment": null
+        },
+        {
+          "id": "{{wire}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{south}}",
+          "owner_id": "{{ola}}",
+          "category_id": null,
+          "title": "wire",
+          "status": "doing",
+          "priority": null,
+          "tags": [
+            "Road"
+          ],
+          "watchers": [],
+          "starts_on": "2026-06-30",
+          "due_on": "2026-06-30",
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": null,
+          "cost": null,
+          "shared": true,
+          "level": "normal",
+          "attachment": null
+        },
+        {
+          "id": "{{hide}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{south}}",
+          "owner_id": "{{ola}}",
+          "category_id": null,
+          "title": "hide",
+          "status": "open",
+          "priority": "high",
+          "tags": [],
+          "watchers": [],
+          "starts_on": "2026-06-01",
+          "due_on": "2026-06-14",
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": 5,
+          "cost": "1.00",
+          "shared": false,
+          "level": "normal",
+          "attachment": null
+        },
+        {
+          "id": "{{sealed}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{izmir}}",
+          "owner_id": "{{kari}}",
+          "category_id": null,
+          "title": "sealed",
+          "status": "open",
+          "priority": "high",
+          "tags": [],
+          "watchers": [],
+          "starts_on": "2026-06-01",
+          "due_on": "2026-06-18",
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": 1000,
+          "cost": "100.00",
+          "shared": true,
+          "level": "secret",
+          "attachment": null
+        },
+        {
+          "id": "{{unknown}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{south}}",
+          "owner_id": "{{kari}}",
+          "category_id": null,
+          "title": "unknown",
+          "status": "open",
+          "priority": "high",
+          "tags": [],
+          "watchers": [],
+          "starts_on": "2026-06-01",
+          "due_on": "2026-06-18",
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": 1000,
+          "cost": "100.00",
+          "shared": true,
+          "level": null,
+          "attachment": null
+        },
+        {
+          "id": "{{loose}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "project_id": "{{south}}",
+          "owner_id": null,
+          "category_id": null,
+          "title": "loose",
+          "status": "doing",
+          "priority": "normal",
+          "tags": [
+            "sign"
+          ],
+          "watchers": [],
+          "starts_on": "2026-06-15",
+          "due_on": "2026-06-15",
+          "noted_at": "2026-06-01T08:00:00.000Z",
+          "estimate": 7,
+          "cost": null,
+          "shared": true,
+          "level": "normal",
+          "attachment": null
+        }
+      ],
+      "Invoice": [
+        {
+          "id": "{{inv1}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "customer": "a",
+          "amount": "10.00",
+          "units": 9007199254740991
+        },
+        {
+          "id": "{{inv2}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "customer": "A",
+          "amount": "10.00",
+          "units": 1
+        },
+        {
+          "id": "{{inv3}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "customer": "b",
+          "amount": "9999999999999999.99",
+          "units": 0
+        },
+        {
+          "id": "{{inv4}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "customer": "b",
+          "amount": "9999999999999999.99",
+          "units": 0
+        },
+        {
+          "id": "{{inv5}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "customer": "c",
+          "amount": "0.03",
+          "units": 0
+        },
+        {
+          "id": "{{inv6}}",
+          "created_at": "2026-01-01T00:00:00.000Z",
+          "updated_at": "2026-01-01T00:00:00.000Z",
+          "version": 1,
+          "created_by_id": null,
+          "customer": "c",
+          "amount": "9.97",
+          "units": 0
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "{{road}}",
+        "set": "category",
+        "key": "road",
+        "label": "Highway",
+        "color": null,
+        "sort_order": 5,
+        "active": true
+      },
+      {
+        "id": "{{air}}",
+        "set": "category",
+        "key": "air",
+        "label": "Sky",
+        "color": "#ffffff",
+        "sort_order": 3,
+        "active": false
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "caller.each-role",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "actor": {
+                "id": "{{ada}}"
+              },
+              "now": "2026-06-15T10:00:00.000Z",
+              "views": [
+                "invoice.byCustomer",
+                "invoice.total",
+                "invoice.units",
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ],
+              "commands": [
+                "message.send",
+                "probe.adminsOnly",
+                "probe.limits",
+                "probe.values",
+                "project.close",
+                "project.create",
+                "project.delete",
+                "task.assign",
+                "task.attach",
+                "task.create",
+                "task.escalate",
+                "task.finish",
+                "task.flag",
+                "task.plan",
+                "task.setTags",
+                "task.start"
+              ],
+              "choice_sets": [
+                "category"
+              ],
+              "checks": []
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "actor": {
+                "id": "{{kari}}"
+              },
+              "now": "2026-06-15T10:00:00.000Z",
+              "views": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ],
+              "commands": [
+                "message.send",
+                "probe.limits",
+                "probe.values",
+                "task.assign",
+                "task.attach",
+                "task.create",
+                "task.escalate",
+                "task.finish",
+                "task.flag",
+                "task.plan",
+                "task.setTags",
+                "task.start"
+              ],
+              "choice_sets": [],
+              "checks": []
+            }
+          }
+        },
+        {
+          "as": "agent",
+          "post": "/caller",
+          "json": {
+            "checks": []
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "actor": {
+                "id": "{{kari}}"
+              },
+              "now": "2026-06-15T10:00:00.000Z",
+              "views": [
+                "project.list",
+                "task.dueSoon",
+                "task.list"
+              ],
+              "commands": [
+                "task.attach",
+                "task.create",
+                "task.flag"
+              ],
+              "choice_sets": [],
+              "checks": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller.no-credentials",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "actor": {
+                "id": null
+              },
+              "now": "2026-06-15T10:00:00.000Z",
+              "views": [
+                "project.list"
+              ],
+              "commands": [
+                "message.send"
+              ],
+              "choice_sets": [],
+              "checks": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller.view-closed-by-where",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.forAdmins",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}"
+              },
+              {
+                "id": "{{dig}}"
+              },
+              {
+                "id": "{{lift}}"
+              },
+              {
+                "id": "{{wire}}"
+              },
+              {
+                "id": "{{hide}}"
+              },
+              {
+                "id": "{{loose}}"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.forAdmins",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "actor": {
+                "id": "{{kari}}"
+              },
+              "now": "2026-06-15T10:00:00.000Z",
+              "views": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ],
+              "commands": [
+                "message.send",
+                "probe.limits",
+                "probe.values",
+                "task.assign",
+                "task.attach",
+                "task.create",
+                "task.escalate",
+                "task.finish",
+                "task.flag",
+                "task.plan",
+                "task.setTags",
+                "task.start"
+              ],
+              "choice_sets": [],
+              "checks": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller.no-other-client",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "agent",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.create"
+              },
+              {
+                "command": "task.assign"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "actor": {
+                "id": "{{kari}}"
+              },
+              "now": "2026-06-15T10:00:00.000Z",
+              "views": [
+                "project.list",
+                "task.dueSoon",
+                "task.list"
+              ],
+              "commands": [
+                "task.attach",
+                "task.create",
+                "task.flag"
+              ],
+              "choice_sets": [],
+              "checks": [
+                true,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller.choice-sets",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/caller",
+          "json": {
+            "checks": []
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "choice_sets": [
+                "category"
+              ]
+            }
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/caller",
+          "json": {
+            "checks": []
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "choice_sets": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller.no-store",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "at": {
+              "checks": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller.not-a-stored-user",
+      "spec": "spec/4-http.md#callers",
+      "steps": [
+        {
+          "as": "ghost",
+          "post": "/views/project.list",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "ghost",
+          "post": "/commands/message.send",
+          "json": {
+            "text": "x"
+          },
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        },
+        {
+          "as": "ghost",
+          "post": "/caller",
+          "json": {},
+          "expect": {
+            "status": 401,
+            "code": "Unauthorized"
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.owner-only",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{paint}}"
+                }
+              },
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{lift}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.state",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "expected_version": 99
+                }
+              },
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{dig}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false
+              ]
+            }
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.escalate",
+                "input": {
+                  "task_id": "{{lift}}"
+                }
+              },
+              {
+                "command": "task.escalate",
+                "input": {
+                  "task_id": "{{wire}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.related-rows",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "project.close",
+                "input": {
+                  "project_id": "{{odos}}"
+                }
+              },
+              {
+                "command": "project.close",
+                "input": {
+                  "project_id": "{{north}}"
+                }
+              },
+              {
+                "command": "project.close"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false,
+                true
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.unknown-forbid-is-false",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.plan",
+                "input": {
+                  "task_id": "{{lift}}"
+                }
+              },
+              {
+                "command": "task.plan",
+                "input": {
+                  "task_id": "{{wire}}"
+                }
+              },
+              {
+                "command": "task.plan"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false,
+                true
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.hidden-and-missing-are-false",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{hide}}"
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{missing}}"
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{sealed}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                false,
+                false,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.allow-hidden-tells-nothing",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.flag",
+                "input": {
+                  "task_id": "{{paint}}"
+                }
+              },
+              {
+                "command": "task.flag",
+                "input": {
+                  "task_id": "{{lift}}"
+                }
+              },
+              {
+                "command": "task.flag",
+                "input": {
+                  "task_id": "{{hide}}"
+                }
+              },
+              {
+                "command": "task.flag",
+                "input": {
+                  "task_id": "{{missing}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false,
+                true,
+                true
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.input-not-sent-is-any",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{lift}}"
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "owner_id": "{{ola}}"
+                }
+              },
+              {
+                "command": "task.assign"
+              },
+              {
+                "command": "task.assign",
+                "input": {}
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.input-sent-is-exact",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{lift}}",
+                  "owner_id": "{{kari}}"
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{lift}}",
+                  "owner_id": "{{ola}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.default-is-not-known",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.create",
+                "input": {
+                  "starts_on": "2026-08-01"
+                }
+              },
+              {
+                "command": "task.create",
+                "input": {
+                  "starts_on": "2026-08-01",
+                  "due_on": "2026-07-31"
+                }
+              },
+              {
+                "command": "task.create",
+                "input": {
+                  "starts_on": "2026-06-14"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                false,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.wrong-input-is-false",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "x"
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "owner_id": null
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "owner": "{{kari}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                false,
+                false,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.unknown-command-is-false",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.remove"
+              },
+              {
+                "command": "task.create"
+              },
+              {
+                "command": "project.create",
+                "input": {
+                  "name": "New"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                false,
+                true,
+                false
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.wrong-form-is-422",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": {}
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "checks"
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {}
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "checks"
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.create",
+                "input": []
+              }
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "checks"
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.create",
+                "why": true
+              }
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "checks"
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "check": []
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "check"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.too-many-is-422",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": {
+              "$repeat": 1000,
+              "value": {
+                "command": "task.create"
+              }
+            }
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": {
+                "$repeat": 1000,
+                "value": true
+              }
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": {
+              "$repeat": 1001,
+              "value": {
+                "command": "task.create"
+              }
+            }
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "fields": [
+              "checks"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "can.changes-nothing",
+      "spec": "spec/4-http.md#what-the-caller-can-use",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/caller",
+          "json": {
+            "checks": [
+              {
+                "command": "task.finish",
+                "input": {
+                  "task_id": "{{paint}}",
+                  "expected_version": 1
+                }
+              },
+              {
+                "command": "task.assign",
+                "input": {
+                  "task_id": "{{lift}}",
+                  "owner_id": "{{kari}}"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "at": {
+              "checks": [
+                true,
+                true
+              ]
+            }
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Task": 8
+        },
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "version": 1,
+              "status": "open"
+            },
+            {
+              "id": "{{lift}}",
+              "version": 1,
+              "owner_id": "{{ola}}"
+            }
+          ]
+        },
+        "events": []
+      }
+    },
+    {
+      "id": "when.passes",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "version": 2
+              },
+              "invalidates": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ]
+            }
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "status": "done",
+              "version": 2
+            }
+          ]
+        },
+        "events": [
+          {
+            "name": "TaskFinished",
+            "payload": {
+              "task_id": "{{paint}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "when.stops-with-code",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "version": 2
+              },
+              "invalidates": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ]
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 2
+          },
+          "expect": {
+            "status": 409,
+            "code": "Finished"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.unknown-stops",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{paint}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/commands/task.escalate",
+          "json": {
+            "task_id": "{{wire}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "AlreadyUrgent"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "priority": "urgent"
+            },
+            {
+              "id": "{{wire}}",
+              "priority": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "when.first-by-name",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{dig}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 409,
+            "code": "EstimateMissing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.after-version",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{dig}}",
+            "expected_version": 9
+          },
+          "expect": {
+            "status": 409,
+            "code": "VersionConflict"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.after-access",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{wire}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.before-options",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{dig}}",
+            "expected_version": 1,
+            "category_id": "{{missing}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "EstimateMissing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.exists",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.close",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "HasOpenTasks"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/commands/project.close",
+          "json": {
+            "project_id": "{{odos}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.exists-sees-stored-rows",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.close",
+          "json": {
+            "project_id": "{{izmir}}"
+          },
+          "expect": {
+            "status": 409,
+            "code": "HasOpenTasks"
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.input-without-target",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "starts_on": "2026-06-20",
+            "due_on": "2026-06-19"
+          },
+          "expect": {
+            "status": 422,
+            "code": "BadPeriod"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "starts_on": "2026-06-20",
+            "due_on": "2026-06-20"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "task_id": {
+                "$is": "uuid"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "when.nothing-stored",
+      "spec": "spec/3-execution.md#errors-with-a-condition",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{dig}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 409,
+            "code": "EstimateMissing"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{dig}}",
+              "version": 1,
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        },
+        "events": []
+      }
+    },
+    {
+      "id": "when.replayed",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "headers": {
+            "Idempotency-Key": "once"
+          },
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "version": 2
+              },
+              "invalidates": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ]
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "headers": {
+            "Idempotency-Key": "once"
+          },
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "version": 2
+              },
+              "invalidates": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ]
+            },
+            "headers": {
+              "Idempotent-Replayed": "true"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "idempotency.replayed-after-access-is-lost",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.assign",
+          "headers": {
+            "Idempotency-Key": "give"
+          },
+          "json": {
+            "task_id": "{{paint}}",
+            "owner_id": "{{ola}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.assign",
+          "headers": {
+            "Idempotency-Key": "give"
+          },
+          "json": {
+            "task_id": "{{paint}}",
+            "owner_id": "{{ola}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {},
+            "headers": {
+              "Idempotent-Replayed": "true"
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.assign",
+          "headers": {
+            "Idempotency-Key": "again"
+          },
+          "json": {
+            "task_id": "{{paint}}",
+            "owner_id": "{{ola}}"
+          },
+          "expect": {
+            "status": 404,
+            "code": "NotFound"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forbid.unknown-hides-the-row",
+      "spec": "spec/2-expressions.md#policies",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "road",
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{dig}}",
+                "title": "dig",
+                "priority": "urgent",
+                "tags": []
+              },
+              {
+                "id": "{{lift}}",
+                "title": "lift",
+                "priority": "low",
+                "tags": [
+                  "roads"
+                ]
+              },
+              {
+                "id": "{{wire}}",
+                "title": "wire",
+                "priority": null,
+                "tags": [
+                  "Road"
+                ]
+              },
+              {
+                "id": "{{hide}}",
+                "title": "hide",
+                "priority": "high",
+                "tags": []
+              },
+              {
+                "id": "{{loose}}",
+                "title": "loose",
+                "priority": "normal",
+                "tags": [
+                  "sign"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "forbid.unknown-stops-the-command",
+      "spec": "spec/2-expressions.md#policies",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/commands/task.plan",
+          "json": {
+            "task_id": "{{lift}}",
+            "due_on": null
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/commands/task.plan",
+          "json": {
+            "task_id": "{{wire}}",
+            "due_on": null
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.winter",
+      "spec": "spec/2-expressions.md#today",
+      "now": "2026-01-15T23:30:00.000Z",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-01-16",
+              "later": "2026-01-23",
+              "before": "2026-01-09",
+              "at": "2026-01-15T23:30:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.summer",
+      "spec": "spec/2-expressions.md#today",
+      "now": "2026-06-15T22:30:00.000Z",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-16",
+              "later": "2026-06-23",
+              "before": "2026-06-09",
+              "at": "2026-06-15T22:30:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.days-over-summer-time",
+      "spec": "spec/2-expressions.md#today",
+      "now": "2026-10-23T22:30:00.000Z",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-10-24",
+              "later": "2026-10-31",
+              "before": "2026-10-17",
+              "at": "2026-10-23T22:30:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.days-back",
+      "spec": "spec/2-expressions.md#today",
+      "now": "2026-03-29T22:30:00.000Z",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-03-30",
+              "later": "2026-04-06",
+              "before": "2026-03-23",
+              "at": "2026-03-29T22:30:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.in-where",
+      "spec": "spec/2-expressions.md#today",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.dueSoon",
+          "json": {
+            "sort_by": [
+              {
+                "field": "due_on",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{loose}}",
+                "due_on": "2026-06-15"
+              },
+              {
+                "id": "{{paint}}",
+                "due_on": "2026-06-20"
+              },
+              {
+                "id": "{{lift}}",
+                "due_on": "2026-06-29"
+              }
+            ]
+          }
+        },
+        {
+          "post": "/_conformance/now",
+          "json": {
+            "now": "2026-06-15T22:30:00.000Z"
+          },
+          "expect": {
+            "status": 204
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.dueSoon",
+          "json": {
+            "sort_by": [
+              {
+                "field": "due_on",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}",
+                "due_on": "2026-06-20"
+              },
+              {
+                "id": "{{lift}}",
+                "due_on": "2026-06-29"
+              },
+              {
+                "id": "{{wire}}",
+                "due_on": "2026-06-30"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.in-access",
+      "spec": "spec/2-expressions.md#today",
+      "now": "2026-06-29T21:59:59.999Z",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/commands/task.start",
+          "json": {
+            "task_id": "{{wire}}"
+          },
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        },
+        {
+          "post": "/_conformance/now",
+          "json": {
+            "now": "2026-06-29T22:00:00.000Z"
+          },
+          "expect": {
+            "status": 204
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/commands/task.start",
+          "json": {
+            "task_id": "{{wire}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "today.in-when",
+      "spec": "spec/2-expressions.md#today",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "starts_on": "2026-06-15"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "task_id": {
+                "$is": "uuid"
+              }
+            }
+          }
+        },
+        {
+          "post": "/_conformance/now",
+          "json": {
+            "now": "2026-06-15T22:00:00.000Z"
+          },
+          "expect": {
+            "status": 204
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "starts_on": "2026-06-15"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InThePast"
+          }
+        }
+      ]
+    },
+    {
+      "id": "default.input",
+      "spec": "spec/1-format.md#defaults",
+      "now": "2026-01-15T23:30:00.000Z",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-01-16",
+              "later": "2026-01-23",
+              "before": "2026-01-09",
+              "at": "2026-01-15T23:30:00.000Z"
+            }
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{north}}",
+            "day": "2026-02-01",
+            "at": "2026-02-01T00:00:00Z"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-02-01",
+              "later": "2026-01-23",
+              "before": "2026-01-09",
+              "at": "2026-02-01T00:00:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "default.param",
+      "spec": "spec/1-format.md#defaults",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.planned",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{loose}}"
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.planned",
+          "json": {
+            "params": {
+              "from": "2026-06-01",
+              "to": "2026-06-30",
+              "noted_before": "2026-06-15T12:00:00Z"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}"
+              },
+              {
+                "id": "{{dig}}"
+              },
+              {
+                "id": "{{lift}}"
+              },
+              {
+                "id": "{{wire}}"
+              },
+              {
+                "id": "{{hide}}"
+              },
+              {
+                "id": "{{loose}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "default.stored-row",
+      "spec": "spec/1-format.md#defaults",
+      "now": "2026-01-15T23:30:00.000Z",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.create",
+          "json": {
+            "name": "West",
+            "code": "W1"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": {
+                "$is": "uuid"
+              }
+            }
+          },
+          "save": {
+            "new": "data.project_id"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Project": [
+            {
+              "id": "{{new}}",
+              "slug": "west",
+              "closed": false,
+              "opened_on": "2026-01-16",
+              "review_on": "2026-04-16",
+              "opened_at": "2026-01-15T23:30:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "idempotency.default-past-midnight",
+      "spec": "spec/3-execution.md#idempotency",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "day"
+          },
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-15",
+              "later": "2026-06-22",
+              "before": "2026-06-08",
+              "at": "2026-06-15T10:00:00.000Z"
+            }
+          }
+        },
+        {
+          "post": "/_conformance/now",
+          "json": {
+            "now": "2026-06-16T10:00:00.000Z"
+          },
+          "expect": {
+            "status": 204
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "headers": {
+            "Idempotency-Key": "day"
+          },
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{north}}",
+              "day": "2026-06-15",
+              "later": "2026-06-22",
+              "before": "2026-06-08",
+              "at": "2026-06-15T10:00:00.000Z"
+            },
+            "headers": {
+              "Idempotent-Replayed": "true"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort.enum-declared",
+      "spec": "spec/3-execution.md#sorting",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "priority",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{lift}}",
+                "title": "lift",
+                "priority": "low",
+                "tags": [
+                  "roads"
+                ]
+              },
+              {
+                "id": "{{loose}}",
+                "title": "loose",
+                "priority": "normal",
+                "tags": [
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "road",
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{hide}}",
+                "title": "hide",
+                "priority": "high",
+                "tags": []
+              },
+              {
+                "id": "{{dig}}",
+                "title": "dig",
+                "priority": "urgent",
+                "tags": []
+              },
+              {
+                "id": "{{wire}}",
+                "title": "wire",
+                "priority": null,
+                "tags": [
+                  "Road"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "priority",
+                "dir": "desc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{dig}}",
+                "title": "dig",
+                "priority": "urgent",
+                "tags": []
+              },
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "road",
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{hide}}",
+                "title": "hide",
+                "priority": "high",
+                "tags": []
+              },
+              {
+                "id": "{{loose}}",
+                "title": "loose",
+                "priority": "normal",
+                "tags": [
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{lift}}",
+                "title": "lift",
+                "priority": "low",
+                "tags": [
+                  "roads"
+                ]
+              },
+              {
+                "id": "{{wire}}",
+                "title": "wire",
+                "priority": null,
+                "tags": [
+                  "Road"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "page.enum-across-pages",
+      "spec": "spec/3-execution.md#pages",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "priority",
+                "dir": "desc"
+              }
+            ],
+            "limit": 2
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{dig}}",
+                  "title": "dig",
+                  "priority": "urgent",
+                  "tags": []
+                },
+                {
+                  "id": "{{paint}}",
+                  "title": "paint",
+                  "priority": "high",
+                  "tags": [
+                    "road",
+                    "sign"
+                  ]
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "priority",
+                "dir": "desc"
+              }
+            ],
+            "limit": 2,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{hide}}",
+                  "title": "hide",
+                  "priority": "high",
+                  "tags": []
+                },
+                {
+                  "id": "{{loose}}",
+                  "title": "loose",
+                  "priority": "normal",
+                  "tags": [
+                    "sign"
+                  ]
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "priority",
+                "dir": "desc"
+              }
+            ],
+            "limit": 2,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": "{{lift}}",
+                  "title": "lift",
+                  "priority": "low",
+                  "tags": [
+                    "roads"
+                  ]
+                },
+                {
+                  "id": "{{wire}}",
+                  "title": "wire",
+                  "priority": null,
+                  "tags": [
+                    "Road"
+                  ]
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort.enum-in-an-include",
+      "spec": "spec/3-execution.md#sorting",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/project.tasks",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": [
+                  {
+                    "title": "dig",
+                    "priority": "urgent"
+                  },
+                  {
+                    "title": "paint",
+                    "priority": "high"
+                  },
+                  {
+                    "title": "lift",
+                    "priority": "low"
+                  }
+                ]
+              },
+              {
+                "name": "South",
+                "tasks": [
+                  {
+                    "title": "hide",
+                    "priority": "high"
+                  },
+                  {
+                    "title": "loose",
+                    "priority": "normal"
+                  },
+                  {
+                    "title": "wire",
+                    "priority": null
+                  }
+                ]
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": []
+              },
+              {
+                "name": "İzmir",
+                "tasks": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sort.dir-missing",
+      "spec": "spec/4-http.md#view",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "priority"
+              }
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "sort_by",
+                "rule": "required"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list.default-empty",
+      "spec": "spec/1-format.md#stored-lists",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "task_id": {
+                "$is": "uuid"
+              }
+            }
+          },
+          "save": {
+            "new": "data.task_id"
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{new}}",
+              "tags": [],
+              "watchers": [],
+              "owner_id": "{{kari}}",
+              "level": "normal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list.order-kept",
+      "spec": "spec/1-format.md#stored-lists",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.setTags",
+          "json": {
+            "task_id": "{{paint}}",
+            "tags": [
+              "b",
+              "a",
+              "b"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "tag": "a"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "b",
+                  "a",
+                  "b"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "tags": [
+                "b",
+                "a",
+                "b"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list.replaced",
+      "spec": "spec/1-format.md#stored-lists",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.setTags",
+          "json": {
+            "task_id": "{{paint}}",
+            "tags": [
+              "c"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        },
+        {
+          "as": "ola",
+          "post": "/commands/task.setTags",
+          "json": {
+            "task_id": "{{lift}}",
+            "tags": []
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        }
+      ],
+      "state": {
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "tags": [
+                "c"
+              ]
+            },
+            {
+              "id": "{{lift}}",
+              "tags": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "list.in",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "tag": "sign"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "road",
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{loose}}",
+                "title": "loose",
+                "priority": "normal",
+                "tags": [
+                  "sign"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list.in-is-exact",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "tag": "road"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "road",
+                  "sign"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "tag": "ROAD"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "tag": "roa"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "list.null-in-empty-is-unknown",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "not_priorities": []
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{paint}}",
+                "title": "paint",
+                "priority": "high",
+                "tags": [
+                  "road",
+                  "sign"
+                ]
+              },
+              {
+                "id": "{{dig}}",
+                "title": "dig",
+                "priority": "urgent",
+                "tags": []
+              },
+              {
+                "id": "{{lift}}",
+                "title": "lift",
+                "priority": "low",
+                "tags": [
+                  "roads"
+                ]
+              },
+              {
+                "id": "{{hide}}",
+                "title": "hide",
+                "priority": "high",
+                "tags": []
+              },
+              {
+                "id": "{{loose}}",
+                "title": "loose",
+                "priority": "normal",
+                "tags": [
+                  "sign"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list.hidden-in-filter",
+      "spec": "spec/3-execution.md#filters",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "not_watched_by": "kari"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "id": "{{dig}}",
+                "title": "dig",
+                "priority": "urgent",
+                "tags": []
+              },
+              {
+                "id": "{{lift}}",
+                "title": "lift",
+                "priority": "low",
+                "tags": [
+                  "roads"
+                ]
+              },
+              {
+                "id": "{{wire}}",
+                "title": "wire",
+                "priority": null,
+                "tags": [
+                  "Road"
+                ]
+              },
+              {
+                "id": "{{hide}}",
+                "title": "hide",
+                "priority": "high",
+                "tags": []
+              },
+              {
+                "id": "{{loose}}",
+                "title": "loose",
+                "priority": "normal",
+                "tags": [
+                  "sign"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "not_watched_by": "nobody"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "list.item-constraint",
+      "spec": "spec/1-format.md#stored-lists",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "tags": [
+              "ok",
+              ""
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "tags",
+                "rule": "min_len",
+                "limit": 1,
+                "item": 2
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.setTags",
+          "json": {
+            "task_id": "{{paint}}",
+            "tags": [
+              "ok",
+              "fine",
+              "a tag that is much too long"
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ConstraintViolation",
+            "errors": [
+              {
+                "field": "tags",
+                "rule": "max_len",
+                "limit": 20,
+                "item": 3
+              }
+            ]
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Task": 8
+        },
+        "rows": {
+          "Task": [
+            {
+              "id": "{{paint}}",
+              "tags": [
+                "road",
+                "sign"
+              ],
+              "version": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "totals.groups",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.byStatus",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "open",
+                  "tasks": 3,
+                  "total_cost": "6.10",
+                  "total_estimate": 75
+                },
+                {
+                  "status": "doing",
+                  "tasks": 2,
+                  "total_cost": "0.00",
+                  "total_estimate": 7
+                },
+                {
+                  "status": "done",
+                  "tasks": 1,
+                  "total_cost": "0.20",
+                  "total_estimate": 0
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.partial-sum-left-out",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "status": "open",
+                "tasks": 2,
+                "total_estimate": 70
+              },
+              {
+                "status": "doing",
+                "tasks": 2,
+                "total_estimate": 7
+              },
+              {
+                "status": "done",
+                "tasks": 1,
+                "total_cost": "0.20",
+                "total_estimate": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.left-out-sorts-last",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "status": "done",
+                "tasks": 1,
+                "total_cost": "0.20",
+                "total_estimate": 0
+              },
+              {
+                "status": "open",
+                "tasks": 2,
+                "total_estimate": 70
+              },
+              {
+                "status": "doing",
+                "tasks": 2,
+                "total_estimate": 7
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/views/task.byStatus",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total_cost",
+                "dir": "desc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "status": "done",
+                "tasks": 1,
+                "total_cost": "0.20",
+                "total_estimate": 0
+              },
+              {
+                "status": "open",
+                "tasks": 2,
+                "total_estimate": 70
+              },
+              {
+                "status": "doing",
+                "tasks": 2,
+                "total_estimate": 7
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.hidden-rows-not-counted",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ola",
+          "post": "/views/task.total",
+          "json": {
+            "params": {
+              "tag": "sign"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "tasks": 1,
+                "total_estimate": 7
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.total",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "tasks": 6,
+                "total_cost": "6.30",
+                "total_estimate": 82
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.null-group",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.byOwner",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "owner_id": "{{kari}}",
+                "tasks": 2,
+                "owner": {
+                  "name": "Kari"
+                }
+              },
+              {
+                "owner_id": "{{ola}}",
+                "tasks": 3,
+                "owner": {
+                  "name": "Ola"
+                }
+              },
+              {
+                "owner_id": null,
+                "tasks": 1,
+                "owner": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.reference-name",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/task.byOwner",
+          "json": {
+            "limit": 2
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "owner_id": "{{kari}}",
+                "tasks": 2,
+                "owner": {
+                  "name": "Kari"
+                }
+              },
+              {
+                "owner_id": "{{ola}}",
+                "tasks": 2,
+                "owner": {
+                  "name": "Ola"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.include-one-object",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/project.list",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": {
+                  "count": 3,
+                  "total_cost": "5.30"
+                },
+                "open_tasks": {
+                  "count": 2
+                }
+              },
+              {
+                "name": "South",
+                "tasks": {
+                  "count": 3,
+                  "total_cost": "1.00"
+                },
+                "open_tasks": {
+                  "count": 3
+                }
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              },
+              {
+                "name": "İzmir",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.two-relations-one-key",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/project.list",
+          "json": {
+            "params": {
+              "q": "north"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": {
+                  "count": 3,
+                  "total_cost": "5.30"
+                },
+                "open_tasks": {
+                  "count": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.hidden-reference-not-counted",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/project.list",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": {
+                  "count": 2,
+                  "total_cost": "0.30"
+                },
+                "open_tasks": {
+                  "count": 1
+                }
+              },
+              {
+                "name": "South",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              },
+              {
+                "name": "İzmir",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "post": "/views/project.list",
+          "json": {
+            "params": {
+              "q": "south"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "South",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.include-groups",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/project.board",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": [
+                  {
+                    "status": "open",
+                    "count": 2
+                  },
+                  {
+                    "status": "done",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "name": "South",
+                "tasks": [
+                  {
+                    "status": "doing",
+                    "count": 2
+                  },
+                  {
+                    "status": "open",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": []
+              },
+              {
+                "name": "İzmir",
+                "tasks": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.no-rows",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.total",
+          "json": {
+            "params": {
+              "tag": "nothing"
+            },
+            "count": true
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "tasks": 0,
+                  "total_cost": "0.00",
+                  "total_estimate": 0
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null,
+                "total": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.never-allowed-is-403",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/views/invoice.total",
+          "json": {},
+          "expect": {
+            "status": 403,
+            "code": "Forbidden"
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.decimal-exact",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/invoice.total",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "invoices": 6,
+                "total": "20000000000000029.98"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.int-out-of-range",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/invoice.units",
+          "json": {},
+          "expect": {
+            "status": 500,
+            "code": "InternalError"
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.count-of-groups",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.byStatus",
+          "json": {
+            "limit": 1,
+            "count": true
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "status": "open",
+                  "tasks": 3,
+                  "total_cost": "6.10",
+                  "total_estimate": 75
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                },
+                "total": 3
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.case-across-pages",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": {
+                    "$is": "text"
+                  },
+                  "invoices": 1,
+                  "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": {
+                    "$is": "text"
+                  },
+                  "invoices": 1,
+                  "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": "b",
+                  "invoices": 2,
+                  "total": "19999999999999999.98"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": "c",
+                  "invoices": 2,
+                  "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.sort-by-sum-across-pages",
+      "spec": "spec/3-execution.md#totals",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": "b",
+                  "invoices": 2,
+                  "total": "19999999999999999.98"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": {
+                    "$is": "text"
+                  },
+                  "invoices": 1,
+                  "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": {
+                    "$is": "text"
+                  },
+                  "invoices": 1,
+                  "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": true,
+                "next_cursor": {
+                  "$is": "text"
+                }
+              }
+            }
+          },
+          "save": {
+            "next": "page_info.next_cursor"
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/invoice.byCustomer",
+          "json": {
+            "sort_by": [
+              {
+                "field": "total",
+                "dir": "desc"
+              }
+            ],
+            "limit": 1,
+            "cursor": "{{next}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "customer": "c",
+                  "invoices": 2,
+                  "total": "10.00"
+                }
+              ],
+              "page_info": {
+                "has_more": false,
+                "next_cursor": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals.invalidates",
+      "spec": "spec/3-execution.md#what-a-command-makes-out-of-date",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/task.setTags",
+          "json": {
+            "task_id": "{{paint}}",
+            "tags": []
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {},
+              "invalidates": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.start-values",
+      "spec": "spec/1-format.md#choice-sets",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/options/category",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": {
+                    "$is": "uuid"
+                  },
+                  "key": "water",
+                  "label": "Water",
+                  "color": "#0a66c2",
+                  "sort_order": 1,
+                  "active": true
+                },
+                {
+                  "id": {
+                    "$is": "uuid"
+                  },
+                  "key": "rail",
+                  "label": "Rail",
+                  "color": null,
+                  "sort_order": 2,
+                  "active": true
+                },
+                {
+                  "id": "{{road}}",
+                  "key": "road",
+                  "label": "Highway",
+                  "color": null,
+                  "sort_order": 5,
+                  "active": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.start-value-not-changed",
+      "spec": "spec/1-format.md#choice-sets",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/options/category",
+          "json": {
+            "include_archived": true
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": {
+                    "$is": "uuid"
+                  },
+                  "key": "water",
+                  "label": "Water",
+                  "color": "#0a66c2",
+                  "sort_order": 1,
+                  "active": true
+                },
+                {
+                  "id": {
+                    "$is": "uuid"
+                  },
+                  "key": "rail",
+                  "label": "Rail",
+                  "color": null,
+                  "sort_order": 2,
+                  "active": true
+                },
+                {
+                  "id": "{{air}}",
+                  "key": "air",
+                  "label": "Sky",
+                  "color": "#ffffff",
+                  "sort_order": 3,
+                  "active": false
+                },
+                {
+                  "id": "{{road}}",
+                  "key": "road",
+                  "label": "Highway",
+                  "color": null,
+                  "sort_order": 5,
+                  "active": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "options.start-value-can-be-used",
+      "spec": "spec/1-format.md#choice-sets",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/options/category",
+          "json": {},
+          "expect": {
+            "status": 200,
+            "json": {
+              "items": [
+                {
+                  "id": {
+                    "$is": "uuid"
+                  },
+                  "key": "water",
+                  "label": "Water",
+                  "color": "#0a66c2",
+                  "sort_order": 1,
+                  "active": true
+                },
+                {
+                  "id": {
+                    "$is": "uuid"
+                  },
+                  "key": "rail",
+                  "label": "Rail",
+                  "color": null,
+                  "sort_order": 2,
+                  "active": true
+                },
+                {
+                  "id": "{{road}}",
+                  "key": "road",
+                  "label": "Highway",
+                  "color": null,
+                  "sort_order": 5,
+                  "active": true
+                }
+              ]
+            }
+          },
+          "save": {
+            "water": "items.0.id"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.finish",
+          "json": {
+            "task_id": "{{paint}}",
+            "expected_version": 1,
+            "category_id": "{{water}}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "data": {
+                "version": 2
+              },
+              "invalidates": [
+                "project.board",
+                "project.list",
+                "project.tasks",
+                "task.byOwner",
+                "task.byStatus",
+                "task.dueSoon",
+                "task.forAdmins",
+                "task.list",
+                "task.planned",
+                "task.total"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "value.reference-is-not-looked-up",
+      "spec": "spec/1-format.md#fields",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.values",
+          "json": {
+            "project_id": "{{missing}}",
+            "day": "2026-01-01",
+            "later": "2026-01-02",
+            "before": "2026-01-03",
+            "at": "2026-01-01T00:00:00.000Z"
+          },
+          "expect": {
+            "status": 200,
+            "data": {
+              "project_id": "{{missing}}",
+              "day": "2026-01-01",
+              "later": "2026-01-02",
+              "before": "2026-01-03",
+              "at": "2026-01-01T00:00:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "error.rules",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {},
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "needed",
+                "rule": "required"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": null
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "needed",
+                "rule": "required"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": 1,
+            "price": 2
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "needed",
+                "rule": "type"
+              },
+              {
+                "field": "price",
+                "rule": "type"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": "x",
+            "text": "a",
+            "number": 0,
+            "price": "0.49"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "text",
+                "rule": "min_len",
+                "limit": 2
+              },
+              {
+                "field": "number",
+                "rule": "min",
+                "limit": 1
+              },
+              {
+                "field": "price",
+                "rule": "min",
+                "limit": "0.50"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": "x",
+            "text": "abcde",
+            "number": 10,
+            "price": "9.51"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "text",
+                "rule": "max_len",
+                "limit": 4
+              },
+              {
+                "field": "number",
+                "rule": "max",
+                "limit": 9
+              },
+              {
+                "field": "price",
+                "rule": "max",
+                "limit": "9.50"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": "x",
+            "code": "ABC",
+            "other": 1
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "code",
+                "rule": "pattern"
+              },
+              {
+                "field": "other",
+                "rule": "unknown"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error.rule-in-a-list",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": "x",
+            "items": [
+              3,
+              2,
+              "1"
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "items",
+                "rule": "type",
+                "item": 3
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": "x",
+            "items": [
+              0,
+              1
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "items",
+                "rule": "min",
+                "limit": 1,
+                "item": 1
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/probe.limits",
+          "json": {
+            "needed": "x",
+            "items": {
+              "$repeat": 1001,
+              "value": 1
+            }
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "items",
+                "rule": "max_items",
+                "limit": 1000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error.rules-of-a-view",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "limit": 0
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "limit",
+                "rule": "min",
+                "limit": 1
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "limit": 101
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "limit",
+                "rule": "max",
+                "limit": 100
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "sort_by": [
+              {
+                "field": "tags",
+                "dir": "asc"
+              }
+            ]
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "sort_by",
+                "rule": "value"
+              }
+            ]
+          }
+        },
+        {
+          "as": "ada",
+          "post": "/views/task.list",
+          "json": {
+            "params": {
+              "not_priorities": [
+                "low",
+                "none"
+              ],
+              "tags": "x"
+            }
+          },
+          "expect": {
+            "status": 422,
+            "code": "ValidationError",
+            "errors": [
+              {
+                "field": "params.not_priorities",
+                "rule": "type",
+                "item": 2
+              },
+              {
+                "field": "params.tags",
+                "rule": "unknown"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unique.names-the-input",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.create",
+          "json": {
+            "name": "West",
+            "code": "N1"
+          },
+          "expect": {
+            "status": 409,
+            "code": "UniqueConflict",
+            "errors": [
+              {
+                "field": "code",
+                "rule": "unique"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unique.does-not-name-another-field",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.create",
+          "json": {
+            "name": "NORTH",
+            "code": "W1"
+          },
+          "expect": {
+            "status": 409,
+            "code": "UniqueConflict",
+            "errors": null,
+            "not_in_body": "slug"
+          }
+        }
+      ]
+    },
+    {
+      "id": "constraint.does-not-name-another-field",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.create",
+          "json": {
+            "name": "North by northwest",
+            "code": "W1"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ConstraintViolation",
+            "errors": null,
+            "not_in_body": "slug"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reference.names-the-input",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.assign",
+          "json": {
+            "task_id": "{{paint}}",
+            "owner_id": "{{missing}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ReferenceViolation",
+            "errors": [
+              {
+                "field": "owner_id",
+                "rule": "reference"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{north}}",
+            "title": "New",
+            "owner_id": "{{missing}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ReferenceViolation",
+            "errors": [
+              {
+                "field": "owner_id",
+                "rule": "reference"
+              }
+            ]
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.create",
+          "json": {
+            "project_id": "{{missing}}",
+            "title": "New",
+            "owner_id": "{{missing}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ReferenceViolation",
+            "errors": [
+              {
+                "field": "project_id",
+                "rule": "reference"
+              },
+              {
+                "field": "owner_id",
+                "rule": "reference"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "reference.stopped-deletion-names-nothing",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "ada",
+          "post": "/commands/project.delete",
+          "json": {
+            "project_id": "{{north}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "ReferenceViolation",
+            "errors": null,
+            "not_in_body": "project_id"
+          }
+        }
+      ],
+      "state": {
+        "count": {
+          "Project": 4
+        }
+      }
+    },
+    {
+      "id": "invariant.is-not-named",
+      "spec": "spec/4-http.md#errors",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/commands/task.plan",
+          "json": {
+            "task_id": "{{paint}}",
+            "due_on": "2026-05-01"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvariantViolation",
+            "errors": null,
+            "not_in_body": "due_after_start"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter.lower-case-sigma",
+      "spec": "spec/2-expressions.md#comparisons",
+      "steps": [
+        {
+          "post": "/views/project.list",
+          "json": {
+            "params": {
+              "q": "οδοσ"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "ΟΔΟΣ",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "post": "/views/project.list",
+          "json": {
+            "params": {
+              "q": "izm"
+            }
+          },
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "İzmir",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "body.bad-utf8",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "post": "/views/project.list",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "base64": "eyJwYXJhbXMiOnsicSI6Iv8ifX0=",
+          "expect": {
+            "status": 400,
+            "code": "BadRequest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "body.same-key-twice",
+      "spec": "spec/4-http.md#requests",
+      "steps": [
+        {
+          "post": "/views/project.list",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "text": "{\"params\":{\"q\":\"south\"},\"limit\":0,\"params\":{\"q\":\"north\"},\"limit\":1}",
+          "expect": {
+            "status": 200,
+            "items": [
+              {
+                "name": "North",
+                "tasks": {
+                  "count": 0,
+                  "total_cost": "0.00"
+                },
+                "open_tasks": {
+                  "count": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "file.other-client-same-user",
+      "spec": "spec/3-execution.md#files",
+      "steps": [
+        {
+          "as": "kari",
+          "post": "/files/task.attach/attachment",
+          "headers": {
+            "Content-Type": "text/plain",
+            "Vard-Filename": "note.txt"
+          },
+          "base64": "aGVsbG8=",
+          "expect": {
+            "status": 201,
+            "json": {
+              "file": {
+                "$is": "uuid"
+              },
+              "filename": "note.txt",
+              "content_type": "text/plain",
+              "size": 5
+            }
+          },
+          "save": {
+            "file": "file"
+          }
+        },
+        {
+          "as": "agent",
+          "post": "/commands/task.attach",
+          "json": {
+            "task_id": "{{paint}}",
+            "attachment": "{{file}}"
+          },
+          "expect": {
+            "status": 422,
+            "code": "InvalidFile"
+          }
+        },
+        {
+          "as": "kari",
+          "post": "/commands/task.attach",
+          "json": {
+            "task_id": "{{paint}}",
+            "attachment": "{{file}}"
+          },
+          "expect": {
+            "status": 200,
+            "data": {}
+          }
+        }
+      ]
+    }
+  ]
+}

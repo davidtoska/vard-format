@@ -9,6 +9,7 @@ export {
   entityRelations,
   invalidatedViews,
   SYSTEM_FIELD_NAMES,
+  totalFields,
   viewDependencies,
 } from "./derive.js";
 export { suggestName } from "./names.js";

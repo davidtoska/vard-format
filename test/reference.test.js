@@ -1,4 +1,4 @@
-// Rules that the HTTP tests do not cover, checked on the reference server with handlers of its own.
+// Rules checked on the reference server with documents and handlers of its own. Some are in the HTTP tests too.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadApp } from "../conformance/runner.js";
@@ -111,7 +111,7 @@ test("set_null is a change of the row that loses its reference", async () => {
 
 test("a forbid that is unknown forbids: the row is hidden", async () => {
   const doc = loadApp("staff", "app");
-  // No forbid in the two apps can be unknown for a stored row, so the HTTP tests cannot see this.
+  // "forbid.unknown-hides-the-row" in planner tests the same over HTTP.
   doc.entities.Employee.visibility.row.forbid = [{ op: "eq", left: { var: "row.title" }, right: { lit: "manager" } }];
   const { errors, warnings } = validate(doc);
   assert.deepEqual(errors, []);

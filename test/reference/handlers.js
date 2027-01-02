@@ -60,3 +60,39 @@ export const casework = {
     tx.Case.update(target.id, { priority: 1 });
   },
 };
+
+export const planner = {
+  "project.create": ({ tx, input }) => ({ project_id: tx.Project.create({ ...input, slug: input.name.toLowerCase() }) }),
+  "project.close": ({ tx, target }) => {
+    tx.Project.update(target.id, { closed: true });
+  },
+  "project.delete": ({ tx, target }) => tx.Project.delete(target.id),
+  "task.create": ({ tx, input, actor }) => ({ task_id: tx.Task.create({ owner_id: actor.id, ...input }) }),
+  "task.start": ({ tx, target }) => {
+    tx.Task.update(target.id, { status: "doing" });
+  },
+  "task.finish": ({ tx, target, emit }) => {
+    const version = tx.Task.update(target.id, { status: "done" });
+    emit("TaskFinished", { task_id: target.id });
+    return { version };
+  },
+  "task.escalate": ({ tx, target }) => {
+    tx.Task.update(target.id, { priority: "urgent" });
+  },
+  "task.assign": ({ tx, input, target }) => {
+    tx.Task.update(target.id, { owner_id: input.owner_id });
+  },
+  "task.plan": ({ tx, input, target }) => {
+    tx.Task.update(target.id, { due_on: input.due_on });
+  },
+  "task.setTags": ({ tx, input, target }) => {
+    tx.Task.update(target.id, { tags: input.tags });
+  },
+  "task.attach": ({ tx, input, target }) => {
+    tx.Task.update(target.id, { attachment: input.attachment });
+  },
+  "task.flag": ({ tx, target }) => {
+    tx.Task.update(target.id, { priority: "high" });
+  },
+  "probe.values": ({ input }) => input,
+};

@@ -9,7 +9,7 @@ The JSON Schema in [`schema/vard-1.schema.json`](../schema/vard-1.schema.json) d
 | Key | Required | Content |
 |---|---|---|
 | `format` | yes | Always `"vard/1"`, also for later 1.x versions |
-| `service` | yes | `id`, `name`, `version` and an optional `description` |
+| `service` | yes | `id`, `name`, `version`, and optionally `description` and [`time_zone`](#time-zone) |
 | `clients` | yes | The programs that call the service |
 | `roles` | yes | The roles a caller can have |
 | `types` | no | Enums: fixed lists of values that code depends on |
@@ -25,11 +25,15 @@ The JSON Schema in [`schema/vard-1.schema.json`](../schema/vard-1.schema.json) d
 
 `extensions` has one key per tool. An implementation **must** behave the same whatever is in it. Unknown keys anywhere else make the document invalid.
 
+### Time zone
+
+`time_zone` in `service` is a name from the IANA time zone database, such as `"Europe/Oslo"`, or `"UTC"`. It decides which day it is, for [`request.today`](2-expressions.md#today), and is the same for every caller. A caller who chose the zone could choose the day. An implementation that does not know the name **must not** start.
+
 ## Names
 
 | What | Form | Example |
 |---|---|---|
-| Fields, params, inputs, relations, clients, roles, choice sets, invariants | `snake_case` | `due_date` |
+| Fields, params, inputs, totals, relations, clients, roles, choice sets, the keys of options, invariants, extensions | `snake_case` | `due_date` |
 | Entities, enum types, events, ports, error codes | `PascalCase` | `OrderLine` |
 | Views and commands | `camelCase`, optionally after a group and one dot | `task.create`, `createTask` |
 | Port methods | `camelCase` | `sendMail` |
@@ -94,7 +98,8 @@ Entity fields can have:
 | `type` | Required |
 | `nullable` | May be `null`. Default `false` |
 | `unique` | No two rows have the same value. Several rows may have `null` |
-| `default` | The value of a new row when the command gives none |
+| `array` | The field is a list of values, see [stored lists](#stored-lists) |
+| `default` | The value of a new row when the command gives none, see [defaults](#defaults) |
 | `constraints` | See below |
 | `scale` | For `decimal` |
 | `file` | For `file` |
@@ -102,12 +107,38 @@ Entity fields can have:
 | `on_delete` | What happens when the row it refers to is deleted: `restrict` (default), `cascade` or `set_null` |
 | `choice_set` | The choice set this `uuid` is an option from. The name must end in `_id` |
 
-Params, inputs, outputs, event payloads and port values have the same keys, except `unique`, `references` and `on_delete`. They can also have:
+Params, inputs, outputs, event payloads and port values have the same keys, except `unique` and `on_delete`. They can also have:
 
 - `optional`: the key may be left out. A field with a `default` may also be left out, and then gets the default.
 - `array`: the value is a list of at most 1000 values that are not `null`.
 
 `optional` and `nullable` are different. A missing key says nothing about the value, while `null` is a value.
+
+`references` and `choice_set` are also for params, inputs, outputs, payloads and port values. There, `references` says which entity the `uuid` is the id of, and the name need not end in `_id`. A value that is the id of no such row is not refused for that reason. It is refused when it is stored in a field with `references`.
+
+### Defaults
+
+A `default` is a fixed value, or one of these:
+
+| `default` | On | Value |
+|---|---|---|
+| `{ "var": "request.today" }` | `date` | [The day of the request](2-expressions.md#today) |
+| `{ "var": "request.today", "days": 14 }` | `date` | The day 14 days later |
+| `{ "var": "request.now" }` | `timestamp` | The time of the request |
+
+Only entity fields, params and inputs can have a variable as the default. It is filled in when a fixed value would be: in a param or an input before any condition reads it, and in a new row when the handler does not set the field.
+
+### Stored lists
+
+An entity field with `"array": true` is a list. It can have every type except `json` and `file`. It has at most 1000 values, and none of them is `null`.
+
+- It cannot be `nullable` or `unique`, or have a `default`, `references` or `choice_set`. A list of references is an entity of its own, with one row for each value.
+- A new row whose handler does not set it gets an empty list. `create` in `writes` need not name it.
+- `constraints` hold for each value. The order is kept, and the same value may come twice.
+- A change replaces the whole list.
+- It cannot be in an index, in `sort_by` or in `totals`.
+
+A filter asks whether a list has a value with [`in`](2-expressions.md#comparisons), with the list on the right.
 
 ## Constraints
 
@@ -139,7 +170,7 @@ Every entity has these fields. They **must not** be declared, and a command cann
 
 ### User
 
-There **must** be an entity named `User`. For every caller that is not anonymous, `actor.id` is the `id` of a `User` row. This also holds for services and AI agents. How users sign in is outside the format.
+There **must** be an entity named `User`. For every caller that is not anonymous, `actor.id` is the `id` of a `User` row. This also holds for services and AI agents. Every such caller has a role too. How users sign in, and where their role is kept, is outside the format. An `id` that is no stored `User` gives [`401 Unauthorized`](4-http.md#callers).
 
 ### Relations
 
@@ -175,13 +206,23 @@ A field in neither is hidden from everyone, and no view can use it. `id` is alwa
 | `clients` | Who may use it |
 | `params` | Values the caller can send |
 | `where` | A condition on the rows |
-| `fields` | The fields to return |
+| `fields` | The fields to return. Empty only together with `totals` |
+| `totals` | Counts and sums. Rows with the same values in `fields` then become one, see [totals](3-execution.md#totals) |
 | `include` | Related rows to return, by relation name |
-| `sort_by` | The fields a caller may sort by |
+| `sort_by` | The fields and totals a caller may sort by |
 | `count` | `true` lets callers ask for the number of rows |
 | `default_limit`, `max_limit` | Rows per page. Default 25 and 100 |
 
-An include has `fields`, and may have `where` and further `include`. For a relation declared under `relations` it may also have `sort_by` and `limit` (default 50). The fields of an option are `key`, `label`, `color`, `sort_order` and `active`.
+An include has `fields`, and may have `where` and further `include`. For a relation declared under `relations` it may also have `totals`, `sort_by` and `limit` (default 50). The fields of an option are `key`, `label`, `color`, `sort_order` and `active`.
+
+`totals` gives each total a name, and says how it is made:
+
+```json
+"deal.pipeline": {
+  "from": "Deal", "clients": ["web"], "fields": ["stage"],
+  "totals": { "deals": { "op": "count" }, "value": { "op": "sum", "field": "amount" } }
+}
+```
 
 A view has no access rules. It can narrow what a caller sees, but never widen it.
 
@@ -193,7 +234,7 @@ A view has no access rules. It can narrow what a caller sees, but never widen it
 | `clients` | Who may use it |
 | `idempotency` | `none`, `optional` or `required`, see [idempotency](3-execution.md#idempotency) |
 | `input`, `output` | Fields |
-| `errors` | The command's own error codes, with an HTTP status from 400 to 499 |
+| `errors` | The command's own error codes, each with an HTTP status from 400 to 499, or with a status and the condition that gives it |
 | `target` | The row the command is about |
 | `reads` | Entities the handler may read |
 | `writes` | What the handler may change |
@@ -203,6 +244,18 @@ A view has no access rules. It can narrow what a caller sees, but never widen it
 What the command does is written in code, called the *handler*. The format does not describe it, but limits it.
 
 `target` has the `entity`, and `by`, the input that finds the row. `field` is the field it is compared with, `id` unless another unique field is named. `check_version: true` adds the required input `expected_version`. `allow_hidden: true` lets the caller act on a row that they cannot read.
+
+An error with a condition is written `{ "status": 409, "when": ... }`. The service then [stops the command](3-execution.md#errors-with-a-condition) with that code itself, before the handler:
+
+```json
+"errors": {
+  "NotDraft": {
+    "status": 409,
+    "when": { "op": "neq", "left": { "var": "target.status" }, "right": { "lit": "draft" } }
+  },
+  "OverBudget": 409
+}
+```
 
 `writes` lists, for each entity, the fields a new row may be given (`create`), the fields that may be changed (`update`), and whether rows may be deleted (`"delete": true`):
 
@@ -229,5 +282,16 @@ Where files are stored, thumbnails, virus scanning and clean-up are outside the 
 ## Choice sets
 
 A choice set is a list of options that people with a role in `managed_by_roles` can change while the service runs. `clients` lists who may use the [endpoints](4-http.md#options). Use an enum instead when code depends on the value.
+
+`options` lists the options that the set starts with. Each has a `key`, a `label` of 1 to 200 characters, and optionally a `color`, which is `#` and six hexadecimal digits:
+
+```json
+"category": {
+  "clients": ["web"], "managed_by_roles": ["admin"],
+  "options": [{ "key": "road", "label": "Road" }, { "key": "water", "label": "Water", "color": "#0a66c2" }]
+}
+```
+
+Before the service answers its first request, each of these whose `key` is not in the set is added, with its place in the list, from 0, as `sort_order`. This gives one option for each key, also when several copies of the service start at once. An option that is there is never changed, also when it is renamed or archived. An option that is removed from the document stays.
 
 An option has `id`, `key`, `label`, `color`, `sort_order` and `active`. An [include](#views) of an option lists any of the last five. Its `id` is the value of the field that refers to it. Options are archived, not deleted, so old rows can still show them.

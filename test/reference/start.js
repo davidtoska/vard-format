@@ -1,4 +1,4 @@
-// Starts the reference server for both apps: node test/reference/start.js [port]
+// Starts the reference server for the apps: node test/reference/start.js [port]
 import { createServer, request } from "node:http";
 import { APPS, loadApp } from "../../conformance/runner.js";
 import { pathToFileURL } from "node:url";
@@ -12,7 +12,7 @@ export async function start({ port = 0, faults } = {}) {
     await new Promise((done) => server.listen(0, "127.0.0.1", done));
     servers[app] = server;
   }
-  // One address for both apps: /staff/... and /casework/...
+  // One address for all the apps: /staff/..., /casework/... and /planner/...
   const front = createServer((req, res) => {
     const [, app, rest] = /^\/([^/]*)(\/.*)?$/.exec(req.url) ?? [];
     if (!Object.hasOwn(servers, app)) return res.writeHead(404).end();

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
-export const APPS = ["staff", "casework"];
+export const APPS = ["staff", "casework", "planner"];
 export const loadApp = (app, file) =>
   JSON.parse(readFileSync(new URL(`./apps/${app}/${file}.json`, import.meta.url), "utf8"));
 
@@ -13,7 +13,10 @@ const MATCHERS = {
 };
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
-/** Replaces {{name}} in every text. A text that is only {{name}} takes the value as it is. */
+/**
+ * Replaces {{name}} in every text. A text that is only {{name}} takes the value as it is.
+ * { "$repeat": n, "value": v } becomes a list with v n times.
+ */
 function fill(value, names) {
   if (typeof value === "string") {
     const whole = /^\{\{(\w+)\}\}$/.exec(value);
@@ -24,6 +27,7 @@ function fill(value, names) {
     return whole ? get(whole[1]) : value.replace(/\{\{(\w+)\}\}/g, (_, n) => get(n));
   }
   if (Array.isArray(value)) return value.map((v) => fill(v, names));
+  if (isObject(value) && value.$repeat) return Array(value.$repeat).fill(fill(value.value, names));
   if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, names)]));
   return value;
 }
@@ -57,6 +61,17 @@ function difference(actual, expected, path = "body") {
     : `${path}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`;
 }
 
+/** An entry of `errors` without the text for people, and the order in which entries are compared. */
+const rule = ({ message, ...rest }) => rest;
+const byField = (a, b) => (JSON.stringify([a.field, a.rule]) < JSON.stringify([b.field, b.rule]) ? -1 : 1);
+
+function checkErrors(json, expected) {
+  if (expected === null) return json.errors === undefined ? null : `errors: must not be there, got ${JSON.stringify(json.errors)}`;
+  if (!Array.isArray(json.errors)) return "errors: is missing";
+  if (json.errors.some((e) => !MATCHERS.text(e.message))) return "errors: every entry must have a message";
+  return difference(json.errors.map(rule).sort(byField), [...expected].sort(byField), "errors");
+}
+
 const at = (value, path) => path.split(".").reduce((v, k) => v?.[k], value);
 
 function request(base, step, suite, names) {
@@ -77,18 +92,20 @@ async function checkStep(base, step, suite, names) {
   const res = await request(base, step, suite, names);
   const bytes = Buffer.from(await res.arrayBuffer());
   const { expect } = step;
-  const shown = bytes.toString("utf8").slice(0, 300);
+  const shown = bytes.toString("utf8", 0, 1200).slice(0, 300);
+  const all = bytes.toString("utf8");
   if (res.status !== expect.status) return `status: expected ${expect.status}, got ${res.status}: ${shown}`;
   for (const [h, v] of Object.entries(expect.headers ?? {})) {
     if (res.headers.get(h) !== v) return `header ${h}: expected ${JSON.stringify(v)}, got ${res.headers.get(h)}`;
   }
+  if (expect.status === 204) return null;
   if (expect.base64 !== undefined) {
     return bytes.equals(Buffer.from(expect.base64, "base64")) ? null : "body: the file has the wrong content";
   }
   const type = (res.headers.get("content-type") ?? "").split(";")[0];
   let json;
   try {
-    json = JSON.parse(bytes.toString("utf8"));
+    json = JSON.parse(all);
   } catch {
     return `body: is not JSON: ${shown}`;
   }
@@ -98,9 +115,14 @@ async function checkStep(base, step, suite, names) {
     if (json.status !== expect.status) return `body.status: expected ${expect.status}, got ${json.status}`;
     if (expect.fields) {
       const fields = (json.errors ?? []).map((e) => e.field).sort();
-      return difference(fields, [...expect.fields].sort(), "errors");
+      const d = difference(fields, [...expect.fields].sort(), "errors");
+      if (d) return d;
     }
-    if (expect.not_in_body && shown.includes(expect.not_in_body)) return `body: must not contain "${expect.not_in_body}"`;
+    if (expect.errors !== undefined) {
+      const d = checkErrors(json, expect.errors);
+      if (d) return d;
+    }
+    if (expect.not_in_body && all.includes(expect.not_in_body)) return `body: must not contain "${expect.not_in_body}"`;
   } else {
     if (type !== "application/json") return `content type: expected application/json, got ${type}`;
     if (expect.json !== undefined) {
@@ -113,6 +135,10 @@ async function checkStep(base, step, suite, names) {
     }
     if (expect.data !== undefined) {
       const d = difference(json.data, fill(expect.data, names), "data");
+      if (d) return d;
+    }
+    for (const [path, value] of Object.entries(expect.at ?? {})) {
+      const d = difference(at(json, path), fill(value, names), path);
       if (d) return d;
     }
   }

@@ -9,7 +9,7 @@ const FILES = [
   "src/index.d.ts",
   "conformance/validation/base.json",
   "conformance/validation/cases.json",
-  ...["staff", "casework"].flatMap((a) => ["app.json", "handlers.md", "suite.json"].map((f) => `conformance/apps/${a}/${f}`)),
+  ...["staff", "casework", "planner"].flatMap((a) => ["app.json", "handlers.md", "suite.json"].map((f) => `conformance/apps/${a}/${f}`)),
 ];
 
 export function currentLock() {

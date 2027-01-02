@@ -358,16 +358,18 @@
   },
   {
     "name": "a list on an entity",
-    "expect": {
-      "severity": "error",
-      "code": "UNKNOWN_KEY",
-      "path": "/entities/Task/fields/title/array"
-    },
+    "expect": null,
     "patch": [
       {
         "op": "add",
-        "path": "/entities/Task/fields/title/array",
-        "value": true
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true,
+          "constraints": {
+            "max_len": 40
+          }
+        }
       }
     ]
   },
@@ -2485,6 +2487,2088 @@
               ]
             }
           ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list that a new row does not name",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "tags"
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/fields/-",
+        "value": "tags"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/params",
+        "value": {
+          "tag": {
+            "type": "string",
+            "optional": true
+          }
+        }
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "or",
+          "args": [
+            {
+              "op": "is_null",
+              "arg": {
+                "var": "param.tag"
+              }
+            },
+            {
+              "op": "in",
+              "left": {
+                "var": "param.tag"
+              },
+              "right": {
+                "var": "row.tags"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list that can be null",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/tags/nullable"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true,
+          "nullable": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list that is unique",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/tags/unique"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true,
+          "unique": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list of references",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/helper_ids/references"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/helper_ids",
+        "value": {
+          "type": "uuid",
+          "array": true,
+          "references": "User"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list of options",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/kind_ids/choice_set"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/kind_ids",
+        "value": {
+          "type": "uuid",
+          "array": true,
+          "choice_set": "task_kind"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list of json",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TYPE_OPTIONS",
+      "path": "/entities/Task/fields/tags/array"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "json",
+          "array": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a stored list with a default",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/entities/Task/fields/tags/default"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true,
+          "default": "a"
+        }
+      }
+    ]
+  },
+  {
+    "name": "an index on a list",
+    "expect": {
+      "severity": "error",
+      "code": "UNSORTABLE_FIELD",
+      "path": "/entities/Task/indexes/0/fields/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/indexes/0/fields/-",
+        "value": "tags"
+      }
+    ]
+  },
+  {
+    "name": "a sort by a list",
+    "expect": {
+      "severity": "error",
+      "code": "UNSORTABLE_FIELD",
+      "path": "/views/task.list/sort_by/2"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "tags"
+      },
+      {
+        "op": "add",
+        "path": "/views/task.list/sort_by/-",
+        "value": "tags"
+      }
+    ]
+  },
+  {
+    "name": "contains on a list",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_OPERATOR",
+      "path": "/views/task.list/where/left"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "tags"
+      },
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "contains",
+          "left": {
+            "var": "row.tags"
+          },
+          "right": {
+            "lit": "a"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an error with a condition",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/AlreadyDone",
+        "value": {
+          "status": 409,
+          "when": {
+            "op": "eq",
+            "left": {
+              "var": "target.status"
+            },
+            "right": {
+              "lit": "done"
+            }
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/HasOpenSubtasks",
+        "value": {
+          "status": 409,
+          "when": {
+            "op": "exists",
+            "root": "target",
+            "relation": "subtasks",
+            "alias": "sub",
+            "where": {
+              "op": "neq",
+              "left": {
+                "var": "sub.status"
+              },
+              "right": {
+                "lit": "done"
+              }
+            }
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/ShortNote",
+        "value": {
+          "status": 422,
+          "when": {
+            "op": "and",
+            "args": [
+              {
+                "op": "not",
+                "arg": {
+                  "op": "is_null",
+                  "arg": {
+                    "var": "input.note"
+                  }
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "var": "input.note"
+                },
+                "right": {
+                  "lit": "x"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an exists that is always true in the condition of an error",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/HasOwner",
+        "value": {
+          "status": 409,
+          "when": {
+            "op": "exists",
+            "root": "target",
+            "relation": "owner",
+            "alias": "o",
+            "where": {
+              "lit": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an error with a condition and no status",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.finish/errors/AlreadyDone"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/AlreadyDone",
+        "value": {
+          "when": {
+            "lit": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an error with a status and no condition",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.finish/errors/AlreadyDone"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/AlreadyDone",
+        "value": {
+          "status": 409
+        }
+      }
+    ]
+  },
+  {
+    "name": "an error with a condition and a status outside 400-499",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.finish/errors/AlreadyDone/status"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/AlreadyDone",
+        "value": {
+          "status": 500,
+          "when": {
+            "lit": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a row in the condition of an error",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/commands/task.finish/errors/AlreadyDone/when/left/var"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/AlreadyDone",
+        "value": {
+          "status": 409,
+          "when": {
+            "op": "eq",
+            "left": {
+              "var": "row.status"
+            },
+            "right": {
+              "lit": "done"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an unknown enum value in the condition of an error",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LITERAL",
+      "path": "/commands/task.finish/errors/AlreadyDone/when/right/lit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/AlreadyDone",
+        "value": {
+          "status": 409,
+          "when": {
+            "op": "eq",
+            "left": {
+              "var": "target.status"
+            },
+            "right": {
+              "lit": "closed"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "one code with two statuses, one of them with a condition",
+    "expect": {
+      "severity": "error",
+      "code": "ERROR_STATUS_CONFLICT",
+      "path": "/commands/task.finish/errors/TooMany"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/TooMany",
+        "value": {
+          "status": 422,
+          "when": {
+            "lit": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a nullable field in the condition of an error",
+    "expect": {
+      "severity": "warning",
+      "code": "NULLABLE_IN_FORBID",
+      "path": "/commands/task.finish/errors/TooLate/when/left"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/TooLate",
+        "value": {
+          "status": 409,
+          "when": {
+            "op": "lt",
+            "left": {
+              "var": "target.due_on"
+            },
+            "right": {
+              "var": "request.today"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an optional input in the condition of an error",
+    "expect": {
+      "severity": "warning",
+      "code": "NULLABLE_IN_FORBID",
+      "path": "/commands/task.finish/errors/BadNote/when/arg/left"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.finish/errors/BadNote",
+        "value": {
+          "status": 422,
+          "when": {
+            "op": "not",
+            "arg": {
+              "op": "eq",
+              "left": {
+                "var": "input.note"
+              },
+              "right": {
+                "lit": "x"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "today, and a day after it",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "and",
+          "args": [
+            {
+              "op": "gte",
+              "left": {
+                "var": "row.due_on"
+              },
+              "right": {
+                "var": "request.today"
+              }
+            },
+            {
+              "op": "lte",
+              "left": {
+                "var": "row.due_on"
+              },
+              "right": {
+                "var": "request.today",
+                "days": 14
+              }
+            },
+            {
+              "op": "neq",
+              "left": {
+                "var": "row.due_on"
+              },
+              "right": {
+                "var": "request.today",
+                "days": -36500
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "UTC as the time zone",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "UTC"
+      }
+    ]
+  },
+  {
+    "name": "a time zone with three parts",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "America/Argentina/Buenos_Aires"
+      }
+    ]
+  },
+  {
+    "name": "a time zone with the wrong form",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/service/time_zone"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "+01:00"
+      }
+    ]
+  },
+  {
+    "name": "today without a time zone",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/views/task.list/where/right/var"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "request.today"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a day after today without a time zone",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/views/task.list/where/right/var"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "request.today",
+            "days": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a date compared with now",
+    "expect": {
+      "severity": "error",
+      "code": "TYPE_MISMATCH",
+      "path": "/views/task.list/where"
+    },
+    "patch": [
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "request.now"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "days on another variable",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.list/where/right/var"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "row.due_on",
+            "days": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "more days than allowed",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.list/where/right/days"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "request.today",
+            "days": 36501
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "half a day",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.list/where/right/days"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "remove",
+        "path": "/views/task.list/params"
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "lt",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "request.today",
+            "days": 0.5
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "defaults that are today and now",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/due_on/default",
+        "value": {
+          "var": "request.today",
+          "days": 30
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/seen_at",
+        "value": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/due_on",
+        "value": {
+          "type": "date",
+          "default": {
+            "var": "request.today"
+          }
+        }
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/params",
+        "value": {
+          "from": {
+            "type": "date",
+            "default": {
+              "var": "request.today"
+            }
+          }
+        }
+      },
+      {
+        "op": "replace",
+        "path": "/views/task.list/where",
+        "value": {
+          "op": "gte",
+          "left": {
+            "var": "row.due_on"
+          },
+          "right": {
+            "var": "param.from"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "today as a default without a time zone",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_VARIABLE",
+      "path": "/entities/Task/fields/due_on/default/var"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/due_on/default",
+        "value": {
+          "var": "request.today"
+        }
+      }
+    ]
+  },
+  {
+    "name": "now as the default of a date",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/entities/Task/fields/due_on/default"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/due_on/default",
+        "value": {
+          "var": "request.now"
+        }
+      }
+    ]
+  },
+  {
+    "name": "today as the default of a list",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/commands/task.create/input/days/default"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/service/time_zone",
+        "value": "Europe/Oslo"
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/days",
+        "value": {
+          "type": "date",
+          "array": true,
+          "default": {
+            "var": "request.today"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "now as the default of an output",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/commands/task.create/output/at/default"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/output/at",
+        "value": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "now as the default of a payload",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_DEFAULT",
+      "path": "/events/TaskCreated/payload/at/default"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/events/TaskCreated/payload/at",
+        "value": {
+          "type": "timestamp",
+          "default": {
+            "var": "request.now"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "another variable as a default",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/commands/task.create/input/owner/default/var"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/owner",
+        "value": {
+          "type": "string",
+          "default": {
+            "var": "actor.role"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "options that a choice set starts with",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/choice_sets/task_kind/options",
+        "value": [
+          {
+            "key": "road",
+            "label": "Road"
+          },
+          {
+            "key": "water",
+            "label": "Vann",
+            "color": "#0a66C2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an option twice",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/choice_sets/task_kind/options/1/key"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/choice_sets/task_kind/options",
+        "value": [
+          {
+            "key": "road",
+            "label": "Road"
+          },
+          {
+            "key": "road",
+            "label": "Street"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an option with a space in the key",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_NAME",
+      "path": "/choice_sets/task_kind/options/0/key"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/choice_sets/task_kind/options",
+        "value": [
+          {
+            "key": "Main road",
+            "label": "Road"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an option without a label",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/choice_sets/task_kind/options/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/choice_sets/task_kind/options",
+        "value": [
+          {
+            "key": "road"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an option with a color that is a name",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/choice_sets/task_kind/options/0/color"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/choice_sets/task_kind/options",
+        "value": [
+          {
+            "key": "road",
+            "label": "Road",
+            "color": "red"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "what an input, an output and a payload refer to",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/boss",
+        "value": {
+          "type": "uuid",
+          "optional": true,
+          "references": "User"
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.create/output/task_id/references",
+        "value": "Task"
+      },
+      {
+        "op": "add",
+        "path": "/events/TaskCreated/payload/task_id/references",
+        "value": "Task"
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/input/task_id/references",
+        "value": "Task"
+      }
+    ]
+  },
+  {
+    "name": "an input that refers to nothing",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_ENTITY",
+      "path": "/commands/task.create/input/boss/references"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/boss",
+        "value": {
+          "type": "uuid",
+          "references": "Person"
+        }
+      }
+    ]
+  },
+  {
+    "name": "an input that refers to an entity and is a text",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_REFERENCE",
+      "path": "/commands/task.create/input/boss/type"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/boss",
+        "value": {
+          "type": "string",
+          "references": "User"
+        }
+      }
+    ]
+  },
+  {
+    "name": "on_delete on an input",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_KEY",
+      "path": "/commands/task.create/input/boss/on_delete"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/commands/task.create/input/boss",
+        "value": {
+          "type": "uuid",
+          "references": "User",
+          "on_delete": "cascade"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a target found by the id of another entity",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TARGET",
+      "path": "/commands/task.finish/target/by"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Depot",
+        "value": {
+          "fields": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "visibility": {
+            "row": {
+              "permit": [
+                {
+                  "lit": true
+                }
+              ],
+              "forbid": []
+            },
+            "open": [
+              "name"
+            ]
+          }
+        }
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/input/task_id/references",
+        "value": "Depot"
+      }
+    ]
+  },
+  {
+    "name": "a target found by a unique reference",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/owner_id/unique",
+        "value": true
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/target/field",
+        "value": "owner_id"
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/input/task_id/references",
+        "value": "User"
+      }
+    ]
+  },
+  {
+    "name": "a target found by a unique reference, with the id of the target",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TARGET",
+      "path": "/commands/task.finish/target/by"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/owner_id/unique",
+        "value": true
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/target/field",
+        "value": "owner_id"
+      },
+      {
+        "op": "add",
+        "path": "/commands/task.finish/input/task_id/references",
+        "value": "Task"
+      }
+    ]
+  },
+  {
+    "name": "a view that counts and sums",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "status",
+            "owner_id"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            },
+            "total_hours": {
+              "op": "sum",
+              "field": "hours"
+            }
+          },
+          "include": {
+            "owner": {
+              "fields": [
+                "name"
+              ]
+            }
+          },
+          "sort_by": [
+            "status",
+            "total_hours"
+          ],
+          "count": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "a view with one row of totals",
+    "expect": null,
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an include that counts",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/include/subtasks",
+        "value": {
+          "fields": [],
+          "totals": {
+            "count": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "an include with groups",
+    "expect": null,
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/include/subtasks",
+        "value": {
+          "fields": [
+            "status"
+          ],
+          "totals": {
+            "count": {
+              "op": "count"
+            }
+          },
+          "sort_by": [
+            {
+              "field": "count",
+              "dir": "desc"
+            }
+          ],
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
+    "name": "a view without fields",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.list/fields"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/fields",
+        "value": []
+      }
+    ]
+  },
+  {
+    "name": "an include without fields",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.list/include/owner/fields"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/include/owner/fields",
+        "value": []
+      }
+    ]
+  },
+  {
+    "name": "totals with nothing in them",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.totals/totals"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "status"
+          ],
+          "totals": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sum of nothing",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.totals/totals/x"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a total that the format does not have",
+    "expect": {
+      "severity": "error",
+      "code": "SCHEMA",
+      "path": "/views/task.totals/totals/x/op"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "avg",
+              "field": "hours"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "group_by on a view",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_KEY",
+      "path": "/views/task.list/group_by"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/group_by",
+        "value": [
+          "status"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a group for each id",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/fields/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "id"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a group by a field with a rule of its own",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/fields/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "hours"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a group by json",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/fields/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "extra"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a group by a list",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/fields/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/tags",
+        "value": {
+          "type": "string",
+          "array": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "tags"
+      },
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "tags"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a group by a hidden field",
+    "expect": {
+      "severity": "error",
+      "code": "HIDDEN_FIELD",
+      "path": "/views/task.totals/fields/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "secret"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sum of a text",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/totals/x/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum",
+              "field": "title"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sum of a float",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/totals/x/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/score",
+        "value": {
+          "type": "float",
+          "nullable": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/entities/Task/visibility/open/-",
+        "value": "score"
+      },
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum",
+              "field": "score"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sum of a field that does not exist",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_FIELD",
+      "path": "/views/task.totals/totals/x/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum",
+              "field": "hour"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sum of a hidden field",
+    "expect": {
+      "severity": "error",
+      "code": "HIDDEN_FIELD",
+      "path": "/views/task.totals/totals/x/field"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/entities/Task/fields/points",
+        "value": {
+          "type": "int",
+          "nullable": true
+        }
+      },
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "x": {
+              "op": "sum",
+              "field": "points"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "totals with an include of something that is not in the groups",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/include/owner"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "status"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          },
+          "include": {
+            "owner": {
+              "fields": [
+                "name"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "totals with an include of many rows",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.totals/include/subtasks"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "status"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          },
+          "include": {
+            "subtasks": {
+              "fields": [
+                "title"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "totals on an include of one row",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_TOTAL",
+      "path": "/views/task.list/include/owner/totals"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.list/include/owner/totals",
+        "value": {
+          "users": {
+            "op": "count"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a total named as a field",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/views/task.totals/totals/hours"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "hours": {
+              "op": "sum",
+              "field": "hours"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a total named as a system field",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/views/task.totals/totals/version"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "version": {
+              "op": "count"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a total named as an include",
+    "expect": {
+      "severity": "error",
+      "code": "NAME_COLLISION",
+      "path": "/views/task.totals/totals/owner"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "owner_id"
+          ],
+          "totals": {
+            "owner": {
+              "op": "count"
+            }
+          },
+          "include": {
+            "owner": {
+              "fields": [
+                "name"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sort by something that is not in the groups",
+    "expect": {
+      "severity": "error",
+      "code": "UNKNOWN_FIELD",
+      "path": "/views/task.totals/sort_by/0"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [
+            "status"
+          ],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          },
+          "sort_by": [
+            "title"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a sort of one row of totals",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LIMIT",
+      "path": "/views/task.totals/sort_by"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          },
+          "sort_by": [
+            "tasks"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "a limit on one row of totals",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LIMIT",
+      "path": "/views/task.totals/max_limit"
+    },
+    "patch": [
+      {
+        "op": "add",
+        "path": "/views/task.totals",
+        "value": {
+          "from": "Task",
+          "clients": [
+            "web"
+          ],
+          "fields": [],
+          "totals": {
+            "tasks": {
+              "op": "count"
+            }
+          },
+          "max_limit": 50
+        }
+      }
+    ]
+  },
+  {
+    "name": "a limit on an include of one row of totals",
+    "expect": {
+      "severity": "error",
+      "code": "INVALID_LIMIT",
+      "path": "/views/task.list/include/subtasks/limit"
+    },
+    "patch": [
+      {
+        "op": "replace",
+        "path": "/views/task.list/include/subtasks",
+        "value": {
+          "fields": [],
+          "totals": {
+            "count": {
+              "op": "count"
+            }
+          },
+          "limit": 5
         }
       }
     ]

@@ -8,6 +8,7 @@ import {
   entityRelations,
   invalidatedViews,
   parseValue,
+  totalFields,
 } from "../../src/index.js";
 import { compareValues, createEvaluator } from "./conditions.js";
 
@@ -18,6 +19,10 @@ class Problem extends Error {
   }
 }
 const invalid = (errors) => new Problem(422, "ValidationError", "The request has invalid values.", errors);
+/** An error about one field of the request. `rule` is from the table in spec/4-http.md. */
+const wrong = (field, rule, message, more) => ({ field, message, rule, ...more });
+const unknownKey = (field) => wrong(field, "unknown", "Is not known.");
+const byCodePoint = (a, b) => compareValues("string", a, b);
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 const SIGNATURES = [
@@ -45,7 +50,20 @@ export function createReference({ doc, handlers, faults = [] }) {
       }
     }
     for (const o of seed.options ?? []) state.options[o.id] = { ...o };
+    addStartOptions();
   };
+  /** The options each set starts with, where the key is missing. One that is there is never changed. */
+  function addStartOptions() {
+    if (fault.has("no-start-options")) return;
+    for (const [set, { options: given = [] }] of Object.entries(doc.choice_sets ?? {})) {
+      for (const [i, { key, label, color = null }] of given.entries()) {
+        const old = Object.values(state.options).find((o) => o.set === set && o.key === key);
+        if (old && !fault.has("start-options-overwrite")) continue;
+        const id = old?.id ?? randomUUID();
+        state.options[id] = { id, set, key, label, color, sort_order: i, active: true };
+      }
+    }
+  }
   function seedFile({ filename, content_type, content_base64 }) {
     const bytes = Buffer.from(content_base64, "base64");
     const id = randomUUID();
@@ -54,7 +72,7 @@ export function createReference({ doc, handlers, faults = [] }) {
   }
 
   const store = { rows: (entity) => state.rows[entity] };
-  const { evaluate, allows, canEverAllow, scopeFor, rowEntry } = createEvaluator(doc, store, fault);
+  const { evaluate, allows, canEverAllow, outcomes, scopeFor, rowEntry, today } = createEvaluator(doc, store, fault);
   reset();
 
   // --- What a caller may read -------------------------------------------------------------------
@@ -93,6 +111,7 @@ export function createReference({ doc, handlers, faults = [] }) {
       if (!row.hidden.has(f) || fault.has("null-instead-of-omitted")) item[f] = present(entity, f, row[f]);
       if (fault.has("show-hidden-fields") && row.hidden.has(f)) item[f] = store.rows(entity).get(row.id)[f];
     }
+    for (const name of Object.keys(node.totals ?? {})) if (!row.hidden.has(name)) item[name] = row[name];
     const relations = entityRelations(doc, entity);
     for (const [name, inc] of Object.entries(node.include ?? {})) {
       const { kind, target, foreign_key: key } = relations[name];
@@ -105,16 +124,66 @@ export function createReference({ doc, handlers, faults = [] }) {
       const candidates = kind === "one" ? [store.rows(target).get(row[key])] : [...store.rows(target).values()];
       const rows = candidates
         .filter(Boolean)
-        .map((r) => readable(caller, target, r))
-        .filter((r) => r && (kind === "one" || r[key] === row.id))
-        .filter((r) => passes(inc.where, caller, target, r, params));
+        .map((r) => (countsAll(inc) ? asStored(r) : readable(caller, target, r)))
+        .filter((r) => r && (kind === "one" || reference(inc, target, r, key) === row.id))
+        .filter((r) => (inc.totals && fault.has("include-counts-before-where")) || passes(inc.where, caller, target, r, params));
       if (kind === "one") item[name] = rows[0] ? project(caller, target, rows[0], inc, params) : null;
-      else {
-        rows.sort(order(target, inc.sort_by ?? []));
+      else if (inc.totals && inc.fields.length === 0) {
+        item[name] = project(caller, target, groups(target, rows, inc)[0], inc, params);
+      } else {
+        if (inc.totals) rows.splice(0, rows.length, ...groups(target, rows, inc));
+        const by = (inc.sort_by ?? []).filter((s) => !fault.has("include-sorts-by-fields-only") || !inc.totals?.[s.field]);
+        rows.sort(order(target, by, inc));
         item[name] = rows.slice(0, inc.limit ?? 50).map((r) => project(caller, target, r, inc, params));
       }
     }
     return item;
+  }
+
+  // Two faults: counting rows the caller cannot see, and rows whose reference they cannot read.
+  const countsAll = (node) => node.totals !== undefined && fault.has("count-before-visibility");
+  const asStored = (row) => Object.defineProperty({ ...row }, "hidden", { value: new Set() });
+  const reference = (node, entity, row, key) =>
+    node.totals && fault.has("count-hidden-reference") ? store.rows(entity).get(row.id)[key] : row[key];
+
+  /** One row for each combination of values in `fields`, with the totals of the rows behind it. */
+  function groups(entity, rows, node) {
+    const found = new Map(node.fields.length === 0 && !fault.has("no-rows-no-totals") ? [["[]", []]] : []);
+    for (const r of rows) {
+      const key = JSON.stringify(node.fields.map((f) => r[f]));
+      if (!found.has(key)) found.set(key, []);
+      found.get(key).push(r);
+    }
+    if (fault.has("skip-null-groups")) for (const key of found.keys()) if (key.includes("null")) found.delete(key);
+    const types = totalFields(doc, entity, node);
+    return [...found].map(([key, members]) => {
+      const values = JSON.parse(key);
+      const row = Object.fromEntries(node.fields.map((f, i) => [f, values[i]]));
+      const hidden = new Set();
+      for (const [name, { op, field }] of Object.entries(node.totals)) {
+        if (op === "count") row[name] = members.length;
+        else if (members.some((r) => r.hidden.has(field)) && !fault.has("partial-sum")) {
+          // A sum of some of the values would look like the whole sum.
+          row[name] = null;
+          hidden.add(name);
+        } else row[name] = sum(types[name], members.map((r) => r[field]).filter((v) => v !== null));
+      }
+      return Object.defineProperty(row, "hidden", { value: hidden });
+    });
+  }
+
+  function sum({ type, scale = 0 }, values) {
+    if (fault.has("sum-through-float")) {
+      const n = values.reduce((a, b) => a + Number(b), 0);
+      return type === "int" ? n : n.toFixed(scale);
+    }
+    const units = values.reduce((n, v) => n + BigInt(String(v).replace(".", "")), 0n);
+    if (type === "int") {
+      if (!Number.isSafeInteger(Number(units))) throw new Error("The sum is not an int.");
+      return Number(units);
+    }
+    const digits = String(units < 0n ? -units : units).padStart(scale + 1, "0");
+    return `${units < 0n ? "-" : ""}${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
   }
 
   function passes(where, caller, entity, row, params) {
@@ -125,62 +194,90 @@ export function createReference({ doc, handlers, faults = [] }) {
     return evaluate(where, scope, raw ? undefined : (e, r) => readable(caller, e, r)) === true;
   }
 
-  const order = (entity, sort) => {
-    const fields = entityFields(doc, entity);
+  /** Rows end with their id, and groups with their fields, so that the order is always complete. */
+  const order = (entity, sort, node) => {
+    const fields = { ...entityFields(doc, entity), ...totalFields(doc, entity, node) };
+    const types = fault.has("enum-sorts-as-text") ? {} : doc.types;
+    const loose = node.totals !== undefined && fault.has("groups-tie-without-case");
+    const last = (node.totals ? node.fields : ["id"]).map((field) => ({ field, dir: "asc" }));
     return (a, b) => {
-      for (const { field, dir } of sort) {
+      for (const { field, dir } of [...sort, ...last]) {
         const x = a[field];
         const y = b[field];
         if (x === null && y === null) continue;
         if (x === null) return 1;
         if (y === null) return -1;
-        const c = compareValues(fields[field].type, x, y);
+        const text = loose && typeof x === "string" && fields[field].type === "string";
+        const c = text ? byCodePoint(x.toLowerCase(), y.toLowerCase()) : compareValues(fields[field].type, x, y, types);
         if (c !== 0) return dir === "desc" ? -c : c;
       }
-      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      return 0;
     };
   };
 
   // --- Callers and input ------------------------------------------------------------------------
 
-  function authenticate(req, clients) {
+  /** `clients` are those the operation lists. Without it, every client may ask. */
+  function authenticate(req, clients = Object.keys(doc.clients)) {
     const header = req.headers["vard-conformance-actor"];
     if (header === undefined) {
       const anonymous = Object.keys(doc.clients).find((c) => doc.clients[c].auth === "none" && clients.includes(c));
-      if (!anonymous) throw new Problem(401, "Unauthorized", "Sign in first.");
+      if (!anonymous && !fault.has("caller-never-asks-to-sign-in")) throw new Problem(401, "Unauthorized", "Sign in first.");
       return { actor: { id: null, role: null, kind: "anonymous" }, client: anonymous, now: state.now };
     }
     const { id, role, client } = JSON.parse(header);
     const def = doc.clients[client];
-    if (!def || !doc.roles.includes(role)) throw new Problem(401, "Unauthorized", "Unknown caller.");
+    const stored = store.rows("User").has(id) || fault.has("accept-unknown-user");
+    if (!def || !doc.roles.includes(role) || !stored) throw new Problem(401, "Unauthorized", "Unknown caller.");
     if (!clients.includes(client)) throw new Problem(403, "ClientNotAllowed", "This client cannot use this.");
     return { actor: { id, role, kind: def.actor_kind }, client, now: state.now };
   }
 
+  const isVariable = (def) => isObject(def.default);
+
+  /** The value of a default: as it is written, or the day or the time of the request. */
+  function defaultOf(def) {
+    if (fault.has("params-have-no-variable-default") && isVariable(def)) return def.type === "date" ? "2000-01-01" : "2000-01-01T00:00:00.000Z";
+    if (!isVariable(def)) return def.default;
+    return def.default.var === "request.now" ? state.now : today(state.now, def.default.days);
+  }
+
   function parseFields(fields, given, prefix = "") {
-    if (!isObject(given)) throw invalid([{ field: prefix || "body", message: "Must be an object." }]);
+    if (!isObject(given)) throw invalid([wrong(prefix.slice(0, -1) || "body", "type", "Must be an object.")]);
     const errors = Object.keys(given)
       .filter((k) => !Object.hasOwn(fields, k))
-      .map((k) => ({ field: prefix + k, message: "Is not known." }));
+      .map((k) => unknownKey(prefix + k));
     const values = {};
     for (const [name, def] of Object.entries(fields)) {
       let v = given[name];
-      if (v === undefined && def.default !== undefined) v = def.default;
+      if (v === undefined) v = defaultOf(def);
       if (v === undefined && def.optional) continue;
       const r = parseValue(def, v, doc.types);
       if (r.ok) values[name] = r.value;
-      else errors.push({ field: prefix + name, message: r.message });
+      else errors.push(broken(prefix + name, r));
     }
     if (errors.length) throw invalid(errors);
+    for (const [name, { references }] of Object.entries(fields)) {
+      if (!fault.has("input-references-are-looked-up") || !references || values[name] === undefined) continue;
+      if (!store.rows(references).has(values[name])) throw new Problem(422, "ReferenceViolation", "There is no such row.");
+    }
     return values;
   }
+
+  /** What `parseValue` found wrong, as an entry of `errors`. */
+  const broken = (field, { message, rule, limit, item }) => {
+    if (fault.has("no-rules")) return { field, message };
+    return wrong(field, rule, message, { ...(limit === undefined ? {} : { limit }), ...(item === undefined ? {} : { item }) });
+  };
 
   function jsonBody(req, body) {
     const type = (req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
     if (type !== "application/json") throw new Problem(415, "UnsupportedMediaType", "Send application/json.");
     return () => {
       try {
-        const v = JSON.parse(body.toString("utf8"));
+        const text = new TextDecoder("utf-8", { fatal: !fault.has("accept-bad-utf8"), ignoreBOM: true }).decode(body);
+        if (fault.has("same-key-twice-is-bad") && text.split('"limit":').length > 2) throw new Error("Twice.");
+        const v = JSON.parse(text);
         if (isObject(v)) return v;
       } catch {}
       throw new Problem(400, "BadRequest", "The body must be a JSON object.");
@@ -195,39 +292,45 @@ export function createReference({ doc, handlers, faults = [] }) {
     const caller = authenticate(req, view.clients);
     const { params: given = {}, sort_by: sort = [], limit = view.default_limit ?? 25, cursor, count = false, ...rest } = parse();
     const unknown = Object.keys(rest);
-    if (unknown.length) throw invalid(unknown.map((field) => ({ field, message: "Is not known." })));
+    if (unknown.length) throw invalid(unknown.map(unknownKey));
     const params = { value: parseFields(view.params ?? {}, given, "params."), fields: view.params ?? {} };
-    if (!Number.isInteger(limit) || limit < 1 || limit > (view.max_limit ?? 100)) {
-      throw invalid([{ field: "limit", message: `Must be from 1 to ${view.max_limit ?? 100}.` }]);
-    }
-    if (typeof count !== "boolean" || (count && !view.count)) {
-      throw invalid([{ field: "count", message: "This view cannot count." }]);
+    const size = parseValue({ type: "int", constraints: { min: 1, max: view.max_limit ?? 100 } }, limit);
+    if (!size.ok) throw invalid([broken("limit", size)]);
+    if (typeof count !== "boolean") throw invalid([wrong("count", "type", "Must be true or false.")]);
+    if (count && !view.count) throw invalid([wrong("count", "value", "This view cannot count.")]);
+    if (Array.isArray(sort) && sort.some((s) => isObject(s) && s.field !== undefined && s.dir === undefined)) {
+      if (!fault.has("dir-is-optional")) throw invalid([wrong("sort_by", "required", "dir is missing. Use asc or desc.")]);
+      for (const s of sort) s.dir ??= "asc";
     }
     const sortOk =
       Array.isArray(sort) &&
       sort.every((s) => isObject(s) && (view.sort_by ?? []).includes(s.field) && ["asc", "desc"].includes(s.dir)) &&
       new Set(sort.map((s) => s.field)).size === sort.length;
-    if (!sortOk) throw invalid([{ field: "sort_by", message: "Not a sort order this view offers." }]);
+    if (!sortOk) throw invalid([wrong("sort_by", "value", "Not a sort order this view offers.")]);
 
     const { row } = doc.entities[view.from].visibility;
-    if (!canEverAllow(row, scopeFor(caller)) && !fault.has("empty-instead-of-forbidden")) {
+    const never = !canEverAllow(row, scopeFor(caller));
+    if (never && !fault.has("empty-instead-of-forbidden")) {
       throw new Problem(403, "Forbidden", "You cannot read this.");
     }
-    const compare = order(view.from, sort);
+    const compare = order(view.from, sort, view);
     let rows = [...store.rows(view.from).values()]
-      .map((r) => readable(caller, view.from, r))
-      .filter((r) => r && passes(view.where, caller, view.from, r, params))
-      .sort(compare);
-    const total = rows.length;
+      .map((r) => (countsAll(view) ? asStored(r) : readable(caller, view.from, r)))
+      .filter((r) => r && passes(view.where, caller, view.from, r, params));
+    const listed = rows.length;
+    if (view.totals) rows = groups(view.from, rows, view);
+    rows.sort(compare);
+    const total = fault.has("count-rows-not-groups") ? listed : rows.length;
+    const last = view.totals ? view.fields : ["id"];
     if (cursor !== undefined) {
-      const after = readCursor(cursor, name, sort);
+      const after = readCursor(cursor, name, sort, last);
       rows = rows.filter((r) => compare(r, after) > 0);
     }
     const page = rows.slice(0, limit);
     const more = rows.length > limit;
-    const last = page.at(-1);
+    const end = page.at(-1);
     const next = more
-      ? Buffer.from(JSON.stringify({ name, sort, after: Object.fromEntries(["id", ...sort.map((s) => s.field)].map((f) => [f, last[f]])) })).toString("base64url")
+      ? Buffer.from(JSON.stringify({ name, sort, after: Object.fromEntries([...last, ...sort.map((s) => s.field)].map((f) => [f, end[f]])) })).toString("base64url")
       : null;
     return {
       status: 200,
@@ -238,10 +341,10 @@ export function createReference({ doc, handlers, faults = [] }) {
     };
   }
 
-  function readCursor(cursor, name, sort) {
+  function readCursor(cursor, name, sort, last) {
     try {
       const c = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
-      if (c.name === name && JSON.stringify(c.sort) === JSON.stringify(sort) && typeof c.after.id === "string") return c.after;
+      if (c.name === name && JSON.stringify(c.sort) === JSON.stringify(sort) && last.every((f) => c.after[f] !== undefined)) return c.after;
     } catch {}
     throw new Problem(422, "InvalidCursor", "The cursor does not belong to this view and sort order.");
   }
@@ -259,10 +362,26 @@ export function createReference({ doc, handlers, faults = [] }) {
     if (key !== undefined && !/^[A-Za-z0-9._:-]{1,128}$/.test(key)) {
       throw new Problem(400, "InvalidIdempotencyKey", "The Idempotency-Key has the wrong form.");
     }
-    const input = parseFields(commandInput(doc, name), parse());
+    const given = parse();
+    const fields = commandInput(doc, name);
+    const input = parseFields(fields, given);
+    const sent = new Set(Object.keys(given));
     const remember = key !== undefined && command.idempotency !== "none" && !fault.has("no-replay");
     const slot = JSON.stringify([caller.client, caller.actor.id, name, key]);
-    const hash = createHash("sha256").update(canonicalJson(input)).digest("hex");
+    // A default that is the day or the time counts as left out. A retry after midnight is still the same.
+    const same = Object.entries(input).filter(([f]) => sent.has(f) || !isVariable(fields[f]) || fault.has("hash-after-defaults"));
+    const hash = createHash("sha256").update(canonicalJson(Object.fromEntries(same))).digest("hex");
+    const known = () => {
+      const target = loadTarget(caller, command, input);
+      const scope = scopeFor(caller, { input: { value: input, fields } });
+      if (target) scope.target = rowEntry(command.target.entity, target);
+      return { target, scope };
+    };
+    const checkAccess = (scope) => {
+      if (!allows(command.access, scope)) throw new Problem(403, "Forbidden", "You cannot do this.");
+    };
+    if (fault.has("access-before-replay")) checkAccess(known().scope);
+    if (fault.has("when-before-replay")) checkErrors(command, known().scope);
     if (remember && state.replies[slot]) {
       if (state.replies[slot].hash !== hash) {
         throw new Problem(422, "IdempotencyKeyReused", "This key was used with other input.");
@@ -272,20 +391,23 @@ export function createReference({ doc, handlers, faults = [] }) {
 
     const before = structuredClone(state);
     try {
-      const target = loadTarget(caller, command, input);
-      const scope = scopeFor(caller, { input: { value: input, fields: commandInput(doc, name) } });
-      if (target) scope.target = rowEntry(command.target.entity, target);
+      const { target, scope } = known();
       const checkVersion = () => {
         if (command.target?.check_version && target.version !== input.expected_version) {
           throw new Problem(409, "VersionConflict", "Someone else changed this first.");
         }
       };
       if (fault.has("version-before-access")) checkVersion();
-      if (!allows(command.access, scope)) throw new Problem(403, "Forbidden", "You cannot do this.");
+      if (fault.has("when-before-access")) checkErrors(command, scope);
+      checkAccess(scope);
+      if (fault.has("when-before-version")) checkErrors(command, scope);
       checkVersion();
+      if (!fault.has("when-after-options") && !fault.has("when-after-handler")) checkErrors(command, scope);
       checkOptions(command.input, input);
+      if (fault.has("when-after-options")) checkErrors(command, scope);
       checkFiles(caller, name, command.input, input);
-      const result = (await handlers[name]?.(handlerContext(caller, name, input, target))) ?? {};
+      const result = (await handlers[name]?.(handlerContext(caller, name, input, sent, target))) ?? {};
+      if (fault.has("when-after-handler")) checkErrors(command, scope);
       const data = {};
       for (const [f, def] of Object.entries(command.output)) {
         if (result[f] === undefined && def.optional) continue;
@@ -293,14 +415,30 @@ export function createReference({ doc, handlers, faults = [] }) {
         if (!r.ok) throw new Error(`Output ${f}: ${r.message}`);
         data[f] = r.value;
       }
-      const json = { data, invalidates: invalidatedViews(doc, name) };
+      const json = { data, invalidates: invalidatedViews(doc, name).filter((v) => !fault.has("totals-are-not-invalidated") || !doc.views[v].totals) };
       if (remember) state.replies[slot] = { hash, json };
       return { status: 200, json };
     } catch (err) {
-      if (!fault.has("no-rollback")) state = before;
+      if (!fault.has("no-rollback") && !fault.has("when-after-handler")) state = before;
       throw err;
     }
   }
+
+  /** Step 8: the errors that say when they apply. Unknown stops too. */
+  function checkErrors(command, scope) {
+    const stops = (v) => fault.has("when-always-stops") || v === true || (v === null && !fault.has("unknown-when-passes"));
+    const codes = Object.entries(command.errors)
+      .filter(([, e]) => isObject(e) && stops(seesAll(e.when, scope)))
+      .map(([code]) => code);
+    if (!fault.has("when-in-written-order")) codes.sort(byCodePoint);
+    if (fault.has("when-ignored") || codes.length === 0) return;
+    throw new Problem(command.errors[codes[0]].status, codes[0], "The command cannot be run now.");
+  }
+  // A fault: an exists that only sees the rows the caller can read.
+  const seesAll = (when, scope) => {
+    if (!fault.has("when-sees-visible-rows")) return evaluate(when, scope);
+    return evaluate(when, scope, (e, r) => readable({ actor: scope.actor.value, now: state.now }, e, r));
+  };
 
   function loadTarget(caller, command, input) {
     if (!command.target) return null;
@@ -329,15 +467,18 @@ export function createReference({ doc, handlers, faults = [] }) {
     for (const [f, def] of Object.entries(fields)) {
       if (def.type !== "file" || input[f] === undefined || input[f] === null) continue;
       const file = state.files[input[f]];
-      const mine = file && (file.owner === caller.actor.id || fault.has("steal-files"));
+      const sameClient = file?.client === caller.client || fault.has("files-across-clients");
+      const mine = file && ((file.owner === caller.actor.id && sameClient) || fault.has("steal-files"));
       if (!mine || file.attached || file.command !== command || file.input !== f) {
         throw new Problem(422, "InvalidFile", `${f} is not a file you have uploaded for this.`);
       }
     }
   }
 
-  function handlerContext(caller, name, input, target) {
+  function handlerContext(caller, name, input, sent, target) {
     const command = doc.commands[name];
+    // Only what the caller sent is named when a stored row breaks a rule.
+    const mine = new Set([...sent].filter((f) => Object.hasOwn(command.input, f)));
     const tx = {};
     for (const entity of Object.keys(doc.entities)) {
       const write = command.writes[entity] ?? {};
@@ -360,19 +501,21 @@ export function createReference({ doc, handlers, faults = [] }) {
           for (const [f, def] of Object.entries(entityFields(doc, entity))) {
             if (f in row) continue;
             if (f === "created_by_id") row[f] = caller.actor.id;
-            else row[f] = storable(f, def, values[f] === undefined ? (def.default ?? null) : values[f]);
+            else row[f] = storable(f, def, values[f] === undefined ? startOf(def) : values[f], mine);
           }
-          save(entity, row);
+          save(entity, row, mine);
           return row.id;
         },
         update(id, patch) {
           mayWrite("update", Object.keys(patch));
           const row = { ...store.rows(entity).get(id) };
           const fields = entityFields(doc, entity);
-          for (const [f, v] of Object.entries(patch)) row[f] = storable(f, fields[f], v);
+          for (const [f, v] of Object.entries(patch)) {
+            row[f] = storable(f, fields[f], fields[f].array && fault.has("lists-grow") ? [...row[f], ...v] : v, mine);
+          }
           row.updated_at = state.now;
           row.version += 1;
-          save(entity, row);
+          save(entity, row, mine);
           return row.version;
         },
         delete(id) {
@@ -400,49 +543,72 @@ export function createReference({ doc, handlers, faults = [] }) {
         state.events.push({ name: event, payload: checked });
       },
       fail(code) {
-        const status = command.errors[code];
+        const error = command.errors[code];
+        const status = isObject(error) ? error.status : error;
         if (status === undefined) throw new Error(`${name} has no error ${code}.`);
         throw new Problem(status, code, "The command stopped.");
       },
     };
   }
 
+  /** What a field of a new row has when the handler does not set it. */
+  const startOf = (def) => {
+    if (def.array && !fault.has("lists-start-as-null")) return [];
+    return fault.has("no-variable-default-when-stored") && isVariable(def) ? "2000-01-01" : (defaultOf(def) ?? null);
+  };
+
+  /** A rule on stored data that a row breaks. Only the inputs in `mine` are named, anywhere in the answer. */
+  function refused(status, code, detail, errors, mine) {
+    if (fault.has("conflict-names-nothing")) return new Problem(status, code, detail);
+    const named = fault.has("conflict-names-every-field") ? errors : errors.filter((e) => mine.has(e.field));
+    return new Problem(status, code, detail, named.length > 0 ? named : undefined);
+  }
+
   /** The limits on a field hold for everything that is stored, not only for input. */
-  function storable(name, def, value) {
+  function storable(name, def, value, mine) {
     if (def.type === "file" && value !== null) {
       const f = state.files[value];
       const ok = f && acceptable(def.file, f.content_type) && f.bytes.length <= def.file.max_bytes;
-      if (!ok) throw new Problem(422, "ConstraintViolation", `${name} does not accept this file.`);
+      if (!ok) {
+        const errors = [wrong(name, "value", "Is not a file that is accepted here.")];
+        throw refused(422, "ConstraintViolation", "A file is not accepted.", errors, mine);
+      }
       f.attached = true;
       return { id: value, filename: f.filename, content_type: f.content_type, size: f.bytes.length };
     }
     if (fault.has("limits-only-on-input")) return value;
     const r = parseValue(def, value, doc.types);
-    if (!r.ok) throw new Problem(422, "ConstraintViolation", `${name}: ${r.message}`);
+    if (!r.ok) throw refused(422, "ConstraintViolation", "A value breaks the limits of what can be stored.", [broken(name, r)], mine);
+    if (def.array && fault.has("lists-are-sets")) return [...new Set(r.value)].sort();
     return r.value;
   }
 
-  function save(entity, row) {
+  function save(entity, row, mine = new Set()) {
     const def = doc.entities[entity];
     const others = [...store.rows(entity).values()].filter((r) => r.id !== row.id);
     const unique = [
       ...Object.keys(def.fields).filter((f) => def.fields[f].unique).map((f) => [f]),
       ...(def.indexes ?? []).filter((i) => i.unique).map((i) => i.fields),
     ];
-    for (const fields of unique) {
-      if (fields.every((f) => row[f] !== null) && others.some((o) => fields.every((f) => o[f] === row[f]))) {
-        throw new Problem(409, "UniqueConflict", `${fields.join(", ")} is already in use.`);
-      }
+    const taken = unique.filter(
+      (fields) => fields.every((f) => row[f] !== null) && others.some((o) => fields.every((f) => o[f] === row[f])),
+    );
+    if (taken.length > 0) {
+      const errors = [...new Set(taken.flat())].map((f) => wrong(f, "unique", "Is already in use."));
+      throw refused(409, "UniqueConflict", "A value that must be unique is already in use.", errors, mine);
     }
-    for (const [f, d] of Object.entries(entityFields(doc, entity))) {
-      if (row[f] === null) continue;
-      if ((d.references && !store.rows(d.references).has(row[f])) || (d.choice_set && !state.options[row[f]])) {
-        throw new Problem(422, "ReferenceViolation", `${f} refers to something that does not exist.`);
-      }
+    const loose = Object.entries(entityFields(doc, entity)).filter(
+      ([f, d]) =>
+        row[f] !== null && ((d.references && !store.rows(d.references).has(row[f])) || (d.choice_set && !state.options[row[f]])),
+    );
+    if (loose.length > 0) {
+      const errors = loose.map(([f]) => wrong(f, "reference", "Refers to something that does not exist."));
+      throw refused(422, "ReferenceViolation", "Something refers to what does not exist.", errors, mine);
     }
     for (const [i, c] of Object.entries(def.invariants ?? {})) {
       if (evaluate(c, { row: rowEntry(entity, row) }) === false) {
-        throw new Problem(422, "InvariantViolation", `The rule ${i} does not hold.`);
+        // The rule can be about a field that the caller cannot read, so its name goes no further.
+        throw new Problem(422, "InvariantViolation", fault.has("invariant-is-named") ? `${i} is false.` : "A rule about the row does not hold.");
       }
     }
     store.rows(entity).set(row.id, row);
@@ -458,7 +624,10 @@ export function createReference({ doc, handlers, faults = [] }) {
         const hits = r ? references.filter(([f]) => r[f] === id) : [];
         if (hits.length === 0) continue;
         const rule = (name) => hits.some(([, d]) => (d.on_delete ?? "restrict") === name);
-        if (rule("restrict")) throw new Problem(422, "ReferenceViolation", `${other} still refers to this.`);
+        if (rule("restrict")) {
+          const errors = fault.has("deletion-names-the-reference") ? hits.map(([f]) => wrong(f, "reference", "Is in use.")) : undefined;
+          throw new Problem(422, "ReferenceViolation", "Something still refers to this.", errors);
+        }
         if (rule("cascade")) remove(other, r.id);
         else {
           // set_null is one change of the row, so it gets a new version and updated_at.
@@ -495,10 +664,10 @@ export function createReference({ doc, handlers, faults = [] }) {
       filename = "";
     }
     if (!filename || filename.length > 255 || /[/\\\p{Cc}]/u.test(filename)) {
-      throw invalid([{ field: "Vard-Filename", message: "Must be a file name." }]);
+      throw invalid([wrong("Vard-Filename", filename ? "value" : "required", "Must be a file name.")]);
     }
     const id = randomUUID();
-    state.files[id] = { bytes, filename, content_type: declared, owner: caller.actor.id, command: commandName, input: inputName, attached: false };
+    state.files[id] = { bytes, filename, content_type: declared, owner: caller.actor.id, client: caller.client, command: commandName, input: inputName, attached: false };
     return { status: 201, json: { file: id, filename, content_type: declared, size: bytes.length } };
   }
 
@@ -561,11 +730,90 @@ export function createReference({ doc, handlers, faults = [] }) {
       state.options[id] = { id, set: setName, active: true, ...v };
       return { status: 200, json: { data: show(state.options[id]) } };
     }
-    const fields = { id: { type: "uuid" }, label: { ...label, optional: true }, color, sort_order, active: { type: "bool", optional: true } };
-    const v = parseFields(fields, parse());
+    const changes = { id: { type: "uuid" }, label: { ...label, optional: true }, color, sort_order, active: { type: "bool", optional: true } };
+    const v = parseFields(changes, parse());
     if (state.options[v.id]?.set !== setName) throw new Problem(404, "NotFound", "There is no such option.");
     Object.assign(state.options[v.id], v);
     return { status: 200, json: { data: show(state.options[v.id]) } };
+  }
+
+  // --- What the caller can use -------------------------------------------------------------------
+
+  /** True when every error with a condition can be false, with what is known. */
+  const canPass = (command, scope) =>
+    Object.values(command.errors).every((e) => !isObject(e) || outcomes(e.when, scope).has(false));
+
+  function checkOne(caller, clients, { command: name, input: given = {} }) {
+    const command = Object.hasOwn(doc.commands, name) ? doc.commands[name] : null;
+    if (!command) return fault.has("caller-takes-unknown-commands");
+    if (!fault.has("caller-ignores-clients") && !command.clients.some((c) => clients.includes(c))) return false;
+    const fields = commandInput(doc, name);
+    const value = {};
+    for (const [f, v] of Object.entries(given)) {
+      const r = Object.hasOwn(fields, f) ? parseValue(fields[f], v, doc.types) : { ok: false };
+      if (!r.ok && !fault.has("caller-skips-wrong-input")) return false;
+      if (r.ok) value[f] = r.value;
+    }
+    if (fault.has("caller-fills-defaults")) {
+      for (const [f, def] of Object.entries(fields)) value[f] ??= defaultOf(def);
+      for (const f of Object.keys(value)) if (value[f] === undefined) delete value[f];
+    }
+    const unsent = new Set(fault.has("caller-takes-missing-as-null") ? [] : Object.keys(fields).filter((f) => !Object.hasOwn(value, f)));
+    const scope = scopeFor(caller, { input: { value, fields, unsent } });
+    if (command.target && value[command.target.by] !== undefined) {
+      const { entity, by, field = "id", allow_hidden } = command.target;
+      const row = [...store.rows(entity).values()].find((r) => r[field] === value[by]);
+      const seen = row && (canSeeRow(caller, entity, row) || (allow_hidden && fault.has("caller-reads-hidden-row")));
+      // With allow_hidden, a row that is hidden and one that is missing are the same: nothing is known.
+      if (seen) scope.target = rowEntry(entity, row);
+      else if (!allow_hidden && !fault.has("caller-takes-missing-row-as-unknown")) return false;
+    }
+    if (fault.has("caller-changes-rows") && scope.target) scope.target.value.version += 1;
+    return (canEverAllow(command.access, scope) || fault.has("caller-ignores-access")) && (fault.has("caller-ignores-when") || canPass(command, scope));
+  }
+
+  const MAX_CHECKS = 1000;
+  function callerCanUse(req, body) {
+    const parse = jsonBody(req, body);
+    const caller = authenticate(req);
+    const { checks = [], ...rest } = parse();
+    const unknown = Object.keys(rest);
+    if (unknown.length) throw invalid(unknown.map(unknownKey));
+    const well = (c) =>
+      isObject(c) &&
+      typeof c.command === "string" &&
+      (c.input === undefined || isObject(c.input)) &&
+      Object.keys(c).every((k) => ["command", "input"].includes(k));
+    if (!Array.isArray(checks) || !checks.every(well)) {
+      if (!fault.has("caller-takes-any-form")) throw invalid([wrong("checks", "type", "Must be a list of { command, input }.")]);
+      return { status: 200, json: {} };
+    }
+    if (checks.length > MAX_CHECKS && !fault.has("caller-without-limit")) {
+      throw invalid([wrong("checks", "max_items", `Must have at most ${MAX_CHECKS} checks.`, { limit: MAX_CHECKS })]);
+    }
+    // Without credentials, a caller is from any client that is anonymous.
+    const anonymous = caller.actor.kind === "anonymous";
+    const clients = anonymous ? Object.keys(doc.clients).filter((c) => doc.clients[c].auth === "none") : [caller.client];
+    const scope = scopeFor(caller);
+    const names = (items, can) =>
+      Object.keys(items ?? {})
+        .filter((n) => (fault.has("caller-ignores-clients") || items[n].clients.some((c) => clients.includes(c))) && can(items[n]))
+        .sort(byCodePoint);
+    const canRead = (v) =>
+      canEverAllow(doc.entities[v.from].visibility.row, scope) &&
+      (!v.where || fault.has("caller-ignores-where") || outcomes(v.where, scope).has(true));
+    return {
+      status: 200,
+      json: {
+        actor: { id: caller.actor.id, ...(fault.has("caller-tells-the-role") ? { role: caller.actor.role } : {}) },
+        now: state.now,
+        views: names(doc.views, canRead),
+        commands: names(doc.commands, (c) => canEverAllow(c.access, scope) && canPass(c, scope)),
+        choice_sets: names(doc.choice_sets, (s) => s.managed_by_roles.includes(caller.actor.role) || fault.has("caller-lists-every-set")),
+        checks: checks.map((c) => checkOne(caller, clients, c)),
+      },
+      headers: fault.has("caller-can-be-stored") ? { "Cache-Control": "private" } : {},
+    };
   }
 
   // --- HTTP -------------------------------------------------------------------------------------
@@ -573,6 +821,10 @@ export function createReference({ doc, handlers, faults = [] }) {
   function conformance(action, body) {
     if (action === "reset") {
       reset(JSON.parse(body.toString("utf8")));
+      return { status: 204 };
+    }
+    if (action === "now") {
+      state.now = JSON.parse(body.toString("utf8")).now;
       return { status: 204 };
     }
     const rows = {};
@@ -592,6 +844,7 @@ export function createReference({ doc, handlers, faults = [] }) {
     };
     const one = rest.length === 1;
     if (area === "_conformance" && one) return conformance(rest[0], body);
+    if (area === "caller" && rest.length === 0) return post(() => callerCanUse(req, body));
     if (area === "views" && one && Object.hasOwn(doc.views, rest[0])) return post(() => runView(req, body, rest[0]));
     if (area === "commands" && one && Object.hasOwn(doc.commands, rest[0])) {
       return post(() => runCommand(req, body, rest[0]));

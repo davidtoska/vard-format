@@ -47,6 +47,9 @@ const ACTOR = {
   kind: { type: "actor_kind" },
 };
 const REQUEST = { now: { type: "timestamp" } };
+const TODAY = { today: { type: "date" } };
+const NO_ZONE =
+  '"request.today" is the day in the time zone of the service, and the service has none. Add "time_zone" to "service", such as "Europe/Oslo".';
 const ACTOR_KINDS = ["user", "service", "agent", "anonymous"];
 
 const TEXT = new Set(["string", "email"]);
@@ -63,6 +66,7 @@ export function checkRules(doc) {
 
   const entities = Object.keys(doc.entities);
   const types = doc.types ?? {};
+  const hasZone = doc.service.time_zone !== undefined;
   const choiceSets = doc.choice_sets ?? {};
   const fieldsOf = Object.fromEntries(entities.map((e) => [e, entityFields(doc, e)]));
   const relationsOf = Object.fromEntries(entities.map((e) => [e, entityRelations(doc, e)]));
@@ -105,7 +109,11 @@ export function checkRules(doc) {
 
   // --- Fields -----------------------------------------------------------------------------------
 
-  function checkField(name, field, path) {
+  /**
+   * stored: on an entity, where a list cannot do everything one value can.
+   * filled: on an entity, in a param or an input, where a default can be a variable.
+   */
+  function checkField(field, path, { stored = false, filled = false } = {}) {
     const at = (k) => pointer(path, k);
     const isEnum = has(types, field.type);
     if (!isEnum && !SCALAR_TYPES.includes(field.type)) {
@@ -135,6 +143,18 @@ export function checkRules(doc) {
     if (field.array && NOT_SORTABLE.has(field.type)) {
       fail("INVALID_TYPE_OPTIONS", at("array"), `A list of ${field.type} values is not supported.`);
     }
+    if (stored && field.array) {
+      for (const key of ["nullable", "unique", "references", "choice_set"]) {
+        if (field[key] === undefined || field[key] === false) continue;
+        fail(
+          "INVALID_TYPE_OPTIONS",
+          at(key),
+          key === "nullable"
+            ? 'A stored list is never null: it starts empty. Remove "nullable".'
+            : `A stored list cannot have "${key}". Use an entity of its own, with one row for each value.`,
+        );
+      }
+    }
     if (field.choice_set !== undefined) {
       known(
         "UNKNOWN_CHOICE_SET",
@@ -158,7 +178,8 @@ export function checkRules(doc) {
     if (ok && field.default !== undefined) {
       if (field.array || NOT_SORTABLE.has(field.type) || field.references || field.choice_set) {
         err("INVALID_DEFAULT", at("default"), "This kind of field cannot have a default.");
-      } else {
+      } else if (typeof field.default === "object") variableDefault(field, at("default"), filled);
+      else {
         const r = parseValue(field, field.default, types);
         if (!r.ok) err("INVALID_DEFAULT", at("default"), r.message);
         else if (r.value !== field.default) {
@@ -166,6 +187,22 @@ export function checkRules(doc) {
         }
       }
     }
+  }
+
+  /** A default that is the day or the time of the request. */
+  function variableDefault(field, path, filled) {
+    const name = field.default.var;
+    const type = name === "request.today" ? "date" : "timestamp";
+    if (!filled) {
+      err("INVALID_DEFAULT", path, "Only a field of an entity, a param and an input can have a variable as the default.");
+    } else if (field.type !== type) {
+      const other = { date: "request.today", timestamp: "request.now" }[field.type];
+      err(
+        "INVALID_DEFAULT",
+        path,
+        `"${name}" is a ${type}, and the field is ${field.type}.${other ? ` Use "${other}".` : ""}`,
+      );
+    } else if (type === "date" && !hasZone) err("UNKNOWN_VARIABLE", pointer(path, "var"), NO_ZONE);
   }
 
   function checkConstraints(field, path) {
@@ -217,8 +254,13 @@ export function checkRules(doc) {
     return null;
   }
 
-  const checkValueFields = (fields, path) => {
-    for (const [name, f] of Object.entries(fields ?? {})) checkField(name, f, pointer(path, name));
+  /** A param, an input, an output, a payload or a port value. */
+  const checkValue = (field, path, options) => {
+    checkField(field, path, options);
+    if (field.references !== undefined) knownEntity(field.references, pointer(path, "references"));
+  };
+  const checkValueFields = (fields, path, options) => {
+    for (const [name, f] of Object.entries(fields ?? {})) checkValue(f, pointer(path, name), options);
   };
 
   // --- Conditions -------------------------------------------------------------------------------
@@ -233,6 +275,10 @@ export function checkRules(doc) {
     if (!has(scope.fields, root)) {
       const why = VARIABLE_ROOTS.includes(root) ? `"${root}" cannot be used here` : `Unknown "${root}"`;
       err("UNKNOWN_VARIABLE", at, `${why}. Use one of: ${Object.keys(scope.fields).join(", ")}.`);
+      return null;
+    }
+    if (node.var === "request.today" && !hasZone) {
+      err("UNKNOWN_VARIABLE", at, NO_ZONE);
       return null;
     }
     const field = scope.fields[root][name];
@@ -315,7 +361,12 @@ export function checkRules(doc) {
     const { op } = node;
     const list = (side, v) => (v ? v.array === true : Array.isArray(side.lit));
     if (list(node.left, lv)) {
-      err("INVALID_OPERATOR", left, "The left side cannot be a list.");
+      const asks = op === "contains" || op === "in" || op === "eq";
+      err(
+        "INVALID_OPERATOR",
+        left,
+        `The left side cannot be a list.${lv && asks ? ` To ask whether ${node.left.var} has a value, write "in" with the value on the left and the list on the right.` : ""}`,
+      );
       return;
     }
     if (list(node.right, rv) !== (op === "in")) {
@@ -339,7 +390,12 @@ export function checkRules(doc) {
     }
     if (lv && rv) {
       if (kind(lv) !== kind(rv)) {
-        err("TYPE_MISMATCH", path, `Compares ${lv.type} with ${rv.type}. Both sides must have the same type.`);
+        const pair = [lv.type, rv.type].includes("date") && [node.left.var, node.right.var].includes("request.now");
+        err(
+          "TYPE_MISMATCH",
+          path,
+          `Compares ${lv.type} with ${rv.type}. Both sides must have the same type.${pair ? ' The day of the request is "request.today".' : ""}`,
+        );
       }
       return;
     }
@@ -408,7 +464,7 @@ export function checkRules(doc) {
       },
       pointer(path, "where"),
     );
-    if (!scope.filter && !many && holdsForEveryRow(node.where, node.alias, fieldsOf[entity])) {
+    if (scope.policy && !many && holdsForEveryRow(node.where, node.alias, fieldsOf[entity])) {
       warn(
         "EXISTS_ALWAYS_TRUE",
         pointer(path, "where"),
@@ -449,22 +505,27 @@ export function checkRules(doc) {
     for (const part of ["permit", "forbid"]) {
       for (const [i, c] of node[part].entries()) {
         const at = pointer(pointer(path, part), i);
-        condition(c, scope, at);
+        condition(c, { ...scope, policy: true }, at);
         if (part === "permit") continue;
-        for (const [v, sub] of readVariables(c)) {
-          const [root, name] = v.split(".");
-          const field = scope.fields[root]?.[name];
-          // An input with a default is filled in before access is checked, so it is never missing.
-          const missing = field?.optional && field.default === undefined;
-          if (root !== "actor" && (field?.nullable || missing)) {
-            warn(
-              "NULLABLE_IN_FORBID",
-              at + sub,
-              `"${v}" can be null. The comparison is then unknown, and an unknown forbid denies everyone. Check "${v}" with is_null in the same forbid, so that it is true or false.`,
-            );
-          }
-        }
+        nullableRead(
+          c,
+          scope,
+          at,
+          (v) =>
+            `"${v}" can be null. The comparison is then unknown, and an unknown forbid denies everyone. Check "${v}" with is_null in the same forbid, so that it is true or false.`,
+        );
       }
+    }
+  }
+
+  /** NULLABLE_IN_FORBID, for the two places where an unknown condition stops the caller. */
+  function nullableRead(node, scope, path, message) {
+    for (const [v, sub] of readVariables(node)) {
+      const [root, name] = v.split(".");
+      const field = scope.fields[root]?.[name];
+      // An input with a default is filled in before access is checked, so it is never missing.
+      const missing = field?.optional && field.default === undefined;
+      if (root !== "actor" && (field?.nullable || missing)) warn("NULLABLE_IN_FORBID", path + sub, message(v));
     }
   }
 
@@ -487,7 +548,7 @@ export function checkRules(doc) {
 
   /**
    * The outcomes a condition can have for such a caller: true, false and null for unknown.
-   * Rows, params, input, target and request.now can be anything, each on its own, so the answer never
+   * Rows, params, input, target, request.now and request.today can be anything, each on its own, so the answer never
    * leaves out an outcome that can happen. A comparison with a value that is known to be null is unknown.
    */
   function outcomes(node, caller) {
@@ -512,10 +573,8 @@ export function checkRules(doc) {
     const left = value(node.left);
     const right = value(node.right);
     if (left === null || right === null) {
-      // Nothing can make a comparison with null true. The standard does not yet say whether null in an
-      // empty list is false or unknown, so both count unless the list is known to have values.
-      const filled = Array.isArray(right) && right.length > 0;
-      return node.op === "in" && !filled ? [false, null] : [null];
+      // This also holds for "in" with an empty list.
+      return [null];
     }
     if (typeof left === "symbol" || typeof right === "symbol") return OUTCOMES;
     if (node.op === "eq") return [left === right];
@@ -546,7 +605,7 @@ export function checkRules(doc) {
     }
   }
 
-  const base = { actor: ACTOR, request: REQUEST };
+  const base = { actor: ACTOR, request: hasZone ? { ...REQUEST, ...TODAY } : REQUEST };
   const rowScope = (entity) => ({
     fields: { ...base, row: fieldsOf[entity] },
     entities: { row: entity },
@@ -595,7 +654,17 @@ export function checkRules(doc) {
     for (const [i, r] of set.managed_by_roles.entries()) {
       knownRole(r, pointer(pointer(path, "managed_by_roles"), i));
     }
+    const keys = new Set();
+    for (const [i, { key }] of (set.options ?? []).entries()) {
+      if (keys.has(key)) {
+        err("NAME_COLLISION", pointer(pointer(pointer(path, "options"), i), "key"), `There is already an option with the key "${key}".`);
+      }
+      keys.add(key);
+    }
   }
+
+  /** What a field that has no order is called, or null. */
+  const unsortable = (def) => (def.array ? "list" : NOT_SORTABLE.has(def.type) ? def.type : null);
 
   // --- Entities ---------------------------------------------------------------------------------
 
@@ -612,8 +681,8 @@ export function checkRules(doc) {
         err("RESERVED_NAME", at, `Every entity has "${f}" already. Remove it here.`);
         continue;
       }
-      checkField(f, def, at);
-      if ((def.references || def.choice_set) && !/._id$/.test(f)) {
+      checkField(def, at, { stored: true, filled: true });
+      if ((def.references || def.choice_set) && !def.array && !/._id$/.test(f)) {
         err("INVALID_REFERENCE", at, `The name must end with "_id". The part before it names the relation.`);
       }
       if (def.references) knownEntity(def.references, pointer(at, "references"));
@@ -646,9 +715,9 @@ export function checkRules(doc) {
     for (const [i, index] of (entity.indexes ?? []).entries()) {
       for (const [j, f] of index.fields.entries()) {
         const at = pointer(pointer(pointer(pointer(path, "indexes"), i), "fields"), j);
-        if (knownField(name, f, at) && NOT_SORTABLE.has(fieldsOf[name][f].type)) {
-          err("UNSORTABLE_FIELD", at, `A ${fieldsOf[name][f].type} field cannot be part of an index.`);
-        }
+        if (!knownField(name, f, at)) continue;
+        const what = unsortable(fieldsOf[name][f]);
+        if (what) err("UNSORTABLE_FIELD", at, `A ${what} field cannot be part of an index.`);
       }
     }
     for (const [i, inv] of Object.entries(entity.invariants ?? {})) {
@@ -700,8 +769,63 @@ export function checkRules(doc) {
 
   function sortable(entity, field, path) {
     if (!knownField(entity, field, path) || !visible(entity, field, path, "The view sorts by")) return;
-    const { type } = fieldsOf[entity][field];
-    if (NOT_SORTABLE.has(type)) err("UNSORTABLE_FIELD", path, `A ${type} field cannot be sorted by.`);
+    const what = unsortable(fieldsOf[entity][field]);
+    if (what) err("UNSORTABLE_FIELD", path, `A ${what} field cannot be sorted by.`);
+  }
+
+  /** The fields and totals of a view or an include that counts rows instead of listing them. */
+  function grouped(node, entity, path) {
+    for (const [i, f] of node.fields.entries()) {
+      const at = pointer(pointer(path, "fields"), i);
+      if (!knownField(entity, f, at) || !visible(entity, f, at, "The view groups by")) continue;
+      const def = fieldsOf[entity][f];
+      const why =
+        f === "id"
+          ? '"id" is different in every row, so every group would be one row.'
+          : !doc.entities[entity].visibility.open.includes(f)
+            ? `"${f}" has a rule of its own on ${entity}, and a group of those that the caller cannot read would mislead. Rows are only grouped by fields in visibility.open.`
+            : unsortable(def)
+              ? `Rows cannot be grouped by a ${unsortable(def)} field.`
+              : null;
+      if (why) err("INVALID_TOTAL", at, why);
+    }
+    for (const [name, total] of Object.entries(node.totals)) {
+      const at = pointer(pointer(path, "totals"), name);
+      if (has(fieldsOf[entity], name) || SYSTEM_FIELD_NAMES.includes(name) || has(node.include, name)) {
+        err("NAME_COLLISION", at, `"${name}" is already the name of a field of ${entity}, or of an include here. Give the total another name.`);
+      }
+      if (total.op === "count") continue;
+      const field = pointer(at, "field");
+      if (!knownField(entity, total.field, field) || !visible(entity, total.field, field, "The view sums")) continue;
+      const def = fieldsOf[entity][total.field];
+      if (def.array || (def.type !== "int" && def.type !== "decimal")) {
+        err(
+          "INVALID_TOTAL",
+          field,
+          `"${total.field}" is ${def.array ? "a list" : def.type}. Only int and decimal fields can be summed.${def.type === "float" ? " The sum of floats depends on the order they are added in." : ""}`,
+        );
+      }
+    }
+    for (const name of Object.keys(node.include ?? {})) {
+      const relation = has(relationsOf[entity], name) ? relationsOf[entity][name] : null;
+      if (!relation) continue;
+      const at = pointer(pointer(path, "include"), name);
+      if (relation.kind === "many") {
+        err("INVALID_TOTAL", at, `"${name}" gives many rows. Something with totals can only include a relation to one row, or an option.`);
+      } else if (!node.fields.includes(relation.foreign_key)) {
+        err("INVALID_TOTAL", at, `The rows are not grouped by "${relation.foreign_key}", so there is no single "${name}". Add it to "fields".`);
+      }
+    }
+  }
+
+  /** Groups are sorted by what they have: the fields they are made of, and their totals. */
+  function sortableGroup(node, entity, name, path) {
+    if (has(node.totals, name)) return;
+    if (
+      known("UNKNOWN_FIELD", "field or total in these groups", name, [...node.fields, ...Object.keys(node.totals)], path, "They have")
+    ) {
+      sortable(entity, name, path);
+    }
   }
 
   function includes(node, entity, params, path) {
@@ -717,7 +841,11 @@ export function checkRules(doc) {
         continue;
       }
       if (relation.kind !== "many") visible(entity, relation.foreign_key, at, "The view follows");
-      const single = relation.kind !== "many";
+      const toOne = relation.kind !== "many";
+      const single = toOne || (inc.totals !== undefined && inc.fields.length === 0);
+      if (toOne && inc.totals) {
+        err("INVALID_TOTAL", pointer(at, "totals"), `"${name}" gives at most one row, so there is nothing to count or sum.`);
+      }
       for (const key of ["limit", "sort_by"]) {
         if (single && inc[key] !== undefined) {
           err("INVALID_LIMIT", pointer(at, key), `"${name}" gives at most one row, so "${key}" has no meaning.`);
@@ -741,13 +869,16 @@ export function checkRules(doc) {
       }
       const target = relation.target;
       if (!entities.includes(target)) continue;
-      if (!single && has(fieldsOf[target], relation.foreign_key)) {
+      if (!toOne && has(fieldsOf[target], relation.foreign_key)) {
         visible(target, relation.foreign_key, at, "The view follows");
       }
-      selected(inc.fields, target, pointer(at, "fields"));
+      if (inc.totals && !toOne) grouped(inc, target, at);
+      else selected(inc.fields, target, pointer(at, "fields"));
       if (inc.where) filter(inc.where, target, params, pointer(at, "where"));
       for (const [i, s] of (single ? [] : (inc.sort_by ?? [])).entries()) {
-        sortable(target, s.field, pointer(pointer(pointer(at, "sort_by"), i), "field"));
+        const field = pointer(pointer(pointer(at, "sort_by"), i), "field");
+        if (inc.totals) sortableGroup(inc, target, s.field, field);
+        else sortable(target, s.field, field);
       }
       includes(inc.include, target, params, pointer(at, "include"));
     }
@@ -774,7 +905,7 @@ export function checkRules(doc) {
     const read = paramsRead([view.where, view.include]);
     for (const [p, def] of Object.entries(view.params ?? {})) {
       const at = pointer(pointer(path, "params"), p);
-      checkField(p, def, at);
+      checkValue(def, at, { filled: true });
       if (def.type === "file") err("INVALID_TYPE_OPTIONS", at, "A view cannot take a file.");
       // A param has no other use than the conditions of its view.
       else if (!read.has(p)) {
@@ -785,7 +916,13 @@ export function checkRules(doc) {
         );
       }
     }
-    if ((view.default_limit ?? 25) > (view.max_limit ?? 100)) {
+    const single = view.totals !== undefined && view.fields.length === 0;
+    if (single) {
+      for (const key of ["sort_by", "default_limit", "max_limit"]) {
+        if (view[key] === undefined || view[key].length === 0) continue;
+        err("INVALID_LIMIT", pointer(path, key), `A view with totals and no fields gives one row, so "${key}" has no meaning.`);
+      }
+    } else if ((view.default_limit ?? 25) > (view.max_limit ?? 100)) {
       const { default_limit: first, max_limit: most } = view;
       err(
         "INVALID_LIMIT",
@@ -805,9 +942,12 @@ export function checkRules(doc) {
       `visibility.row of ${view.from}`,
       "the view never gives a row there",
     );
-    selected(view.fields, view.from, pointer(path, "fields"));
-    for (const [i, f] of (view.sort_by ?? []).entries()) {
-      sortable(view.from, f, pointer(pointer(path, "sort_by"), i));
+    if (view.totals) grouped(view, view.from, path);
+    else selected(view.fields, view.from, pointer(path, "fields"));
+    for (const [i, f] of (single ? [] : (view.sort_by ?? [])).entries()) {
+      const at = pointer(pointer(path, "sort_by"), i);
+      if (view.totals) sortableGroup(view, view.from, f, at);
+      else sortable(view.from, f, at);
     }
     if (view.where) filter(view.where, view.from, view.params ?? {}, pointer(path, "where"));
     includes(view.include, view.from, view.params ?? {}, pointer(path, "include"));
@@ -819,7 +959,7 @@ export function checkRules(doc) {
   for (const [name, command] of Object.entries(doc.commands)) {
     const path = pointer("/commands", name);
     knownClients(command.clients, pointer(path, "clients"));
-    checkValueFields(command.input, pointer(path, "input"));
+    checkValueFields(command.input, pointer(path, "input"), { filled: true });
     checkValueFields(command.output, pointer(path, "output"));
     if (has(command.input, "expected_version")) {
       err(
@@ -838,7 +978,8 @@ export function checkRules(doc) {
         );
       }
     }
-    for (const [code, status] of Object.entries(command.errors)) {
+    for (const [code, given] of Object.entries(command.errors)) {
+      const status = typeof given === "object" ? given.status : given;
       const at = pointer(pointer(path, "errors"), code);
       if (RESERVED_ERROR_CODES.includes(code)) {
         err("RESERVED_NAME", at, `"${code}" is part of the standard and is always available. Remove it here.`);
@@ -869,6 +1010,14 @@ export function checkRules(doc) {
         }
         if (knownField(entity, field, pointer(at, "field"))) {
           const def = fieldsOf[entity][field];
+          const idOf = field === "id" ? entity : def.references;
+          if (input?.references && idOf && entities.includes(input.references) && input.references !== idOf) {
+            err(
+              "INVALID_TARGET",
+              pointer(at, "by"),
+              `"${by}" refers to ${input.references}, and ${field === "id" ? `the target is found by the id of ${entity}` : `${entity}.${field} refers to ${idOf}`}.`,
+            );
+          }
           const unique =
             def.unique ||
             (doc.entities[entity].indexes ?? []).some((x) => x.unique && x.fields.join() === field);
@@ -883,6 +1032,18 @@ export function checkRules(doc) {
       }
     }
     policy(command.access, scope, pointer(path, "access"));
+    for (const [code, given] of Object.entries(command.errors)) {
+      if (typeof given !== "object") continue;
+      const at = pointer(pointer(pointer(path, "errors"), code), "when");
+      condition(given.when, scope, at);
+      nullableRead(
+        given.when,
+        scope,
+        at,
+        (v) =>
+          `"${v}" can be null. The comparison is then unknown, and the command stops with ${code}. To let a null through, write { "op": "and", "args": [{ "op": "not", "arg": { "op": "is_null", "arg": { "var": "${v}" } } }, ...] } around it.`,
+      );
+    }
     deniedClients(command.clients, command.access, pointer(path, "clients"), "The access of the command", "it can never be run from there");
 
     for (const [i, e] of command.reads.entries()) knownEntity(e, pointer(pointer(path, "reads"), i));
@@ -900,7 +1061,7 @@ export function checkRules(doc) {
       if (!write.create) continue;
       for (const [f, def] of Object.entries(doc.entities[e].fields)) {
         if (SYSTEM_FIELD_NAMES.includes(f)) continue;
-        if (!def.nullable && def.default === undefined && !write.create.includes(f)) {
+        if (!def.nullable && !def.array && def.default === undefined && !write.create.includes(f)) {
           err("INVALID_WRITE", pointer(at, "create"), `A new ${e} needs "${f}", so it must be in the list.`);
         }
       }

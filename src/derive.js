@@ -51,6 +51,18 @@ export function entityRelations(doc, name) {
   return out;
 }
 
+/** The totals of a view or an include, by name, as fields. */
+export function totalFields(doc, entity, node) {
+  const fields = entityFields(doc, entity);
+  return Object.fromEntries(
+    Object.entries(node.totals ?? {}).map(([name, { op, field }]) => {
+      if (op === "count") return [name, { type: "int" }];
+      const { type, scale } = fields[field];
+      return [name, { type, ...(scale === undefined ? {} : { scale }) }];
+    }),
+  );
+}
+
 /** The input of a command, with expected_version when the target checks it. */
 export function commandInput(doc, name) {
   const command = doc.commands[name];

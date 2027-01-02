@@ -24,7 +24,8 @@ const TIMESTAMP =
   /^(\d{4}-\d{2}-\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(\.\d+)?([Zz]|[+-](\d{2}):(\d{2}))$/;
 const DECIMAL = /^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?$/;
 
-const bad = (message) => ({ ok: false, message });
+const broke = (rule, message, more) => ({ ok: false, message, rule, ...more });
+const bad = (message) => broke("type", message);
 const good = (value) => ({ ok: true, value });
 
 /** The length of a text is its number of Unicode code points. */
@@ -131,44 +132,48 @@ function parseScalar(field, value, types) {
   }
 }
 
+/** The first limit that the value breaks, as a result, or null. */
 function checkConstraints(field, value) {
   const c = field.constraints;
   if (!c) return null;
+  const over = (rule, message) => broke(rule, message, { limit: c[rule] });
   if (typeof value === "string" && field.type !== "decimal") {
     const n = textLength(value);
-    if (c.min_len !== undefined && n < c.min_len) return `Must have at least ${c.min_len} characters.`;
-    if (c.max_len !== undefined && n > c.max_len) return `Must have at most ${c.max_len} characters.`;
+    if (c.min_len !== undefined && n < c.min_len) return over("min_len", `Must have at least ${c.min_len} characters.`);
+    if (c.max_len !== undefined && n > c.max_len) return over("max_len", `Must have at most ${c.max_len} characters.`);
     if (c.pattern !== undefined && !compilePattern(c.pattern).test(value)) {
-      return "Does not match the required pattern.";
+      return broke("pattern", "Does not match the required pattern.");
     }
   }
   const cmp = field.type === "decimal" ? compareDecimals : (a, b) => a - b;
-  if (c.min !== undefined && cmp(value, c.min) < 0) return `Must be at least ${c.min}.`;
-  if (c.max !== undefined && cmp(value, c.max) > 0) return `Must be at most ${c.max}.`;
+  if (c.min !== undefined && cmp(value, c.min) < 0) return over("min", `Must be at least ${c.min}.`);
+  if (c.max !== undefined && cmp(value, c.max) > 0) return over("max", `Must be at most ${c.max}.`);
   return null;
 }
 
 /**
  * Checks one JSON value against a field definition.
- * Returns { ok: true, value } with the canonical value, or { ok: false, message }.
+ * Returns { ok: true, value } with the canonical value, or { ok: false, message, rule }, with
+ * `limit` when the rule has one, and `item`, from 1, for a value in a list.
  */
 export function parseValue(field, value, types = {}) {
-  if (value === null) return field.nullable ? good(null) : bad("Must not be null.");
-  if (value === undefined) return bad("Is required.");
+  if (value === null) return field.nullable ? good(null) : broke("required", "Must not be null.");
+  if (value === undefined) return broke("required", "Is required.");
   if (field.array) {
     if (!Array.isArray(value)) return bad("Must be a list.");
-    if (value.length > MAX_ARRAY_ITEMS) return bad(`Must have at most ${MAX_ARRAY_ITEMS} items.`);
+    if (value.length > MAX_ARRAY_ITEMS) {
+      return broke("max_items", `Must have at most ${MAX_ARRAY_ITEMS} items.`, { limit: MAX_ARRAY_ITEMS });
+    }
     const out = [];
     for (const [i, item] of value.entries()) {
       const r = parseValue({ ...field, array: false, nullable: false }, item, types);
-      // A form can only mark the right value when the message says which one it is.
-      if (!r.ok) return bad(`Value ${i + 1} in the list: ${r.message}`);
+      // A form can only mark the right value when the answer says which one it is.
+      if (!r.ok) return { ...r, message: `Value ${i + 1} in the list: ${r.message}`, item: i + 1 };
       out.push(r.value);
     }
     return good(out);
   }
   const r = parseScalar(field, value, types);
   if (!r.ok) return r;
-  const problem = checkConstraints(field, r.value);
-  return problem ? bad(problem) : r;
+  return checkConstraints(field, r.value) ?? r;
 }

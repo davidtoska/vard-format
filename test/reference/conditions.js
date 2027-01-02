@@ -9,17 +9,36 @@ const compareText = (a, b) => {
   return x.length - y.length;
 };
 
-export function compareValues(type, a, b) {
+/** `types` is `types` of the document: an enum is ordered as its values are declared. */
+export function compareValues(type, a, b, types = {}) {
   if (type === "decimal") return compareDecimals(a, b);
+  if (Object.hasOwn(types, type)) return types[type].values.indexOf(a) - types[type].values.indexOf(b);
   if (typeof a === "string") return compareText(a, b);
   return Number(a) - Number(b);
 }
 
-function compare(op, type, a, b) {
+/**
+ * The simple lower case mapping of Unicode, one code point at a time. JavaScript has the full one: it
+ * looks at the letters around a sigma, and gives two code points for one single letter, I with a dot.
+ */
+const lower = (s) => Array.from(s, (c) => (c === "\u0130" ? "i" : c.toLowerCase())).join("");
+
+const dayFormats = new Map();
+/** The day of a time in a time zone, and then `days` on in the calendar. */
+export function dayIn(zone, now, days = 0) {
+  if (!dayFormats.has(zone)) {
+    dayFormats.set(zone, new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }));
+  }
+  const parts = Object.fromEntries(dayFormats.get(zone).formatToParts(new Date(now)).map((p) => [p.type, p.value]));
+  const day = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day) + days);
+  return new Date(day).toISOString().slice(0, 10);
+}
+
+function compare(op, type, a, b, fold) {
   if (a === null || b === null) return null;
   if (op === "in") return b.some((x) => compareValues(type, a, x) === 0);
-  if (op === "contains") return b.length === 0 || a.toLowerCase().includes(b.toLowerCase());
-  if (op === "starts_with") return a.toLowerCase().startsWith(b.toLowerCase());
+  if (op === "contains") return b.length === 0 || fold(a).includes(fold(b));
+  if (op === "starts_with") return fold(a).startsWith(fold(b));
   const c = compareValues(type, a, b);
   return { eq: c === 0, neq: c !== 0, lt: c < 0, lte: c <= 0, gt: c > 0, gte: c >= 0 }[op];
 }
@@ -29,11 +48,20 @@ const or = (values) => (values.includes(true) ? true : values.includes(null) ? n
 const not = (v) => (v === null ? null : !v);
 
 const ACTOR_FIELDS = { id: { type: "uuid" }, role: { type: "string" }, kind: { type: "string" } };
-const REQUEST_FIELDS = { now: { type: "timestamp" } };
+const REQUEST_FIELDS = { now: { type: "timestamp" }, today: { type: "date" } };
 
 /** rows: { rows(entity), related?(entity, row) } where related hides what the caller may not read. */
 export function createEvaluator(doc, store, faults = new Set()) {
   const fieldsOf = (entity) => entityFields(doc, entity);
+
+  const fold = faults.has("full-lower-case") ? (s) => s.toLowerCase() : lower;
+
+  /** `request.today`, `days` later. */
+  function today(now, days = 0) {
+    const zone = faults.has("today-in-utc") ? "UTC" : doc.service.time_zone;
+    if (!faults.has("days-of-24-hours")) return dayIn(zone, now, days);
+    return dayIn(zone, new Date(Date.parse(now) + days * 86_400_000).toISOString());
+  }
 
   function scopeFor(caller, extra = {}) {
     return {
@@ -47,6 +75,7 @@ export function createEvaluator(doc, store, faults = new Set()) {
   function operand(node, scope) {
     if (Object.hasOwn(node, "lit")) return { value: node.lit, type: null };
     const [root, name] = node.var.split(".");
+    if (node.var === "request.today") return { value: today(scope.request.value.now, node.days), type: "date" };
     return { value: scope[root].value[name] ?? null, type: scope[root].fields[name].type };
   }
 
@@ -75,7 +104,13 @@ export function createEvaluator(doc, store, faults = new Set()) {
       default: {
         const l = operand(node.left, scope);
         const r = operand(node.right, scope);
-        const v = compare(node.op, l.type ?? r.type, l.value, r.value);
+        if (faults.has("null-in-empty-is-false") && node.op === "in" && r.value?.length === 0) return false;
+        if (node.op === "in" && node.right.var && l.value !== null && r.value !== null) {
+          // Two faults: the list read as one text, and only its first value.
+          if (faults.has("list-read-as-text")) return JSON.stringify(r.value).includes(String(l.value));
+          if (faults.has("list-read-to-its-first-value")) return r.value[0] === l.value;
+        }
+        const v = compare(node.op, l.type ?? r.type, l.value, r.value, fold);
         return v === null && faults.has("two-valued-logic") ? node.op === "neq" : v;
       }
     }
@@ -96,9 +131,31 @@ export function createEvaluator(doc, store, faults = new Set()) {
 
   const allows = (policy, scope) =>
     policy.permit.some((c) => evaluate(c, scope) === true) &&
-    (faults.has("ignore-forbid") || policy.forbid.every((c) => evaluate(c, scope) === false));
+    (faults.has("ignore-forbid") || policy.forbid.every((c) => stays(evaluate(c, scope))));
+  const stays = (v) => v === false || (v === null && faults.has("unknown-forbid-passes"));
 
-  /** The outcomes a condition can have when only actor and request are known. */
+  /**
+   * False when the value is not known: its root is not in the scope, or it is an input that was not sent.
+   * `bound` has the aliases of the exists around it.
+   */
+  function isKnown(name, scope, bound) {
+    const [root, field] = name.split(".");
+    if (bound.includes(root)) return true;
+    return Object.hasOwn(scope, root) && !scope[root].unsent?.has(field);
+  }
+  function readsUnknown(node, scope, bound = []) {
+    if (Object.hasOwn(node, "lit")) return false;
+    if (node.var) return !isKnown(node.var, scope, bound);
+    if (node.args) return node.args.some((a) => readsUnknown(a, scope, bound));
+    if (node.arg) return readsUnknown(node.arg, scope, bound);
+    if (node.op === "exists") {
+      if (!bound.includes(node.root) && !Object.hasOwn(scope, node.root)) return true;
+      return readsUnknown(node.where, scope, [...bound, node.alias]);
+    }
+    return [node.left, node.right].some((s) => readsUnknown(s, scope, bound));
+  }
+
+  /** The outcomes a condition can have when only what is in the scope is known. */
   function outcomes(node, scope) {
     const all = new Set([true, false, null]);
     if (Object.hasOwn(node, "lit")) return new Set([node.lit]);
@@ -109,16 +166,13 @@ export function createEvaluator(doc, store, faults = new Set()) {
         .reduce((x, y) => new Set([...x].flatMap((a) => [...y].map((b) => join([a, b])))));
     }
     if (node.op === "not") return new Set([...outcomes(node.arg, scope)].map(not));
-    if (node.op === "exists") return all;
-    const sides = node.op === "is_null" ? [node.arg] : [node.left, node.right];
-    const known = sides.every((s) => !s.var || ["actor", "request"].includes(s.var.split(".")[0]));
-    return known ? new Set([evaluate(node, scope)]) : all;
+    return readsUnknown(node, scope) ? all : new Set([evaluate(node, scope)]);
   }
 
-  /** False when the policy denies this caller for every possible row. */
+  /** True when some permit can be true and every forbid can be false, with what is known. */
   const canEverAllow = (policy, scope) =>
     policy.permit.some((c) => outcomes(c, scope).has(true)) &&
     policy.forbid.every((c) => outcomes(c, scope).has(false));
 
-  return { evaluate, allows, canEverAllow, scopeFor, rowEntry };
+  return { evaluate, allows, canEverAllow, outcomes, scopeFor, rowEntry, today };
 }

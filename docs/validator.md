@@ -33,6 +33,7 @@ A document leaves out what follows from the rest of it. These functions give it 
 |---|---|
 | `entityFields(doc, entity)` | All fields, with the system fields |
 | `entityRelations(doc, entity)` | All relations. `kind` is `one`, `many` or `choice`. A `choice` has a `choice_set` and no `target` |
+| `totalFields(doc, entity, node)` | The totals of a view or an include, as fields: an `int` for a count, and the type and `scale` of the field for a sum. `entity` is where the rows come from |
 | `commandInput(doc, command)` | The input, with `expected_version` when it is needed |
 | `viewDependencies(doc, view)` | The entities that can change what a view returns |
 | `commandChanges(doc, command)` | The entities a command can change, also through deletion |
@@ -60,10 +61,12 @@ invalidatedViews(app, "department.rename"); // the views to fetch again
 import { parseValue } from "vard-format";
 
 parseValue({ type: "decimal", scale: 2 }, "12.5"); // { ok: true, value: "12.50" }
-parseValue({ type: "int" }, "12"); // { ok: false, message: "..." }
+parseValue({ type: "int" }, "12"); // { ok: false, message: "...", rule: "type" }
 ```
 
-`parseValue` does not use `default` or `optional`. A missing value (`undefined`) is always an error, so the caller fills in the default or skips the field first. For a `file` field it accepts a UUID, the id from the upload, and does not look at `accept` or `max_bytes`.
+When a value is wrong, `rule` is the one to put in [`errors`](../spec/4-http.md#errors) of the answer: `required`, `type`, `min_len`, `max_len`, `min`, `max`, `max_items` or `pattern`. `limit` is there when the rule has one, and `item`, from 1, is the place in a list.
+
+`parseValue` does not use `default` or `optional`. A missing value (`undefined`) is always an error, so the caller fills in the default or skips the field first. A default can be a text, a number, a boolean, or an object with `var`, which is [the day or the time of the request](../spec/1-format.md#defaults). For a `file` field it accepts a UUID, the id from the upload, and does not look at `accept` or `max_bytes`.
 
 `FORMAT`, `SYSTEM_FIELD_NAMES`, `CHOICE_FIELDS`, `RESERVED_ERROR_CODES` and `SCALAR_TYPES` are the fixed lists of the standard.
 
